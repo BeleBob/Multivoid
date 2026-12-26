@@ -3748,11 +3748,14 @@ static_assert(sizeof(ServerStatePayload) <= 256 - 20 - 8,
 
 // A player's finished repair (ServerRepair), client to host: the box by its id, and what the minigame's own reward
 // reads -- its lol mode and the solve time -- so the host pays it in the same step as the fix. A sender without the
-// reward fields leaves the bytes zero and kRepairSettles clear: fix only.
+// reward fields leaves the bytes zero and kRepairSettles clear: fix only. With kRepairTrigger set, `id` is the
+// fakeGrays trigger's dish index and the reward fields stay zero: the host breaks that dish's server and zeroes its
+// calibration, its own rows reaching every player.
 inline constexpr uint8_t kRepairSettles = 0x01;  // flags: the reward fields are filled
 inline constexpr uint8_t kRepairLol     = 0x02;  // flags: the widget ran in lol mode (the larger rewards)
+inline constexpr uint8_t kRepairTrigger = 0x08;  // flags: the fakeGrays level trigger's break; `id` is its dish's index
 struct ServerRepairPayload {
-    uint32_t id;      // 4 -- the box (coop/interactables/server_farm)
+    uint32_t id;      // 4 -- the box (coop/interactables/server_farm), or the dish index with kRepairTrigger
     uint8_t  flags;   // 1 -- kRepair* bits
     uint8_t  _pad;    // 1 -- zeroed
     uint16_t timeDs;  // 2 -- the solve time in tenths of a second, saturated; 0 = none
