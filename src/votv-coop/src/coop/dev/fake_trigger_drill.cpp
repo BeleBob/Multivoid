@@ -25,6 +25,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -54,7 +55,8 @@ enum class Step : uint8_t { Arm, Walk, Stand, Await, Answer, Done };
 Step g_step = Step::Arm;
 uint64_t g_stepMs = 0;
 std::shared_ptr<coop::director::BackgroundWalk> g_walk;   // CLIENT
-int32_t g_dish = -1;                                           // HOST
+void*   g_trigger = nullptr;                                   // HOST: the trigger it armed
+int32_t g_dish = -1;                                           // HOST: that trigger's dish index
 
 void Next(Step s) { g_step = s; g_stepMs = ::GetTickCount64(); }
 bool Expired() { return g_stepMs && ::GetTickCount64() - g_stepMs > kBoundMs; }
@@ -74,12 +76,43 @@ int32_t DishIndex(void* dish) {
     return v;
 }
 
-void* Trigger() {
-    void* found[8];
-    const int32_t n = ue_wrap::world_instances::Find(L"trigger_fakeLmaos_C", found, 8);
-    for (int32_t i = 0; i < n; ++i)
-        if (found[i] && R::IsLive(found[i]) && Field(found[i], L"dish")) return found[i];
-    return nullptr;
+// Every trigger_fakeLmaos_C instance is walked: the map holds more than one, handed out in no order the two peers
+// share (the host's first was dish 19 where the client's was 0). The pick is the trigger of the smallest dish index
+// (the lowest-placed one where two share it), the same on both peers from the same level's triggers; the host says
+// the dish it armed, and slot 1 walks to the trigger of that dish.
+struct Pick {
+    int32_t want = -1;   // -1: any dish, the smallest wins
+    void*   trig = nullptr;
+    int32_t dish = -1;
+    ue_wrap::FVector at{};
+};
+
+bool LowerAt(const ue_wrap::FVector& a, const ue_wrap::FVector& b) {
+    if (a.X != b.X) return a.X < b.X;
+    if (a.Y != b.Y) return a.Y < b.Y;
+    return a.Z < b.Z;
+}
+
+void PickVisit(void* ctx, void* obj) {
+    auto* const p = static_cast<Pick*>(ctx);
+    if (!obj || !R::IsLive(obj)) return;
+    void* const dish = Field(obj, L"dish");
+    const int32_t idx = DishIndex(dish);
+    // The host requires the dish's server (it breaks it); the client only needs the dish's trigger.
+    if (idx < 0 || (p->want >= 0 ? idx != p->want : !Field(dish, L"server"))) return;
+    ue_wrap::FVector at{};
+    if (!E::TryGetActorLocation(obj, at)) return;
+    if (p->trig && (idx > p->dish || (idx == p->dish && !LowerAt(at, p->at)))) return;
+    p->trig = obj;
+    p->dish = idx;
+    p->at = at;
+}
+
+Pick PickTrigger(int32_t want) {
+    Pick p;
+    p.want = want;
+    ue_wrap::world_instances::ForEach(L"trigger_fakeLmaos_C", &PickVisit, &p);
+    return p;
 }
 
 float Calibration(int32_t index) {
@@ -103,15 +136,17 @@ void HostTick(coop::net::Session* s) {
             if (Expired()) HostEnds(RV::Outcome::Invalid, "slot 1 never got ready");
             return;
         }
-        void* const dish = Field(Trigger(), L"dish");
+        const Pick p = PickTrigger(-1);
+        if (!p.trig) return HostEnds(RV::Outcome::Invalid, "no fakeGrays trigger with a dish and a server");
+        g_trigger = p.trig;
+        g_dish = p.dish;
+        void* const dish = Field(g_trigger, L"dish");
         void* const server = Field(dish, L"server");
-        g_dish = DishIndex(dish);
-        if (!server || g_dish < 0) return HostEnds(RV::Outcome::Invalid, "no fakeGrays trigger with a dish and a server");
         if (SB::ReadIsBroken(server)) SB::CallFix(server);
         if (Calibration(g_dish) == 0.f) ue_wrap::dish::WriteCalibration(g_dish, 0.5f);
         UE_LOGI("%shost: dish %d's server fixed (%d), calibration %.2f", kHead, g_dish, SB::ReadIsBroken(server) ? 0 : 1,
                 Calibration(g_dish));
-        DC::Say(std::string(kHead) + "host armed");
+        DC::Say(std::string(kHead) + "host armed dish " + std::to_string(g_dish));
         Next(Step::Await);
         return;
     }
@@ -122,7 +157,7 @@ void HostTick(coop::net::Session* s) {
         return;
     case Step::Answer: {
         if (Since() < kAnswerMs) return;
-        void* const server = Field(Field(Trigger(), L"dish"), L"server");
+        void* const server = Field(Field(g_trigger, L"dish"), L"server");
         const bool broken = server && SB::ReadIsBroken(server);
         const float cal = Calibration(g_dish);
         return HostEnds(broken && cal == 0.f ? RV::Outcome::Pass : RV::Outcome::Fail,
@@ -145,15 +180,17 @@ void ClientTick(uint8_t me) {
     case Step::Walk: {
         if (!g_walk) {
             if (!DC::SeenHas(std::string(kHead) + "host armed")) return;
-            ue_wrap::FVector at{};
-            void* const trig = Trigger();
-            if (!trig || !E::TryGetActorLocation(trig, at)) {
+            std::string rest;
+            const int32_t dish = DC::SeenRestOf(std::string(kHead) + "host armed dish ", &rest) ? std::atoi(rest.c_str()) : -1;
+            const Pick p = dish >= 0 ? PickTrigger(dish) : Pick{};
+            if (!p.trig) {
                 DC::Say(std::string(kHead) + "c1 walk failed");
                 Next(Step::Done);
                 return;
             }
-            g_walk = coop::director::StartBackgroundWalk(at, 300.f, kWalkS);
-            UE_LOGI("%sclient: walking to the trigger at (%.0f, %.0f, %.0f)", kHead, at.X, at.Y, at.Z);
+            g_trigger = p.trig;
+            g_walk = coop::director::StartBackgroundWalk(p.at, 300.f, kWalkS);
+            UE_LOGI("%sclient: walking to dish %d's trigger at (%.0f, %.0f, %.0f)", kHead, dish, p.at.X, p.at.Y, p.at.Z);
             return;
         }
         const int st = g_walk->state.load();
@@ -168,7 +205,7 @@ void ClientTick(uint8_t me) {
     }
     case Step::Stand: {
         if (Since() < kBodyMs) return;
-        void* const trig = Trigger();
+        void* const trig = g_trigger;
         ue_wrap::ParamFrame f(trig ? R::FindDispatchFunctionCached(R::ClassOf(trig), L"runTrigger") : nullptr);
         const bool ran = f.valid() && f.Set<void*>(L"owner", coop::players::Registry::Get().Local()) &&
                          f.Set<int32_t>(L"index", 0) && ue_wrap::Call(trig, f);
@@ -197,6 +234,7 @@ void OnDisconnect() {
     g_walk.reset();
     g_step = Step::Arm;
     g_stepMs = 0;
+    g_trigger = nullptr;
     g_dish = -1;
 }
 

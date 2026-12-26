@@ -7,7 +7,8 @@ CFG_FLAG(fake_trigger_ask_off, "fake_trigger_ask_off", "dev", false, "VOTVCOOP_F
     "no ask, so its break and zero reach no machine, as before, and the drill must say FAIL "
     "(coop/interactables/serverbox_sync).")
 CFG_ENUM(fake_trigger_drill, "fake_trigger_drill", "dev", "off", "off|run", "VOTVCOOP_FAKE_TRIGGER_DRILL",
-    "Drill (BOTH peers): a client's fakeGrays trigger breaks the host's server. The host fixes the trigger's dish's "
-    "server and gives the dish a calibration; slot 1 walks to its trigger and runs its runTrigger. The host says `rig: "
-    "VERDICT faketrigger PASS|FAIL|INVALID`: PASS when the host's server is broken and its dish zeroed; a bound passing "
-    "says INVALID. Red fake_trigger_ask_off. Lines tagged [FAKETRIG-DRILL].")
+    "Drill (BOTH peers): a client's fakeGrays trigger breaks the host's server. The host arms the trigger of the smallest "
+    "dish index, fixes that dish's server, gives the dish a calibration, and says the dish; slot 1 walks to the trigger "
+    "of that dish and runs its runTrigger. The host says `rig: VERDICT faketrigger PASS|FAIL|INVALID`: PASS when the "
+    "host's server is broken and its dish zeroed; a bound passing says INVALID. Red fake_trigger_ask_off. Lines tagged "
+    "[FAKETRIG-DRILL].")
