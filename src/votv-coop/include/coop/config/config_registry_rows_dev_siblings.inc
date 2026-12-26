@@ -290,3 +290,5 @@
 #include "coop/config/config_registry_rows_dev_open_container.inc"
 // The fakeGrays trigger drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_fake_trigger.inc"
+// The flesh rain drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_flesh_rain.inc"
