@@ -137,6 +137,7 @@
 #include "coop/dev/kerfur_seat_probe.h"  // [dev] which seat sees a kerfur radial command, logged by role
 #include "coop/dev/atv_gate_drill.h"  // [dev] the ATV drill's rejoin hold
 #include "coop/dev/requester_feedback_exercise.h"  // [dev] the requester feedback's hint, raised inside a scope for slot 1
+#include "coop/dev/floppy_fill_drill.h"  // [dev] a box full at first sight shows its discs
 #include "coop/dev/floppy_selftest.h"  // [dev] the disc-into-server media transfer, driven
 #include "coop/dev/food_clock_probe.h"  // the food record's arrival catch-up and the two clocks behind it
 #include "coop/dev/hand_drop_selftest.h"  // [dev] a prop through a hand and back out, driven
@@ -495,6 +496,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::end_drill::Tick(&session);  // [dev] the end drill (a latched read when off)
     coop::dev::cremator_probe::Tick();  // [dev] the cremator probe (a latched read when off)
     coop::dev::sound_device_drill::Tick();  // [dev] the sound device drill (a latched read when off)
+    coop::dev::floppy_fill_drill::Tick(&session);  // [dev] the floppy fill drill (a latched read when off)
     coop::dev::floppy_selftest::Tick();  // [dev] disc/server episodes (single bool read when off; 6 s census period)
     coop::dev::hookdrag_selftest::Tick();  // [dev] the hook drag and its 4 Hz position log (single bool read when off)
     coop::dev::hand_drop_selftest::Tick();  // [dev] hand pickup+drop episodes (single bool read when off)
