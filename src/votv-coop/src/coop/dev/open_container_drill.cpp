@@ -42,18 +42,20 @@ using ue_wrap::FVector;
 constexpr const char*    kVerdict = "open_container";
 constexpr const char*    kHead    = "[OC-DRILL] ";
 constexpr const wchar_t* kPatty   = L"prop_cookingFood_rawPatty_C";
+// The three fridge shelves (prop_openContainer_fridgeshelf1..3_C) are left out: spawned loose they carry no collision
+// and fall out of the world (a run's host read their bounds tens of km below and never glued a patty in one); upstream's
+// PR #484 records them not tested for the same reason. They run the same prop_openContainer_C::ReceiveTick glue as the
+// rest, which these eleven exercise.
 constexpr const wchar_t* kClasses[] = {
     L"prop_openContainer_C",
     L"prop_openContainer_bowl_L_C",       L"prop_openContainer_bowl_M_C",       L"prop_openContainer_bowl_S_C",
     L"prop_openContainer_easterbasket_C", L"prop_openContainer_ffWdL_C",        L"prop_openContainer_ffWdLS_C",
-    L"prop_openContainer_fridgeshelf1_C", L"prop_openContainer_fridgeshelf2_C", L"prop_openContainer_fridgeshelf3_C",
     L"prop_openContainer_plate_L_C",      L"prop_openContainer_plate_S_C",      L"prop_openContainer_scrapbox_C",
     L"prop_openContainer_wastebasket_C",
 };
 constexpr int      kN         = static_cast<int>(sizeof(kClasses) / sizeof(kClasses[0]));
 constexpr uint64_t kBoundMs   = 120000;  // any step to its event; past it the run says INVALID
 constexpr uint64_t kGlueMs    = 40000;  // the patties' glue: what is not glued by then is not glued
-constexpr uint64_t kNudgeMs   = 15000;  // a patty not glued by then is laid again, lower, at rest
 constexpr uint32_t kLandTicks = 180;    // laid containers to the patties: landed, their tick on (0.5 s after begin play)
 constexpr uint32_t kReadTicks = 240;    // the move to the client's read: the poses have crossed and settled
 constexpr float    kGridCm    = 160.f;  // the containers' spacing
@@ -75,7 +77,6 @@ uint32_t g_ticks = 0;
 void*    g_box[kN] = {};
 void*    g_patty[kN] = {};
 uint32_t g_eid[kN] = {};  // CLIENT: the host's containers, by element id
-bool     g_nudged = false;
 
 void Next(Step s) {
     g_step = s;
@@ -171,18 +172,14 @@ void HostTick(coop::net::Session* s) {
             if (g_box[i] && R::IsLive(g_box[i])) live |= 1u << i;
             if (GluedTo(g_patty[i], g_box[i])) glued |= 1u << i;
         }
-        if (!g_nudged && glued != live && Since() > kNudgeMs) {
-            g_nudged = true;
-            for (int i = 0; i < kN; ++i) {
-                FVector o{}, ext{};
-                if (glued >> i & 1u || !g_patty[i] || !R::IsLive(g_patty[i]) || !E::GetActorBounds(g_box[i], true, o, ext)) continue;
-                E::SetActorLocation(g_patty[i], FVector{o.X, o.Y, o.Z + ext.Z * 0.4f + 4.f});
-            }
-            UE_LOGI("%shost: the patties not glued by %llu s laid again inside their containers", kHead,
-                    static_cast<unsigned long long>(kNudgeMs / 1000));
-        }
+        // A container that never took its patty is left as it is: the host moving its own patty into the box would not
+        // move the client's copy (no lane carries a host's bare move), so the state-glued copy would stand at another
+        // pose and `over` would judge two placements. What the host glued is what both sides are judged on.
+        // The join's client says its ready at its own pace: read the line every glue tick, so the seen history is armed
+        // and polled from here; a Seen* read arms it, and an unread row leaves the live tier in about ten seconds.
+        const bool joinReady = Mode() != Arm::Join || DC::SeenHas(std::string(kHead) + "c1 ready");
         if (glued != live && Since() < kGlueMs) return;
-        if (Mode() == Arm::Join && !DC::SeenHas(std::string(kHead) + "c1 ready")) {
+        if (Mode() == Arm::Join && !joinReady) {
             if (Since() > kBoundMs) HostEnds(RV::Outcome::Invalid, "slot 1 never came in");
             return;
         }
@@ -302,7 +299,6 @@ void OnDisconnect() {
     g_stepMs = 0;
     g_ticks = 0;
     g_hostGlued = 0;
-    g_nudged = false;
     for (int i = 0; i < kN; ++i) {
         g_box[i] = g_patty[i] = nullptr;
         g_eid[i] = 0;

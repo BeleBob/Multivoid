@@ -6,7 +6,7 @@ CFG_FLAG(open_container_off, "open_container_off", "dev", false, "VOTVCOOP_OPEN_
     "Developer red arm of the open container drill (BOTH peers): never set. Only the garbage container's contents are the "
     "host's, as before: the others run their own brain on a client, and the drill must say FAIL.")
 CFG_ENUM(open_container_drill, "open_container_drill", "dev", "off", "off|run|join", "VOTVCOOP_OPEN_CONTAINER_DRILL",
-    "Drill (BOTH peers): the host drops a patty into one of each open container, moves the containers by 1 m, and slot 1 "
-    "says which of its copies hold their patty and carried it along. run: with slot 1 in. join: glued before slot 1 is in. "
-    "The host says `rig: VERDICT open_container PASS|FAIL|INVALID`; a bound says INVALID. Red open_container_off. Lines "
-    "tagged [OC-DRILL].")
+    "Drill (BOTH peers): the host drops a patty into one of each open container (the three fridge shelves, which fall out "
+    "of the world loose, are left out), moves the containers by 1 m, and slot 1 says which of its copies hold their patty "
+    "and carried it along. run: with slot 1 in. join: glued before slot 1 is in. The host says `rig: VERDICT "
+    "open_container PASS|FAIL|INVALID`; a bound says INVALID. Red open_container_off. Lines tagged [OC-DRILL].")
