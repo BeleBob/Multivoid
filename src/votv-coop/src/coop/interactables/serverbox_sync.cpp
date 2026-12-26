@@ -257,13 +257,23 @@ int32_t TriggerDishIndex(void* trigger) {
     return index;
 }
 
-// The fakeGrays trigger whose dish is `index`, or null.
+struct TriggerLookup {
+    int32_t dish = -1;
+    void*   trigger = nullptr;
+};
+
+void TriggerOfDishVisit(void* ctx, void* obj) {
+    auto* const l = static_cast<TriggerLookup*>(ctx);
+    if (l->trigger || !obj || !R::IsLive(obj) || TriggerDishIndex(obj) != l->dish) return;
+    l->trigger = obj;
+}
+
+// The fakeGrays trigger whose dish is `index`, or null. Every instance is walked: a world holds more than one
+// trigger_fakeLmaos_C, and the capped Find's arbitrary eight missed the dish a client's ask named.
 void* TriggerOfDish(int32_t index) {
-    void* found[8];
-    const int32_t n = ue_wrap::world_instances::Find(kFakeTrigger, found, 8);
-    for (int32_t i = 0; i < n; ++i)
-        if (found[i] && R::IsLive(found[i]) && TriggerDishIndex(found[i]) == index) return found[i];
-    return nullptr;
+    TriggerLookup l{index, nullptr};
+    ue_wrap::world_instances::ForEach(kFakeTrigger, &TriggerOfDishVisit, &l);
+    return l.trigger;
 }
 
 // CLIENT: its player's fakeGrays trigger (the event is each player's own) breaks its dish's server and zeroes the
