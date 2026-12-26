@@ -228,6 +228,10 @@ host, which runs it on its own copy as it converts a raw patty (`coop/props/prop
 notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_world_enum`). `[V]` on the fork's build of the
 same change: slot 1's use was granted and converted on the host, and the Ariral stood on all three peers; before, on
 slot 1 alone, with the notepad gone everywhere.
+The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor
+allowlist: the host's catch enrols all three, a client's own spawn is refused, and their pose, end and a joiner's place
+cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each
+held three blips, moving, and a joiner after the event had them.
 The picnic's two Ariral warp arrows (day 8, `arirShipVanishing_C`) are not world actors either: the picnic is a
 `trigger_spawnProp_C`, which spawns its prop row's class, and an arrow is a saved actor that stands where it is put and
 fades for whoever comes near. It ran on the host alone, so a client saw only arrows its save already held, and kept them

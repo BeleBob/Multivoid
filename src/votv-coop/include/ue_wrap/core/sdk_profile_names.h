@@ -165,6 +165,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufo_pillfo_C",               // the pill,
     L"ufo_joel_C",                 // and Joel over the radio tower
     L"superEgger_C",               // super egger
+    L"fakeRadarWalker_C",          // the lantern prank's radar blips (three a prank), minted by propSpawner_editor_C
     L"HoelUfo_C",                  // the super fog's "Thunder Wisp", minted by superFog_C
     L"ufo_trifo_C",                // the TriFO, minted by the signal screen (analogDScreenTest_C) at the trifo signal
     L"theBody_C",                  // The Body: the gamemode's tickerBody mints it at a random map point
