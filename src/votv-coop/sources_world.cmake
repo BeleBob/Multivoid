@@ -88,6 +88,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/spill_sync.cpp
     src/coop/world/spill_word_match.cpp
     src/coop/world/weather_fog.cpp
+    src/coop/world/flesh_rain_sync.cpp
     src/coop/world/weather_lightning.cpp
     src/coop/world/storm_target.cpp
     src/coop/world/weather_rain.cpp
