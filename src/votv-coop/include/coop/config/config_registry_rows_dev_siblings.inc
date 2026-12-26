@@ -286,3 +286,5 @@
 #include "coop/config/config_registry_rows_dev_floppy.inc"
 // The teleport chamber drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_chamber.inc"
+// The open container drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_open_container.inc"
