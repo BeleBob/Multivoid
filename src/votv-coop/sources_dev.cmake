@@ -486,6 +486,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/chamber_drill.cpp
     src/coop/dev/fake_trigger_drill.cpp
     src/coop/dev/flesh_rain_drill.cpp
+    src/coop/dev/join_pose_drill.cpp
     src/coop/dev/cookier_drill.cpp
     src/coop/dev/open_container_drill.cpp
     src/coop/dev/possessor_drill.cpp
@@ -795,6 +796,5 @@ set(VOTVCOOP_DEV_SOURCES
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_creatures.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)
-# Per-developer local sources (gitignored): append to VOTVCOOP_DEV_SOURCES and add include roots; no-op when absent.
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)
