@@ -267,6 +267,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/dev_lanes.cpp
     src/coop/dev/dev_lanes_end.cpp
     src/coop/dev/physmods_drill.cpp
+    src/coop/dev/radar_mods_drill.cpp
     src/coop/dev/drone_call_drill.cpp
     src/coop/dev/dronesack_drill.cpp
     src/coop/dev/dronesack_drill_take.cpp
@@ -795,6 +796,5 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_creatures.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)
-# Per-developer local sources: a gitignored file on this box may append its own entries to
-# VOTVCOOP_DEV_SOURCES and add its own include root. Absent from the public tree; a no-op without it.
+# Per-developer local sources: a gitignored file on this box may append its own entries to VOTVCOOP_DEV_SOURCES and add its own include root. Absent from the public tree; a no-op without it.
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)
