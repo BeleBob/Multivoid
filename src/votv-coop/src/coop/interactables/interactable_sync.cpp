@@ -30,7 +30,6 @@
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/actors/lake_glow.h"
 #include "ue_wrap/actors/prop.h"          // GetKeyString for swinger (it is an Aprop_C)
-#include "ue_wrap/core/reflection.h"
 #include "ue_wrap/actors/swinger.h"
 #include "ue_wrap/world/world_instances.h"
 

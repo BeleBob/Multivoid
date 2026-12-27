@@ -412,7 +412,6 @@ void Install(coop::net::Session& session) {
     coop::prop_act_state::Install(&session);  // a treasure chest's, a bee box's and a switch's state is the host's on every peer
     coop::prop_act_fire::Install();  // fire is the host's: a peer's copy of a burning element runs none of its own
     coop::prop_act_fire_ask::Install(&session);  // a client's light on a prop is the host's to perform: the gate rows and the intent lane's session
-    coop::rdrone_sync::Install(&session);  // the remote drone is the host's; a ridden sled its rider's to sync
     coop::prop_act_health::Install(&session);  // a prop's health: the damage writers mark it, the author sends it, a client's copy takes it
     coop::custom_picture::Install(&session);  // a custom picture's file name is the host's
     coop::content_fetch::Install(&session);  // the files asked for by hash: the File type and the host's queues
@@ -664,7 +663,6 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:server_upgrade"}; coop::server_upgrade_sync::Tick(); }  // a parked canonical, applied once the servers resolve
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:slot"}; coop::floppy_slot_sync::Tick(); }  // device slots: 1 Hz digest-gated poll -> HOST canonical, CLIENT claim
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"puppet_identity.settle"}; coop::puppet_identity::Tick(); coop::orb_authority::Tick(); coop::ufo_sync::Tick(); coop::roomba_sync::Tick(); coop::rdrone_sync::Tick(); coop::prop_act_switch::Tick(); coop::prop_act_vending::Tick(); coop::prop_act_curio::Tick(); }  // the per-world pointers follow the class set
-    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"puppet_identity.settle"}; coop::puppet_identity::Tick(); coop::orb_authority::Tick(); coop::ufo_sync::Tick(); coop::roomba_sync::Tick(); coop::prop_act_switch::Tick(); coop::prop_act_vending::Tick(); coop::prop_act_curio::Tick(); }  // the per-world pointers follow the class set
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:tv_link"}; coop::tv_link_sync::Tick(); }  // a link that waits for its set (returns at once when none does)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:prop_act_state"}; coop::prop_act_state::Tick(); }  // the state families: HOST tells the props it expressed with a state past the class default
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:prop_act_fire"}; coop::prop_act_fire::Tick(); coop::prop_act_fire_ask::Tick(); }  // a client's lights go out, the host serves each sender's queue

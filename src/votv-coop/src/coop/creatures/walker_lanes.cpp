@@ -32,7 +32,6 @@ void Tick(coop::net::Session& session, bool isHost) {
     if (isHost) {
         PP::Scope _s{PP::Bucket::Interactable};
         ue_wrap::ScopedWalkTimer _w{"sync:hunt_target"};
-        coop::hunt_gray::Install(session);
         coop::hunt_gray::Tick(session);
         coop::hunt_target::Tick(session);
     }
