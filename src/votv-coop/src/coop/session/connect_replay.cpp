@@ -57,6 +57,8 @@
 #include "coop/interactables/upgrade_sync.h"
 #include "coop/interactables/turbine_sync.h"
 #include "coop/world/arir_tower_ship_sync.h"
+#include "coop/world/arir_ship_sync.h"
+#include "coop/world/cave_rock_sync.h"
 #include "coop/world/flood_sync.h"
 #include "coop/world/soltomia_sync.h"
 #include "coop/world/host_event_presence.h"
@@ -199,6 +201,8 @@ void ConnectReplayForSlot(int slot) {
     coop::soltomia_sync::SendJoin(slot);                         // and the garage Soltomia, read as it stands
     coop::host_event_presence::SendJoin(slot);                   // and a host-only event, while one runs
     coop::arir_tower_ship_sync::SendJoin(slot);                  // and the tower's Ariral ship, while it is up
+    coop::arir_ship_sync::SendJoin(slot);                        // and the signal-lab Ariral ship, while it is up
+    coop::cave_rock_sync::SendJoin(slot);                        // and the Antibreather cave's entrance rock
     coop::world_speed_sync::SendJoin(slot);                      // and a time clock's world speed, while it stands
     coop::flyover_sync::SendJoin(slot);                          // and the drop saucers the host has
     coop::sirenpost_sync::SendJoin(slot);                        // and the siren post's place

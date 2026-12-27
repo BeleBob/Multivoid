@@ -126,19 +126,12 @@ the game's own date logic and says so once. `[?]` the rig's drill (`coop/dev/hol
 Seven carrots in the old well launch the ominous bunny out of it (`easterZone_C`); it lays its eggs, takes them back and goes, and an eaten egg brings the angry bunny. All of it is the host's (`coop/world/easter_sync`): the bunnies are world actors and the eggs and gifts the host's props. A client's talk end and its egg are asked of the host (`EasterAsk`), which runs the bunny's own body for them; each step goes to every player (`EventCue` 180) and a joiner is told where the bunny stands. A reply to an egg is spoken to a player within 15 m, and every player gets the achievement at the goodbye. `[V]` (`easter_drill`: run, join, rocket).
 
 ### Who rolls
-A connected client ticks no shared-world spawner and rolls no shared-world spawn
-(`coop/world/spawn_authority`), by one table of the bodies a client must not run, a spawner's
-tick or its entry function, each refused at the script gate by a watch on its class and function
-names while a client session runs. Shared-world content then arrives only from the host
-through the character, world-actor and prop mirrors. A spawner anchored to the player's camera
-(the sus hole, the pinecone drops) is the exception: each peer rolls its own, a guest's game refuses
-the birth and sends the product and place, and the host makes the thing, which reaches everyone as
-any host birth does (`coop/world/spawner_roll_intent`). `[V]` on the rig (the drill `spawner_roll`).
-The remaining randomness is closed shape by shape:
-a mirror where the host owns the roll and the state, an intent where a client's action makes
-the host roll (a shop delivery time, a signal catch, a device claim), and a shared seed where
-the game already uses a seeded stream. Cosmetic-local randomness (view bob, flicker, exhaust)
-is left alone.
+A connected client ticks no shared-world spawner and rolls no shared-world spawn (`coop/world/spawn_authority`), by one table of the bodies a client must not run, a spawner's tick or its
+entry function, each refused at the script gate by a watch on its class and function names while a client session runs. Shared-world content then arrives only from the host through the
+character, world-actor and prop mirrors. A spawner anchored to the player's camera (the sus hole, the pinecone drops) is the exception: each peer rolls its own, a guest's game refuses the
+birth and sends the product and place, and the host makes the thing, which reaches everyone as any host birth does (`coop/world/spawner_roll_intent`). `[V]` on the rig (the drill
+`spawner_roll`). The remaining randomness is closed shape by shape: a mirror where the host owns the roll and the state, an intent where a client's action makes the host roll (a shop
+delivery time, a signal catch, a device claim), and a shared seed where the game already uses a seeded stream. Cosmetic-local randomness (view bob, flicker, exhaust) is left alone.
 
 The gamemode's night roll is the host's. It is a one-shot timer, re-armed every two to five minutes, that in a
 night from the fourth day rolls a three-percent chance of a visitor: a Geom Octa four times in ten, else a night
@@ -221,18 +214,29 @@ generic carries, the brain: its four brain bodies are refused on a client at the
 gather choreography is relayed, and the wisp it chases is streamed by identity so the mirror
 runs the native chase look (`coop/creatures/piramid_sync`).
 
-The vent crawler (day 5) is a character, so the creature lane mirrors it and refuses its BeginPlay and box overlap
-on a client. The crawl is the host's: the first body in the crawler's box, the host's player or a client's puppet,
-starts it, and the crawl's pose, the signal room and balcony doors' moves and the balcony door's keypads reach a
-client on their own lanes. What the crawler's graph plays itself does not, and it has no lane of its own: the two
-vent steps, the steps along the crawl, the metal break and its burst, the hanging vent's swing to where it stays
-frozen, and the signal room door's power, written as a field. The host watches the box overlap, whose first call is
-the one the graph acts on, and sends one EventCue (id 102); the client plays all of it on the crawl's own schedule,
-the timeline's events at the times and with the volume and pitch its own tracks give, read from the mirror's
-timeline, and the swing through the engine's own transform math, so the vent stops where the host's does
-(`coop/world/vent_crawler_sync`) `[V]` (`harness/autotest/autotest_vent_crawler.cpp`: a client a minute past its join
-starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the
-doors, keypads and vent end as the host's).
+The vent crawler (day 5) is a character, so the creature lane mirrors it and refuses its BeginPlay and box overlap on a client. The crawl is the host's: the first body in the crawler's box,
+the host's player or a client's puppet, starts it, and the crawl's pose, the signal room and balcony doors' moves and the balcony door's keypads reach a client on their own lanes. What the
+crawler's graph plays itself does not, and it has no lane of its own: the two vent steps, the steps along the crawl, the metal break and its burst, the hanging vent's swing to where it stays
+frozen, and the signal room door's power, written as a field. The host watches the box overlap, whose first call is the one the graph acts on, and sends one EventCue (id 102); the client
+plays all of it on the crawl's own schedule, the timeline's events at the times and with the volume and pitch its own tracks give, read from the mirror's timeline, and the swing through the
+engine's own transform math, so the vent stops where the host's does (`coop/world/vent_crawler_sync`) `[V]` (`harness/autotest/autotest_vent_crawler.cpp`: a client a minute past its join
+starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the doors, keypads and vent end as the host's).
+
+The Ariral ship that shows outside the signal lab on day 13 (the arirShip event) is not one of them either: `arirShipAppear_C` is placed in the level, 270 m out, and the
+arirShip event's box runs its `appear(true)`, which fades it in and lights its radar point; its fade's end mails the sixteen OUTSIDE emails. That box runs on the host
+alone (its other spawns have no lane), so a client never saw the ship (Ghezra/Multivoid#39). The host's post watch on `appear` sends `EventCue` 201 when it comes up, and
+again to a joiner while it is up; a client runs its own copy's `appear(true)` (`coop/world/arir_ship_sync`). Each copy's own tick then fades its ship out once that copy's
+player has looked at it, as the game does for whoever sees it. `[V]` (`coop/dev/event_probe`, `VOTVCOOP_EVENT_PROBE=arirShip`: the host's forced box raised the client's
+ship in the same second.) A client's copy's fade end is refused, since the host's mails reach every inbox and a client's own emails are never sent: before, a client's
+inbox held the sixteen twice (63 rows where the host had 47) `[V]` on the fork's build of the same change (after, every inbox 47).
+
+The Antibreather's cave is shut by its spawner's rock (`antibreatherSPawner_C`'s `blockRock`, shown with its collision on). The spawner's `block` timer, every 5 s, hides
+the rock while its Antibreather lives and shows it again once player 0 is past 50 m, and its BeginPlay hides it for a player starting inside; each copy ran that on its
+own player and its own spawn rolls, so the cave stood open for a client and shut for the host (Ghezra/Multivoid#39). The rock is the host's: a client's `block` is
+refused, the host sends the rock's state when it changes and to a joiner (`CaveRockState`, 654), and a client shows or hides its rock, collision with it. A host `block`
+that shuts the cave while a client's player is within 50 m of the spawner is undone, so a player near it is not shut out (`coop/world/cave_rock_sync`). `[V]`
+(`coop/dev/event_probe`: the host's own spawner opened its cave at night, and a client that joined after found its shut cave opened as the host's; the keep-open for a
+near client is `[?]`.) Drill: `coop/dev/arir_ship_cave_drill` (`ship`, `cave`, `join`; reds `arir_ship_cave_ship_off`, `arir_ship_cave_cave_off`).
 
 The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the buildings by the Hole; they are props, and cross as any prop. Any use of the
 notepad swaps it for a plain notebook and sends an Ariral at the door (`arirSlapper_C`, a follower child). A client's use ran on its own copy: the notepad went for everyone through the destroy
@@ -269,28 +273,19 @@ host's crosses; at 131 the copy is destroyed if its own montage has not ended it
 show for a copy that is live moves nothing, a place or yaw that is not finite spawns nothing, and a copy is destroyed
 when its session ends.
 
-A joiner is answered at its ready edge from the host's Soltomia as it stands, read fresh: none, or not yet shown, sends
-nothing (the box's run will); shown with no montage playing sends 111 and 110; shown and the montage playing with the
-sponge still held sends 111, 110 and 112, so the copy plays the montage from its start; the sponge thrown sends nothing
-(the creature's last seconds are not shown to a joiner, and the host's sponge crosses on the prop lane). The host logs
-the row it chose: `soltomia: joiner slot <n> -- row <1-4> (<state>), sent <cues>`. Known limits: the cue carries no id,
-so one Soltomia is mirrored (the first active one; a second is named once in the log), a joiner whose ready edge falls in
-the 0.5 s between the door's `opened` and the montage's creation reads row 2 and its copy stands still until 131, and rows
-3 and 4 are proven by the code and that log line alone, since a rejoin outlasts the montage on the rig. `[V]` on the fork's build of the
-first change: before, the host's Soltomia showed and threw and slot 1 had none; after, slot 1's copy showed at the host's
-place and yaw, played the throw, its own sponge was ended, and it ended with the host's one sponge. The drill is
-`soltomia_drill=show|join|end` (`coop/dev/soltomia_drill`; reds `soltomia_send_off`, `soltomia_join_off`,
-`soltomia_end_off`).
-The ship beside the radio tower's top from day 20 is an event actor of its own: `arirShip_tower_C` is placed there,
-and its begin play loops every 5 s. A shown ship fades out (its fade's end leaves a `ufoDreamer_C` and ends it), and a
-hidden one fades in on a 10% roll from 21:00 to 03:00 while player 0 stands in its box and has not just seen it; a radial
-force then pushes the props near it. Every peer rolled it for its own player, so a client's ship showed on that client
-alone and pushed its own copies of the props. The ship is the host's (`coop/world/arir_tower_ship_sync`): the host sends
-its `appear` as it changes the ship (`EventCue` 106), and to a joiner while it is up, and every 5 s it rolls the game's
-own odds for each client's player in the box who is not looking at it; a client's own `appear` is refused, and the
-host's runs on its copy. `[V]` on the fork's build of the same change: with slot 1's player in the box, the host's roll
-showed the ship on all three peers and took it away from all three, and slot 1's own `appear` was refused; before,
-slot 1's own showed on slot 1 alone.
+A joiner is answered at its ready edge from the host's Soltomia as it stands, read fresh: none, or not yet shown, sends nothing (the box's run will); shown with no montage playing sends 111
+and 110; shown and the montage playing with the sponge still held sends 111, 110 and 112, so the copy plays the montage from its start; the sponge thrown sends nothing (the creature's last
+seconds are not shown to a joiner, and the host's sponge crosses on the prop lane). The host logs the row it chose: `soltomia: joiner slot <n> -- row <1-4> (<state>), sent <cues>`. Known
+limits: the cue carries no id, so one Soltomia is mirrored (the first active one; a second is named once in the log), a joiner whose ready edge falls in the 0.5 s between the door's `opened`
+and the montage's creation reads row 2 and its copy stands still until 131, and rows 3 and 4 are proven by the code and that log line alone, since a rejoin outlasts the montage on the rig.
+`[V]` on the fork's build of the first change: before, the host's Soltomia showed and threw and slot 1 had none; after, slot 1's copy showed at the host's place and yaw, played the throw,
+its own sponge was ended, and it ended with the host's one sponge. The drill is `soltomia_drill=show|join|end` (`coop/dev/soltomia_drill`; reds `soltomia_send_off`, `soltomia_join_off`,
+`soltomia_end_off`). The ship beside the radio tower's top from day 20 is an event actor of its own: `arirShip_tower_C` is placed there, and its begin play loops every 5 s. A shown ship
+fades out (its fade's end leaves a `ufoDreamer_C` and ends it), and a hidden one fades in on a 10% roll from 21:00 to 03:00 while player 0 stands in its box and has not just seen it; a
+radial force then pushes the props near it. Every peer rolled it for its own player, so a client's ship showed on that client alone and pushed its own copies of the props. The ship is the
+host's (`coop/world/arir_tower_ship_sync`): the host sends its `appear` as it changes the ship (`EventCue` 106), and to a joiner while it is up, and every 5 s it rolls the game's own odds
+for each client's player in the box who is not looking at it; a client's own `appear` is refused, and the host's runs on its copy. `[V]` on the fork's build of the same change: with slot 1's
+player in the box, the host's roll showed the ship on all three peers and took it away from all three, and slot 1's own `appear` was refused; before, slot 1's own showed on slot 1 alone.
 
 The warning obelisk (day 25, `obelisk_C`) is spawned by its event on the host alone. Its begin play drops it from high
 above; its landing shakes every camera near it, fires its particles, flags its radar point (the base alarm), pushes the
@@ -527,6 +522,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | `WeatherState`, `LightningStrike`, `RedSky`, `BadSun` | the host to all | the state fields; a strike location; the red sky's edge; whether a Bad Sun exists |
 | `FireflySpawn` | each peer, relayed | one spawn |
 | `EventFire`, `EventSnapshot`, `EventCue` | the host to all; the host to one joiner; the host to all | a fired row; an in-flight event; an emitter cue |
+| `CaveRockState` | the host to all | the Antibreather cave's entrance rock, shut or open |
 | `WorldActorSpawn`, `WorldActorDestroy`, `WorldActorPose` (stream) | the host to all | an event actor's birth with scale and blob; its death; full-rotation poses |
 | `PyramidGather` | the host to all | the gather commit |
 | `UfoEvent` | the host to all; the host to one joiner | a UFO's rolled path (a ball's turn and ends, a boo's flight spline), or the Midas take-off |

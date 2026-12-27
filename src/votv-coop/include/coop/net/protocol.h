@@ -1959,6 +1959,9 @@ enum class ReliableKind : uint16_t {
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
     LakeGlowState = 512,
+    // HOST->ALL: the Antibreather cave's entrance rock shut or open (coop/world/cave_rock_sync), when it changes and to
+    // a joiner. Not pre-world. CaveRockPayload.
+    CaveRockState = 654,
 };
 
 #pragma pack(push, 1)
@@ -2936,6 +2939,14 @@ struct RoombaPayload {
     uint8_t  pad[3];  // zero
 };
 static_assert(sizeof(RoombaPayload) == 8, "RoombaPayload must be 8 bytes");
+
+// CaveRockState. The spawner (antibreatherSPawner_C, placed in the level) by its object name.
+struct CaveRockPayload {
+    WireKey name;      // 32 -- the spawner's object name
+    uint8_t closed;    // 1 -- the rock shown, the cave shut
+    uint8_t _pad[3];   // 3 -- zero
+};
+static_assert(sizeof(CaveRockPayload) == 36, "CaveRockPayload must be 36 bytes");
 
 // A craft a client's player picked (CraftAsk): the workbench by host element id, and the crafting menu's pick, a
 // list_craftrecipes row name and a 0 or 1, in ASCII, zero-terminated.

@@ -382,3 +382,5 @@
 #include "coop/config/config_registry_rows_dev_skin_rig.inc"
 // The FunGun RPG lane's drills and reds: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rpg.inc"
+// The signal-lab Ariral ship and Antibreather cave drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_arir_ship_cave.inc"

@@ -11,4 +11,6 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/halloween_drill.cpp
     src/coop/dev/world_speed_drill.cpp
     src/coop/dev/lake_glow_drill.cpp
+    src/coop/dev/event_probe.cpp
+    src/coop/dev/arir_ship_cave_drill.cpp
 )
