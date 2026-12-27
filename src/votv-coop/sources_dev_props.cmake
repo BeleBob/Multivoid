@@ -1,10 +1,11 @@
 # votv-coop/sources_dev_props.cmake -- the props and hand-item drills and the prop_act ported families' drill
-# (src/coop/dev/): a gun's component probe, the arir gun's beam and the ported families' arms. One per line; split from
-# sources_dev.cmake at its 800-line cap; it includes this.
+# (src/coop/dev/): a gun's component probe, the arir gun's beam, the ported families' arms and the soap bar's uses.
+# One per line; split from sources_dev.cmake at its 800-line cap; it includes this.
 
 list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/add_component_probe.cpp
     src/coop/dev/arir_gun_drill.cpp
+    src/coop/dev/soap_drill.cpp
     src/coop/dev/prop_act_port_drill.cpp
     src/coop/dev/prop_act_port_drill_host.cpp
     src/coop/dev/prop_act_port_drill_peers.cpp

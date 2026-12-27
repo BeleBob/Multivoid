@@ -213,6 +213,10 @@ of it is that player's `[V]` (`coop/dev/entity_probe`, `soap`, three peers: slot
 took the host's count at its first use, slot 1's two uses took the host's bar from 5 to 3, and the host's own use reached
 slot 1 at 2; slot 2 joined after the uses and is not read).
 
+The drill is `soap_drill` (`VOTVCOOP_SOAP_DRILL=on`, both peers, slot 1 the client): the host lays a bar of five uses by
+slot 1's body, slot 1 uses it on a dry sponge in hand and the host must take the use (its bar 5 to 4), then the host's
+own use must reach slot 1's copy (3). Its red is `soap_ask_off` (the client's ask is not sent; the host's bar stays 5).
+
 ## A workbench's craft
 
 A workbench (`prop_workbench_C`) crafts through its own `craftItem`, which the crafting menu's pick runs on the picking

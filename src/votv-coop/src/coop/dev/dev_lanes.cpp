@@ -54,6 +54,7 @@
 #include "coop/dev/fall_drill.h"  // [dev] a falling host birth lands on the client where it lands on the host
 #include "coop/dev/remover_drill.h"  // [dev] the tool gun's remover pressed by a client
 #include "coop/dev/prop_act_drill.h"  // [dev] a client's take or use of a shared prop asks the host first
+#include "coop/dev/soap_drill.h"  // [dev] a soap bar's uses are the host's
 #include "coop/dev/prop_tool_park_selftest.h"  // [dev] the order the tool's parked states replay in
 #include "coop/dev/prop_syncer_drill.h"  // [dev] a client syncs a prop its own interaction moves: kick and forge, judged by the host and an observer
 #include "coop/dev/sack_drill.h"  // [dev] a client's point sack is paid by the host, once
@@ -608,6 +609,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::crowbarpry_drill::Tick(&session);  // [dev] the crowbar pry drill (a latched read when off)
     coop::dev::clean_drill::Tick(&session);  // [dev] the grime lane's clean and leaves arms (a latched enum read when off)
     coop::dev::bucket_drill::Tick(&session);  // [dev] the bucket drill (a latched enum read when off)
+    coop::dev::soap_drill::Tick(&session);  // [dev] the soap bar drill (a latched read when off)
     coop::dev::ragdoll_body_drill::Tick(&session);  // [dev] the fallen peer's drill (a latched enum read when off)
     coop::dev::connwords_drill::TickList();  // [dev] the Players page's link words, judged on the host (a latched enum read when off)
     coop::dev::drive_selftest::Tick();  // [dev] rack-lane e2e circles (single bool read when off; 5 s self-throttle)

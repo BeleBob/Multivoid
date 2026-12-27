@@ -56,6 +56,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::HandRecord:
     case ReliableKind::RoombaIntent:
     case ReliableKind::FishAsk:
+    case ReliableKind::SoapUseAsk:
     case ReliableKind::FileWant:      // a client asks for a file the host announced
     case ReliableKind::PhotoFlashAsk:
     case ReliableKind::CraftAsk:
@@ -354,6 +355,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::WeldBorn:
     case ReliableKind::GstTie:
     case ReliableKind::GlueBorn:
+    case ReliableKind::SoapCount:
     case ReliableKind::PictureId:     // the host's picture table: no client authors a row
     case ReliableKind::FileDeny:      // the host's refusal of a Want: no client authors one
     case ReliableKind::ContentListEnd: // the host has announced every file it offers: no client authors it

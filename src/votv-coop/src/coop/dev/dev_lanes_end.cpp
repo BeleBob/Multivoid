@@ -42,6 +42,7 @@
 #include "coop/dev/fall_drill.h"  // [dev] a falling host birth lands on the client where it lands on the host
 #include "coop/dev/remover_drill.h"  // [dev] the tool gun's remover pressed by a client
 #include "coop/dev/prop_act_drill.h"  // [dev] a client's take or use of a shared prop asks the host first
+#include "coop/dev/soap_drill.h"  // [dev] a soap bar's uses are the host's
 #include "coop/dev/prop_syncer_drill.h"  // [dev] a client syncs a prop its own interaction moves: kick and forge, judged by the host and an observer
 #include "coop/dev/sack_drill.h"  // [dev] a client's point sack is paid by the host, once
 #include "coop/dev/equip_drill.h"  // [dev] every empty equipment slot takes an item, on either peer
@@ -450,6 +451,7 @@ void EndSession() {
     coop::dev::model_import_probe::OnDisconnect();  // [dev] its files removed, the probe over
     coop::dev::kdress_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::bucket_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::soap_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::ragdoll_body_drill::OnDisconnect();  // [dev] back to the first step, the auto get-up given back
     coop::dev::skin_load_drill::OnDisconnect();  // [dev] its bodies, pins, mounts and worker taken away, the frame rate given back
     coop::dev::skin_rig_drill::OnDisconnect();  // [dev] back to the first step

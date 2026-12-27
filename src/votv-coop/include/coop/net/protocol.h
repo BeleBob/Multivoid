@@ -2127,6 +2127,12 @@ enum class ReliableKind : uint16_t {
     // its own copy, and its KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
     KerfurColorState = 697,
     KerfurColorIntent = 698,
+    // CLIENT->HOST: a soap bar this client's player used on its sponge, one taken on its copy (coop/props/soap_sync).
+    // Never relayed; not pre-world. SoapCountPayload, the count its copy has left.
+    SoapUseAsk = 699,
+    // HOST->ALL: a soap bar's count after a use, the host's or a client's it judged, or the host's count back to a refused
+    // asker. Never relayed; not pre-world; a joiner reads it in the bar's record. SoapCountPayload.
+    SoapCount = 700,
 };
 
 #pragma pack(push, 1)
@@ -3189,6 +3195,12 @@ struct KerfurColorIntentPayload {
     float    color[4];  // 16
 };
 static_assert(sizeof(KerfurColorIntentPayload) == 20, "KerfurColorIntentPayload must be 20 bytes");
+// A soap bar's count (SoapUseAsk, SoapCount): the bar by host element id, and its soapAmount.
+struct SoapCountPayload {
+    uint32_t eid;
+    int32_t amount;
+};
+static_assert(sizeof(SoapCountPayload) == 8, "SoapCountPayload must be 8 bytes");
 
 // A craft a client's player picked (CraftAsk): the workbench by host element id, and the crafting menu's pick, a
 // list_craftrecipes row name and a 0 or 1, in ASCII, zero-terminated.
