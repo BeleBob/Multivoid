@@ -310,3 +310,5 @@
 #include "coop/config/config_registry_rows_dev_jointed.inc"
 // The dropper drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_dropper.inc"
+// The sound relay's body-sound red arm: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_sound_body.inc"
