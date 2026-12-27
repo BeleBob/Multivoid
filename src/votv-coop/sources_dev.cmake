@@ -336,6 +336,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/sleepingbag_drill.cpp
     src/coop/dev/notebook_drill.cpp
     src/coop/dev/camera_state_drill.cpp
+    src/coop/dev/doll_sync_drill.cpp
     src/coop/dev/laptop_tab_drill.cpp
     src/coop/dev/laptop_tab_drill_steps.cpp
     src/coop/dev/sat_box_drill.cpp

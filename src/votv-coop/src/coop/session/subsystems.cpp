@@ -307,6 +307,7 @@
 #include "coop/world/dreambase_sync.h"  // dreamer_dreambase_C presence
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/photo_flash_sync.h"
+#include "coop/props/doll_sync.h"  // a bunny doll: the host's, by its save key, on every peer
 #include "coop/props/craft_sync.h"  // a workbench's crafting is the host's
 #include "coop/props/detector_sync.h"  // a metal detector's beep and pulse, every player's
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle are the host's
@@ -542,6 +543,7 @@ void Install(coop::net::Session& session) {
     coop::dreambase_sync::Install(&session);  // dreamer_dreambase_C presence
     coop::woodchipper_chip_sync::Install(&session);  // a woodchipper's chipping on every peer
     coop::photo_flash_sync::Install(&session);  // a camera's shutter and flash on every peer
+    coop::doll_sync::Install(&session);  // a bunny doll: the host's, by its save key, on every peer
     coop::album_sync::Install(&session);  // the laptop's photo album, one for every player
     coop::photography_plus_sync::Install(&session);  // the Photography Plus mod's progress is the host's
     coop::photo_story::Install(&session);  // the mod's steps a client sets off, run by the host
@@ -793,6 +795,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
       coop::puppet_carry_drive::Tick(session); }  // drive each puppet-held clump to its hand + publish the host-auth carry/flight pose batch (AFTER TickCarry so the latch is current)
     if (isHost) { PP::Scope _s{PP::Bucket::Interactable}; coop::broom_stroke::Tick(session); }  // HOST: run the clients' queued broom strokes, one a tick a client (last: what a stroke spawns, sweeps and pushes is picked up next tick, as for the host's own)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:pack_trash"}; coop::pack_trash_intent::Tick(session); }  // client: spend the tools its presses sent; HOST: run one queued pack a tick a client
+    { PP::Scope _s{PP::Bucket::Interactable}; coop::doll_sync::Tick(session); }  // HOST: each bunny doll's place; CLIENT: its drag
     { PP::Scope _s{PP::Bucket::Interactable}; coop::verb_lanes::Tick(session); }  // settle each verb lane's watches; HOST: run their queued intents
     { PP::Scope _s{PP::Bucket::Interactable}; coop::sleepingbag_sync::Tick(session); }  // settle the gates and serve bounded fold/unfold intents
     { PP::Scope _s{PP::Bucket::Interactable}; coop::kerfus_lanes::Tick(session); }  // the Kerfus lanes' watches; CLIENT: waiting states; HOST: queued verbs

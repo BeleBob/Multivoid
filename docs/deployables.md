@@ -119,6 +119,7 @@ the host and slot 1 with the red `garbage_gun_off`: `[?]` until its rig run.
 | a garden hose being laid | the peer whose player lays it | not sent until it is finished |
 | a finished garden hose, its points and its two ends | the host | the hose's own save record; a client's change is a route the host checks |
 | a garbage gun's clump | the host | a client's left use sends its clump's start and speed; the host makes the clump within 6 m of the shooter's body and its birth crosses as any clump's; the host's own use runs here |
+| the Store's bunny doll (`ragdoll_bunnydoll_C`) | the host | its save key and its body's place; a client's drag is taken within 6 m of its body |
 
 ## Wire messages
 
@@ -132,6 +133,23 @@ the host and slot 1 with the red `garbage_gun_off`: `[?]` until its rig run.
 | `GroundHoseState` | the host to all | a finished hose's own record, or its key when it went; chunked |
 | `GroundHoseIntent` | a client to the host | a hose its player finished or changed, as its record, or took up; chunked |
 | `GarbageShot` | a client to the host | a clump its garbage gun fired: its start and its speed |
+| `DollPose` | the host to all, and to a joiner; a client to the host for its drag | a doll's key, its place and turn, and flags (dragged, ended) |
+
+## The bunny doll
+
+The Store's bunny doll (`ragdoll_bunnydoll_C`) is a ragdoll, not a prop, so every peer's doll lay and fell on its own.
+It is known by its save key, kept in its own `key` field (a new doll takes a random one on the host), so the copies a save
+loads on every peer are one doll (`coop/props/doll_sync`, `DollPose`). The host sends a doll's place (its body's, the
+skeletal mesh's) when it moves, ten times a second at most, and to a joiner; a client keeps its copy's ragdoll physics and
+puts it at the host's place when it strays past 30 cm. A client dragging a doll drives it, its place to the host while it
+holds it, which puts the host's copy there and sends it on; the host takes a drag within 6 m of the dragster's body. A
+doll that ends (bought back, burnt, broken) is destroyed on every client.
+
+Drill: `doll_sync_drill=run` on the host and ONE client, `VOTVCOOP_CAN_DIR` on both. The host takes a live doll of its
+world (and makes one beside its player when the world holds none), moves it 3 m, and slot 1's copy of that key must be
+there; then slot 1 puts its copy near itself and asks the host to take it there as a drag, and the host's doll must move
+to that place. The host ends on `rig: VERDICT doll-sync`. Red: `doll_sync_off=1` on the host (its places and join set are
+not sent and its drags are not taken), so the drill FAILs. `[?]` The drill has not been run on the rig yet.
 
 ## Late join
 
@@ -139,7 +157,8 @@ A hook its thrower still owns reaches a joiner on its keepalive. An anchored hoo
 of the host's and arrives with the save, and the game's own load re-resolves both of its attach
 keys in the joiner's world, and its pickup goes through the host like any other copy's. A garden hose arrives with the save and again from the host at the ready edge,
 which re-ties it in the joiner's world and carries what changed after the save was taken. The deployables that are not
-built reach a joiner only through the save.
+built reach a joiner only through the save. A bunny doll's place is sent to a joiner at its world-ready, and a
+client that lacks that key makes the doll there.
 
 ## Known limits
 
@@ -163,3 +182,4 @@ built reach a joiner only through the save.
 | an anchored hook taken back with the use key | `coop/items/hook_retrieve` |
 | the garden hose lane | `coop/world/ground_hose_sync`; the hose, its faucet and sprinkler `ue_wrap/actors/ground_hose` |
 | a garbage gun's clump | `coop/props/garbage_gun_sync`; `coop/dev/garbage_gun_drill` |
+| the bunny doll lane | `coop/props/doll_sync`; its drill `coop/dev/doll_sync_drill` |

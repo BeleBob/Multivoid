@@ -1963,6 +1963,9 @@ enum class ReliableKind : uint16_t {
     // checks the sender's body is within 6 m of the start and the sender's 150 ms gap, then makes the clump, whose birth
     // crosses as any clump's does. Never relayed; not pre-world. Late join: none, a shot is an act. GarbageShotPayload.
     GarbageShot = 656,
+    // HOST->ALL: a bunny doll's place when it moves and to a joiner; CLIENT->HOST: the place of a doll its player drags
+    // (coop/props/doll_sync). Never relayed; not pre-world. Late join: every doll's place. DollPosePayload.
+    DollPose = 657,
 };
 
 #pragma pack(push, 1)
@@ -6490,6 +6493,17 @@ struct ExplosionSpawnPayload {
 static_assert(sizeof(ExplosionSpawnPayload) == 72, "ExplosionSpawnPayload must be 72 bytes");
 static_assert(sizeof(ExplosionSpawnPayload) <= 256 - 20 - 8,
               "ExplosionSpawnPayload must fit in one reliable datagram");
+
+// A bunny doll's place (DollPose): its save key, its place and turn, and flags (1 a client drags it, 2 it ended).
+struct DollPosePayload {
+    WireKey key;
+    float x, y, z;
+    float pitch, yaw, roll;
+    uint8_t flags;
+    uint8_t _pad[3];
+};
+static_assert(sizeof(DollPosePayload) == 60, "DollPosePayload must be 60 bytes");
+static_assert(sizeof(DollPosePayload) <= 256 - 20 - 8, "DollPosePayload must fit in one reliable datagram");
 
 // An explosion a client's own player caused (ExplosionRequest), which the host performs.
 struct ExplosionRequestPayload {

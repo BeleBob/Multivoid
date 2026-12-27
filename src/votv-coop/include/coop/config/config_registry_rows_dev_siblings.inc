@@ -386,3 +386,5 @@
 #include "coop/config/config_registry_rows_dev_garbage_gun.inc"
 // The TV spawner and pencil paper drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_tv_pencil.inc"
+// The bunny doll sync drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_doll_sync.inc"
