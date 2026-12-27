@@ -470,3 +470,5 @@ CFG_FLAG(place_walks, "place_walks", "dev", false, "VOTVCOOP_PLACE_WALKS",
 #include "coop/config/config_registry_rows_dev_atv_eject_ask.inc"
 // The Christmas tree gifts drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_xmas_gifts.inc"
+// The poo drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_poo.inc"
