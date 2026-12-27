@@ -64,6 +64,7 @@
 #include "coop/world/sirenpost_sync.h"
 #include "coop/world/wanderer_sync.h"
 #include "coop/creatures/kerfur_dress_sync.h"
+#include "coop/creatures/kerfur_color_sync.h"
 #include "coop/interactables/generator_sync.h"
 #include "coop/props/printer_sync.h"
 #include "coop/world/fridge_knock_sync.h"
@@ -193,6 +194,7 @@ void ConnectReplayForSlot(int slot) {
     coop::order_queue_sync::QueueConnectBroadcastForSlot(slot);  // the delivery order queue: a reset + every queued order
     coop::turbine_sync::QueueConnectBroadcastForSlot(slot);  // wind-turbine facing/spin snap
     coop::woodchipper_sync::QueueConnectBroadcastForSlot(slot);  // every woodchipper again
+    coop::kerfur_color_sync::SendJoin(slot);                     // and every custom-colour kerfur's colour
     coop::woodchipper_chip_sync::SendJoin(slot);  // and each one that is chipping: the cue is an edge, the state above carries none
     coop::flood_sync::SendJoin(slot);                            // and the basement's pipes and flood
     coop::generator_sync::SendJoin(slot);                        // and every portable generator

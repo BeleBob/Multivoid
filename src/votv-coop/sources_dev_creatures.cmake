@@ -78,4 +78,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/alien_prank_drill.cpp
     src/coop/dev/graystank_drill.cpp
     src/coop/dev/easter_drill.cpp
+    src/coop/dev/kgamer_probe.cpp
 )

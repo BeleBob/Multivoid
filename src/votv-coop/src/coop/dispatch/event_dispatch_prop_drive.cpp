@@ -9,6 +9,7 @@
 #include "event_dispatch.h"  // co-located private header (src tree, not include/)
 
 #include "coop/element/registry.h"
+#include "coop/creatures/kerfur_color_sync.h"  // a custom-colour kerfur's colour, the host's
 #include "coop/photo/album_sync.h"
 #include "coop/photo/photography_plus_sync.h"
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's
@@ -274,6 +275,36 @@ bool HandlePropDriveEvent(net::Session& session,
         net::PhotoFlashAskPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::photo_flash_sync::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::KerfurColorState:
+    case net::ReliableKind::KerfurColorIntent: {
+        // KerfurColorState HOST->ALL, KerfurColorIntent CLIENT->HOST (coop/creatures/kerfur_color_sync). Exact length,
+        // every float finite and in the range the game's colours take.
+        const bool intent = msg.kind == net::ReliableKind::KerfurColorIntent;
+        const bool fromOk = intent ? (session.role() == net::Role::Host && msg.senderPeerSlot >= 1 &&
+                                      msg.senderPeerSlot < net::kMaxPeers)
+                                   : (session.role() == net::Role::Client && msg.senderPeerSlot == 0);
+        const size_t want = intent ? sizeof(net::KerfurColorIntentPayload) : sizeof(net::KerfurColorPayload);
+        if (!fromOk || msg.payloadLen != want) {
+            UE_LOGW("event_feed: a kerfur colour message the wrong way, sender slot %d or of %zu bytes -- dropping",
+                    msg.senderPeerSlot, static_cast<size_t>(msg.payloadLen));
+            break;
+        }
+        auto inRange = [](float v, float hi) { return std::isfinite(v) && v >= 0.f && v <= hi; };
+        if (intent) {
+            net::KerfurColorIntentPayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (!p.eid || !inRange(p.color[0], 64.f) || !inRange(p.color[1], 64.f) || !inRange(p.color[2], 64.f) ||
+                !inRange(p.color[3], 64.f))
+                break;
+            ::coop::kerfur_color_sync::OnIntent(msg.senderPeerSlot, p);
+        } else {
+            net::KerfurColorPayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (!p.eid || !inRange(p.hsv[0], 360.f) || !inRange(p.hsv[1], 1.f) || !inRange(p.hsv[2], 64.f)) break;
+            ::coop::kerfur_color_sync::OnState(p);
+        }
         break;
     }
     case net::ReliableKind::AlbumState:

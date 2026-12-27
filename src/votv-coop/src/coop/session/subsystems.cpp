@@ -185,6 +185,7 @@
 #include "coop/interactables/atv_spawn_ask.h"  // a client's spawn-menu ATV, the host's to make
 #include "coop/world/soltomia_sync.h"   // the garage Soltomia on every machine
 #include "coop/creatures/kerfur_dress_sync.h"   // an Omega's outfit and its pat
+#include "coop/creatures/kerfur_color_sync.h"   // a custom-colour kerfur's colour, the host's
 #include "coop/world/sound_relay.h"   // a player's own sounds at a place
 #include "coop/props/printer_sync.h"            // a 3D print and its printed object
 #include "coop/world/holiday_sync.h"   // the world's holidays are the host's: a client's setJolly and its ATVs
@@ -407,6 +408,7 @@ void Install(coop::net::Session& session) {
     coop::nick_color::Install(&session);  // nick-color announce path + local-slot mirror refresh
     coop::turbine_sync::Install(&session);  // wind-turbine facing/spin mirror (host-auth ~1 Hz)
     coop::woodchipper_sync::Install(&session);  // the host's woodchippers
+    coop::kerfur_color_sync::Install(&session);  // a custom-colour kerfur's colour: the host's
     coop::flood_sync::Install(&session);        // the basement's burst pipes and flood
     coop::atv_spawn_ask::Install(&session);     // a client's spawn-menu ATV, asked of the host
     coop::soltomia_sync::Install(&session);  // the garage Soltomia on every machine
@@ -704,6 +706,8 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     coop::velocity_stick::Tick(session);  // HOST: judges the queued blade-stick asks (an empty queue costs one size check)
     coop::child_prop_break::Tick();  // HOST: serves one queued swing a tick a client (an empty queue costs one size check)
     coop::vent_crawler_sync::Tick();  // a client's crawl sounds as their times come
+    coop::kerfur_convert::PaintGamerCopies();  // a client's gamer Omega copy gets the rainbow its own tick paints
+    coop::kerfur_color_sync::Tick();  // the picker's watches, a client's asks and the colours it parked
     coop::bucket_sync::Tick();  // the host's rows of the buckets that changed, a client's asks
     coop::printer_sync::Tick();  // the host's printed objects and where they rest, and a client's mirrors of the host's job
     coop::props::prop_food_sync::Tick();  // the host's poll, the client's wait list

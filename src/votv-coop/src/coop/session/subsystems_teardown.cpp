@@ -70,6 +70,7 @@
 #include "coop/props/container_act_request.h"  // a client's take of a record out of a world container, asked of the host first
 #include "coop/props/prop_spawn_authoring.h"  // a PLAYER's spawn verb vs the world's own spawns
 #include "coop/creatures/kerfur_convert.h"  // host-authoritative kerfur on/off conversion (the dupe fix)
+#include "coop/creatures/kerfur_color_sync.h"  // a custom-colour kerfur's colour, the host's
 #include "coop/creatures/kerfur_command.h"  // host-authoritative kerfur menu command relay, serving the requester
 #include "coop/creatures/kerfur_command_seat.h"  // the one seat where an Omega's radial command is decided, on every route
 #include "coop/requester_feedback/requester_feedback.h"  // what a verb the host runs for a client shows that client: the desk and the kerfur command both hold on it
@@ -258,6 +259,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::prop_spawn_authoring::Reset();  // drop the menu bracket + the resolved spawn verbs
     coop::host_spawn_watcher::OnDisconnect();  // drop the queued births and the session pointer
     coop::kerfur_convert::OnDisconnect();  // clear the open conversion verbs
+    coop::kerfur_color_sync::OnDisconnect();  // forget the parked colours and asks
     coop::kerfur_form_assembler::OnDisconnect();  // dump the containment SUMMARY (always)
     // The session's hold on the script gate ends with the session's state here -- the one release path,
     // reached from net_pump::TearDownSession -- so the lanes below tear down as they always have. A session
