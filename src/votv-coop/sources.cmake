@@ -144,6 +144,9 @@ set(VOTVCOOP_SOURCES
     src/coop/creatures/kerfur_dress_sync.cpp
     src/coop/creatures/firetank_sync.cpp
     src/coop/creatures/gray_sync.cpp
+    src/coop/creatures/nisse_sync.cpp
+    src/coop/creatures/wolfgang_sync.cpp
+    src/coop/creatures/birch_sync.cpp
     src/coop/props/chip_scrap_sync.cpp
     src/coop/interactables/generator_sync.cpp
     src/coop/interactables/woodchipper_gate.cpp

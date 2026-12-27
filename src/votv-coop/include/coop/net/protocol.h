@@ -1955,6 +1955,11 @@ enum class ReliableKind : uint16_t {
     // totals. Never relayed: the host judges each row, applies it to its own and its PhotoProgressState answers. Late join:
     // none. BlobChunkPayload, the rows of coop/photo/photo_progress_wire.
     PhotoProgressAsk = 653,
+    // CLIENT->HOST: this client's own game ran an Anomalous entity's act that is the host's to run (its own copy is
+    // cancelled): op 1, its dirt hole dug up the basalt pillar's buried stone at `x, y, z`; op 2, its player woke with
+    // the Christmas tree up (the Nisse). The host judges the sender's reach and runs the act on its own copy. Never
+    // relayed; not pre-world. Late join: none, an ask is an act. AnomalyAskPayload.
+    AnomalyAsk = 654,
     // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
@@ -5645,6 +5650,16 @@ struct FireflySpawnPayload {
     float z;
 };
 static_assert(sizeof(FireflySpawnPayload) == 12, "FireflySpawnPayload must be 12 bytes");
+
+// An Anomalous entity's act a client asks of the host (AnomalyAsk): which, and where.
+inline constexpr uint8_t kAnomalyAskDigPillar = 1;   // the basalt pillar's stone, dug up at the place
+inline constexpr uint8_t kAnomalyAskNisseWoken = 2;  // the sender woke with the Christmas tree up; the place is its body
+struct AnomalyAskPayload {
+    uint8_t op;          // kAnomalyAsk*
+    uint8_t pad[3];
+    float   x, y, z;     // the place
+};
+static_assert(sizeof(AnomalyAskPayload) == 16, "AnomalyAskPayload must be 16 bytes");
 
 // One cosmetic emitter cue (EventCue): the registry index and the world position. cueId is on the
 // wire and the registry is append-only.

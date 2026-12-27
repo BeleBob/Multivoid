@@ -44,6 +44,8 @@ bool IsDelivered(void* actor) {
     if (actor && R::ClassNameOf(actor) == L"firetank_C") return true;
     // The Grays' controller, whose knock-down of the body that took a Gray runs on the host alone (coop/creatures/gray_sync).
     if (actor && R::ClassNameOf(actor) == L"grayEventController_C") return true;
+    // The Killer Birch, a world-actor mirror on a client whose tick is parked (coop/creatures/birch_sync).
+    if (actor && R::ClassNameOf(actor) == L"birch_C") return true;
     // The Thunder Wisp's zap, which its mirror on a client never makes (its tick is parked there).
     if (actor && R::ClassNameOf(actor) == L"hoelUfoAttack_C") return true;
     if (IsRozitalShot(actor)) return true;

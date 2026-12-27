@@ -48,6 +48,7 @@
 #include "coop/props/craft_sync.h"
 #include "coop/props/prop_act_self.h"
 #include "coop/world/world_sound_sync.h"
+#include "coop/world/hexpillar_sync.h"
 
 #include "ue_wrap/core/asset_load.h"
 #include "ue_wrap/core/call.h"
@@ -308,6 +309,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::arir_tower_ship_sync::OnCue(payload)) return;  // the tower's Ariral ship
     if (coop::obelisk_sync::OnCue(payload)) return;  // the warning obelisk's fall
     if (coop::world_sound_sync::OnCue(payload)) return;  // a sound cue, not an emitter
+    if (coop::hexpillar_sync::OnCue(payload)) return;    // the basalt pillars' rise
     if (coop::soltomia_sync::OnCue(payload)) return;  // the garage Soltomia on every machine
     if (coop::flyover_sync::OnCue(payload)) return;  // the sixth week's flyovers on every machine
     if (coop::sirenpost_sync::OnCue(payload)) return;  // the siren post in one place for every player

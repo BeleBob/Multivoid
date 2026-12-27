@@ -1,10 +1,11 @@
 // coop/world/ambient_births.h -- the births and deaths of the ambient actors, named once for every lane that needs them.
 //
-// The walking tree, the sus hole, the beehive branch, the wasp nest, the picnic's warp arrow and the black fog are each made and unmade by the
-// engine. A birth is announced by the object index's listener list, a death by the death seam (coop/element/death_seam), which
-// hears the actor's end of play: the object index announces only the free, at the next collection. One listener and six class
-// subscriptions recognise the six classes and keep one ordered queue of (object, slot, birth or death, class); the creature
-// lane, the fixture lane and the fog lane drain their classes in their own ticks, so none scans the world for what the engine says.
+// The walking tree, the sus hole, the beehive branch, the wasp nest, the picnic's warp arrow, the black fog and the Anomalous
+// entities' parts (the basalt pillar, Wolfgang's classes) are each made and unmade by the engine. A birth is announced by the
+// object index's listener list, a death by the death seam (coop/element/death_seam), which hears the actor's end of play: the
+// object index announces only the free, at the next collection. One listener and the class subscriptions recognise the
+// classes and keep one ordered queue of (object, slot, birth or death, class); the lanes that own them drain their classes in
+// their own ticks, so none scans the world for what the engine says.
 //
 // The callbacks only queue. A birth is handed over once its object reads (a class default object and an object still loading
 // are held back), a death by the object's slot alone. An object that stood when the session began is seeded as a birth at
@@ -22,12 +23,18 @@
 
 namespace coop::ambient_births {
 
-// walkingTree_C, susDirtHole_C, beehiveBranch_C, prop_waspnest_bee_C, arirShipVanishing_C, blackFog_C
-enum class Class : uint8_t { Tree, Hole, Branch, Nest, Ship, BlackFog };
+// walkingTree_C, susDirtHole_C, beehiveBranch_C, prop_waspnest_bee_C, arirShipVanishing_C, blackFog_C; the basalt pillar
+// (hexpillar_C, coop/world/hexpillar_sync); Wolfgang's head, young, nesting self, nest, segments and young's segments
+// (coop/creatures/wolfgang_sync), whose births alone are asked for.
+enum class Class : uint8_t {
+    Tree, Hole, Branch, Nest, Ship, BlackFog, Pillar, WolfHead, WolfJr, WolfParent, WolfNest, WolfSegment, WolfSegmentJr
+};
 enum class Kind : uint8_t { Birth, Death };
 
-using Mask = uint8_t;
+using Mask = uint16_t;
 constexpr Mask Bit(Class c) { return static_cast<Mask>(1u << static_cast<unsigned>(c)); }
+constexpr Mask kWolfgang = Bit(Class::WolfHead) | Bit(Class::WolfJr) | Bit(Class::WolfParent) | Bit(Class::WolfNest) |
+                           Bit(Class::WolfSegment) | Bit(Class::WolfSegmentJr);
 
 struct Event {
     void*   obj;    // a death's object may be freed: compare it, never read through it
