@@ -90,14 +90,14 @@ enum class Verb : uint8_t { Pocket, Hold, Use, Soap, Drop };
 // unmeasured).
 // Unpacked: Gone, and the contents the host's unpack rolled (its births, named by prop_act_host's capture) have reached
 // this client as mirrors (an MRE's open, a first aid kit's unpack).
-// Snack arms (prop_act_drill_snack.cpp): Applied leaves the snack on both copies with the host's count; Ended is the
-// last use (gone here, one wrapper, the host's, stands); Respawn the client's copy ending while the host's lives, whose
-// birth is sent again; Unspilled the mirror hung upside down, its own tick refused and none ran (no request).
+// Snack arms (prop_act_drill_snack.cpp): Applied leaves the snack on both copies with the host's count; Ended is the last
+// use (gone here, one wrapper, the host's, stands); Respawn the client's copy ending while the host's lives, whose birth is
+// sent again; Unspilled the mirror hung upside down, its own tick refused and none ran (no request).
 // Dropped (Verb::Drop): the hand is empty and the drop's intent went to the host. Converted (prop_act_drill_convert.cpp):
 // Unpacked's end for a converting food or the notepad, whose conversion the host runs: its contents line, mirrors and count.
-// Exploded (the bomb box): the host runs the use, its explosion reaches this client and the prop is destroyed; nothing is made.
+// Exploded: the host's explosion reaches this client and the box is destroyed. Minted: the snowball's snowman mirrors here.
 enum class Ends : uint8_t { Inventory, Hand, Gone, Stays, Unchecked, NativeGone, Refused, Taken, Unpacked, Applied, Ended,
-                            Respawn, Converted, Dropped, Exploded, Unspilled };
+                            Respawn, Converted, Dropped, Exploded, Unspilled, Minted };
 
 // The ends whose step waits for the host's contents line (the births the host's own run of the act made).
 inline bool SaysContents(Ends e) { return e == Ends::Unpacked || e == Ends::Converted; }
@@ -165,6 +165,7 @@ struct Baseline {
     uint32_t snackEnded = 0;    // CommitsOf(slot, SnackEnded)
     uint32_t conversions = 0;   // ConversionsRun()
     uint32_t explosionsCaptured = 0;   // explosion_sync::GetCounters().captured
+    int snowmen = 0;            // the live snowmen (snowman_C) here
 };
 
 enum class Judged : uint8_t { Wait, Pass, Fail };
@@ -234,6 +235,11 @@ const std::string& ConvertRowsInvalid();
 // HOST, each poll of an Exploded row's AwaitDone: once the client's destroy commit is processed and the eid is dead, the FAIL
 // text when the host ran no conversion or captured no explosion since the baseline; null before that and when both happened.
 const char* ExplodedHostWatch(const Row& row, coop::element::ElementId eid, const Baseline& base);
+// HOST, each poll of a Minted row's AwaitDone: once the commit is processed and the eid is dead, the FAIL text when the host ran
+// no conversion or no snowman stands beyond the baseline's; null before that and when both happened.
+const char* MintedHostWatch(const Row& row, coop::element::ElementId eid, const Baseline& base);
+// The live snowmen (snowman_C) on this peer.
+int LiveSnowmen();
 bool ConvertFinale(coop::net::Session* s, bool host);
 void ConvertReset();
 

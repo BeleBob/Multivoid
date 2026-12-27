@@ -43,6 +43,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"prop_arirgun_c", L"actionoptionindex", L"prop_arirgun_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x538f313008564dd5ull},
     {L"prop_arirgun_c", L"firebeam", L"prop_arirgun_c.firebeam", 0x6a2d5d90ab51fa2dull, 0xbb1520efbacfaf2aull},
     {L"prop_tv2_c", L"openlink", L"prop_tv2_c.openlink", 0x2fa20bed3c21beebull, 0xeb173f96c9af89c2ull},
+    {L"prop_snowballroll_c", L"actionoptionindex", L"prop_snowballroll_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0xc459046f5f0ebd9eull},
     {L"prop_c", L"awakeunfreeze", L"prop_c.awakeunfreeze", 0x6a2d5d90ab51fa2dull, 0x340a367b5c6079a3ull},
     {L"prop_micrepeater_c", L"actionoptionindex", L"prop_micrepeater_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x27c42c83f594c030ull},
     {L"prop_lamp_c", L"upd", L"prop_lamp_c.upd", 0x6a2d5d90ab51fa2dull, 0xe86984b41fb898cbull},

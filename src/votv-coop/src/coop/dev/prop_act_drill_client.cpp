@@ -199,6 +199,7 @@ void ClientAct(const Row& row, void* player) {
         PropMirrorsNotIn({}, &g_mirrorsBefore);
     }
     if (row.ends == Ends::Exploded) BlastBaseline();
+    if (row.ends == Ends::Minted) MintBaseline();
     if (const char* why = RunVerb(row, player, mirror)) {
         ClientFail(row, why);
         return;
@@ -349,6 +350,10 @@ void ClientRead(const Row& row, void* player) {
     }
     if (SaysContents(row.ends)) {
         CEnter(CStep::AwaitContents);
+        return;
+    }
+    if (row.ends == Ends::Minted) {
+        CEnter(CStep::AwaitMint);   // the host's snowman reaches this client after the ball's own end
         return;
     }
     if (row.ends == Ends::Exploded) {
@@ -703,6 +708,9 @@ void ClientTick(coop::net::Session* s, const Phase& ph) {
         return;
     case CStep::AwaitBlast:
         StepAwaitBlast(row, player, now);
+        return;
+    case CStep::AwaitMint:
+        StepAwaitMint(row, player, now);
         return;
     case CStep::HoldTilt:
         StepHoldTilt(row);

@@ -469,15 +469,15 @@ its temperature in 0 to 2000, its ripeness finite and in -1 to 1e9, and its use 
 one whose copy is not born yet waits 30 s for it, judged against where the sender stood, and a refused release is
 answered like a refused bite. A held food placed down, not thrown, is run by the same drill on both peers `[?]`.
 
-A raw patty or sausage, burger or hotdog dough, a cookie tray and a bread mold bread convert on action 4, and the lantern
-prank's notepad on any use: the body makes other props and destroys the one used, so a client's use is asked of the host
-(`coop/props/prop_act_request`), which runs the body on its own copy while the client only removes its own
-(`coop/props/prop_act_host`). What it makes is the host's birth and the old one's end the host's destroy, so every peer takes
-both through the seams, and the notepad's Ariral is the host's NPC, caught at its spawn (`coop/creatures/npc_world_enum`) and
-mirrored in the session. A later joiner is sent what was made from the host's live props and never the raw one: the act
-drill's `convert` phase has a rejoined client, after its own snapshot, hold a mirror of the first two props of each
-conversion, failing when they are left out (`coop/dev/prop_act_drill_convert`). The Ariral's join is the NPC lane's: the last
-client leaving drops the host's NPC elements, and the next join registers a standing NPC under a new id.
+A raw patty or sausage, burger or hotdog dough, a cookie tray, a bread mold bread and a rolling snowball convert on action 4,
+and the lantern prank's notepad on any use: the body makes another thing and destroys the one used, so a client's use is asked
+of the host (`coop/props/prop_act_request`), which runs the body on its own copy while the client only removes its own
+(`coop/props/prop_act_host`). What it makes is the host's birth and the old one's end the host's destroy, so every peer
+takes both through the seams; the notepad's Ariral and the snowball's snowman are the host's, caught at their spawn
+(`coop/creatures/npc_world_enum`) and mirrored in the session. A later joiner is sent what was made from the host's live
+props and never the raw one: the act drill's `convert` phase has a rejoined client, after its own snapshot, hold a mirror of
+the first two props of each conversion, failing when they are left out (`coop/dev/prop_act_drill_convert`). The Ariral's
+join is the NPC lane's: the last client leaving drops the host's NPC elements, and the next join registers a standing NPC under a new id.
 
 A world bucket's water, a concrete bucket's concrete and a cement bag's units are the host's, the base's mop bucket among them,
 and a client's verbs on them are asked of the host ([props-buckets.md](props-buckets.md)). A placed radio or TV, and the ATV's radio, are the host's too ([radio-and-tv.md](radio-and-tv.md)). A camera's shutter and flash play for every player: a client's photo is told to the host, which plays it and sends it on as EventCue 139 or 140, and every peer plays the shutter and spawns the game's `cameraFlash_C` at the camera (`coop/props/photo_flash_sync`; a photo is an act with no state, so a joiner is sent none; drill arms `shutter` and `shutter_ask` of `coop/dev/event_cue_drill`, red `photo_flash_ask_off`) `[?]`. A light's switch and the hot plate's, with the plate's heat level, are the host's too, and a client's press is asked of the host ([props-switches.md](props-switches.md)). A frame's, a held poster's, a held rug's and a flag's custom picture is the host's too, by its file name, and a client's pick is asked of the host ([props-switches.md](props-switches.md#custom-pictures)). A 3D print and the object it prints are on [props-printer.md](props-printer.md). Opening a loose order box (Alt+E) and unwrapping a burger are the host's too: a client's press is asked of the host (`coop/props/prop_act_opening`), which runs the prop's own graph on its copy, so what it makes is the host's birth and the old prop's end the host's destroy. The save's `burger` advancement counts in the host's save whoever unwraps; the burger that completes it stays, and its opener's own profile takes the achievement. A host's own opening runs as in single player, and a joiner is sent what stands `[?]`.

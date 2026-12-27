@@ -88,12 +88,15 @@ UE_FACT_FN(kRowBread, "prop_act", L"prop_breadmold_bread_C", L"actionOptionIndex
 // blast is its own world's and the explosion lane removes it there, so the open is the host's, as a conversion is.
 UE_FACT_FN(kRowBombBox, "prop_act", L"prop_bombbox_C", L"actionOptionIndex", Declared);
 UE_FACT_FN(kRowBusterNote, "prop_act", L"prop_notebook_busterSpawner_C", L"actionOptionIndex", Declared);
-constexpr int kTagConvert = 0x50414341;   // "PACA".."PACH", one per conversion row
+// A rolling snowball: its action 4 makes a snowman where it stands and destroys it. The snowman is the host's (a world actor
+// the host mirrors to every peer), so the make is the host's, as a conversion is.
+UE_FACT_FN(kRowSnowball, "prop_act", L"prop_snowballRoll_C", L"actionOptionIndex", Declared);
+constexpr int kTagConvert = 0x50414341;   // "PACA".."PACI", one per conversion row
 constexpr int kBusterNote = static_cast<int>(kBusterNoteIndex);   // its conversion row, whatever the action
 constexpr int kTagPocket = 0x50414331, kTagHold = 0x50414332, kTagFood = 0x50414333,
               kTagMre = 0x50414334, kTagPills = 0x50414335, kTagSoap = 0x50414336,
               kTagSnack = 0x50414337, kTagBeer = 0x50414338, kTagKit = 0x50414339;   // "PAC1".."PAC9"
-constexpr int kTagBatts = 0x50414349;   // "PACI", past the conversion rows'
+constexpr int kTagBatts = 0x5041434A;   // "PACJ", past the conversion rows'
 
 // The action index of eating, opening a food or a first aid kit, taking pills and using batteries.
 constexpr uint8_t kEatAction = 4;
@@ -401,7 +404,7 @@ std::vector<Watch> g_watches = {
     {kRowBeer,   kTagBeer,   &PreBeer,   "use",  WatchState::Pending, &PostBeer,  kSnackDead},
     {kRowKit,    kTagKit,    &PreKit,    "use",  WatchState::Pending},
     {kRowBatts,  kTagBatts,  &PreBatts,  "use",  WatchState::Pending},
-    // The conversion rows, in prop_act_host's kConverts order (which static_asserts it): the notepad is the last.
+    // The conversion rows, in prop_act_host's kConverts order (which static_asserts it): the snowball is the last.
     {kRowPatty,   kTagConvert,     &PreConvert<0>, "use", WatchState::Pending},
     {kRowSausage, kTagConvert + 1, &PreConvert<1>, "use", WatchState::Pending},
     {kRowBurger,  kTagConvert + 2, &PreConvert<2>, "use", WatchState::Pending},
@@ -410,6 +413,7 @@ std::vector<Watch> g_watches = {
     {kRowTray,    kTagConvert + 5, &PreConvert<5>, "use", WatchState::Pending},
     {kRowBread,   kTagConvert + 6, &PreConvert<6>, "use", WatchState::Pending},
     {kRowBusterNote, kTagConvert + 7, &PreConvert<7>, "use", WatchState::Pending},
+    {kRowSnowball,   kTagConvert + 8, &PreConvert<8>, "use", WatchState::Pending},
 };
 bool g_watchesSettled = false;
 bool g_familyWatchesAdded = false;

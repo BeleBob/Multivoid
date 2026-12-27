@@ -161,6 +161,7 @@ inline constexpr size_t kNpcAllowlistSize = sizeof(kNpcAllowlist) / sizeof(kNpcA
 // judged with the creatures' (coop/world/shared_births), and the list is disjoint from
 // kNpcAllowlist. Verified AActor/APawn in the CXX header dump; matched by name and kept curated.
 inline constexpr const wchar_t* kWorldActorAllowlist[] = {
+    L"snowman_C",                  // a snowman, minted by a rolling snowball's action 4 (asked of the host, coop/props/prop_act_ask)
     L"ominousBunny_C",             // the Easter event's bunny (coop/world/easter_sync),
     L"superHolyShitAngryBunny_C",  // the angry one,
     L"doohickeyLazer_red_C",       // and its lasers
