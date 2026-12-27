@@ -629,8 +629,7 @@ void Install(coop::net::Session& session) {
 void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     namespace PP = coop::dev::perf_probe;
     // Per-tick drains for subsystems that retry until the reliable channel accepts a queued
-    // connect-time broadcast, and apply per-peer payloads that arrived before the puppet spawned.
-    // A cheap early return when nothing is pending.
+    // connect-time broadcast, and apply per-peer payloads that arrived before the puppet spawned. A cheap early return when nothing is pending.
     { PP::Scope _s{PP::Bucket::ItemConnect};   coop::item_activate::TickConnect(); }
     { PP::Scope _s{PP::Bucket::WeatherConnect}; coop::weather_sync::TickConnect(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:shots"}; coop::shots::Tick(); }  // a fire body that lost its post is closed; before the blasts, so a shot is served first
@@ -642,14 +641,10 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     coop::element::Registry::Get().ReportIfDue(coop::net::NowMs());  // the id bands' live/peak line: a time compare until it is due
     // The walk timer logs each sync's call over a millisecond, so a heavy one names itself; the
     // perf-probe bucket covers the whole block. The shared pass over the object index serves every
-    // index consumer, and runs before the consumers' ticks so a completed pass's fresh index is
-    // visible in the same pump tick.
+    // index consumer, and runs before the consumers' ticks so a completed pass's fresh index is visible in the same pump tick.
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:scan_hub"}; coop::element::scan_hub::Tick(); }
-    // The steady prop re-seed consumer registers itself once; the budget drain carries its own
-    // walk-time label.
-    { PP::Scope _s{PP::Bucket::Interactable};
-      coop::prop_element_tracker::InstallReseedScanConsumer();
-      coop::prop_element_tracker::DrainReseedQueue(); }
+    // The steady prop re-seed consumer registers itself once; the budget drain carries its own walk-time label.
+    { PP::Scope _s{PP::Bucket::Interactable}; coop::prop_element_tracker::InstallReseedScanConsumer(); coop::prop_element_tracker::DrainReseedQueue(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:interactable"}; coop::interactable_sync::Tick(); }  // retry deferred door/light/container applies (still streaming in)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:camera_screen_sync"}; coop::camera_screen_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:camera_aim_sync"}; coop::camera_aim_sync::Tick(); }
@@ -743,12 +738,9 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:trash_clump_pose"}; coop::trash_clump_pose_stream::TickApplyAndDrive(session); }  // CLIENT: apply host-auth carry/flight pose batch + per-eid interp (client-only, no-op on host)
     { PP::Scope _s{PP::Bucket::TrashWatch};    coop::host_spawn_watcher::DrainPendingSpawns(&session); }  // adopt+express FinishSpawningActor Func-seam spawns (R-drop/place/Q-menu) one tick after Finish (key restored, hand actor excluded)
     { PP::Scope _s{PP::Bucket::TrashWatch};    coop::hand_give::HostTick(session); }  // HOST: a prop made for a guest's hand is told once the drain above named it
-    // HOST: an ariral's requests, carried things and shoves, AFTER the drain above, which gives a dropped thing its id.
-    // In this order: a thing an answered request hands over is recorded and claimed in the same tick.
-    { PP::Scope _s{PP::Bucket::Interactable};
-      ue_wrap::ScopedWalkTimer _w{"sync:follower"};
-      coop::let_go_request::Tick(); coop::gun_thief_host::Tick();
-      coop::creature_carry::Tick(); coop::creature_shove::Tick(); }
+    // HOST: an ariral's requests, carried things and shoves, AFTER the drain above, which gives a dropped thing its id. In this order: a thing an answered request hands over is recorded and claimed in the same tick.
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:follower"};
+      coop::let_go_request::Tick(); coop::gun_thief_host::Tick(); coop::creature_carry::Tick(); coop::creature_shove::Tick(); }
     if (isHost) { PP::Scope _s{PP::Bucket::Interactable}; coop::broom_push::Tick(); }  // HOST: stream the props and clumps a broom stroke pushed (AFTER the drain above, which names the trash that same stroke dispensed)
     { PP::Scope _s{PP::Bucket::TrashWatch};    coop::prop_throw::Tick(); }  // the records of throws that waited out their grant (before the drain that reads them)
     { PP::Scope _s{PP::Bucket::TrashWatch};    coop::prop_drop_intent::Tick(&session); }  // CLIENT: author a PropDropIntent for a detected place whose Key is parked (cheap no-op when empty / on host)
@@ -780,12 +772,10 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; coop::player_profile_stream::Tick(); }  // HOST: a hand-over's news a guest has not taken goes again
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:hotbar_icons"}; coop::hotbar_icon_edge::Tick(); }  // the game publishes its prop-icon tables AFTER its own post-load refresh of the quick-slot bar and tells only the equipment panel -- rebuild the bar once per world when they arrive
     coop::dev::dev_lanes::TickInventory(session);  // [dev] the live store readout and the pickup drill, each in its perf bucket
-    if (isHost) { PP::Scope _s{PP::Bucket::TrashWatch};
-      { coop::dev::clump_drill::CostScope _cost;  // [dev] the clump drill times the two calls below (a latched read when it is off)
+    if (isHost) { PP::Scope _s{PP::Bucket::TrashWatch}; { coop::dev::clump_drill::CostScope _cost;  // [dev] the clump drill times the two calls below (a latched read when it is off)
       coop::trash_channel::TickCarry(session, coop::local_streams::LastHeldActor());  // birth-cert prune + land-settle commit + the close of a rested clump's lane
       coop::trash_roll::Tick(session, coop::players::Registry::Get().Local());  // open the clumps a broom stroke made or pushed + publish their roll (AFTER TickCarry so the latch is current; reads the local hand live)
-      }
-      coop::erie_carry::Tick(session);  // drive each puppet-carried Erie to its hand, and end the holds of the fallen
+      } coop::erie_carry::Tick(session);  // drive each puppet-carried Erie to its hand, and end the holds of the fallen
       coop::puppet_carry_drive::Tick(session); }  // drive each puppet-held clump to its hand + publish the host-auth carry/flight pose batch (AFTER TickCarry so the latch is current)
     if (isHost) { PP::Scope _s{PP::Bucket::Interactable}; coop::broom_stroke::Tick(session); }  // HOST: run the clients' queued broom strokes, one a tick a client (last: what a stroke spawns, sweeps and pushes is picked up next tick, as for the host's own)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:pack_trash"}; coop::pack_trash_intent::Tick(session); }  // client: spend the tools its presses sent; HOST: run one queued pack a tick a client

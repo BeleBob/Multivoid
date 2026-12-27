@@ -181,7 +181,9 @@ bool HandleDevEvent(net::Session& session,
 // the role and this checks the slot and the fields. A player's metal detector check (DetectorPulse) is also one kind both
 // ways, a client's to the host and the host's to the others: the module reads the role and the slot. A level building's own
 // prop (ChildPropBreak, ChildPropHitAsk), a client's take of a Halloween pumpkin (PumpkinTakeAsk), its act on the ominous
-// bunny (EasterAsk) and the Antibreather cave's entrance rock (CaveRockState) are checked here in full.
+// bunny (EasterAsk), the Antibreather cave's entrance rock (CaveRockState) and a guest's wall or nail (BuildPlaceAsk,
+// BuildPlaceRefused) are checked here in full; of the wall or nail the role, the slot and the length are, and
+// coop/building/build_place the fields.
 bool HandlePropDeviceEvent(net::Session& session,
                            const net::Session::ReliableMessage& msg);
 

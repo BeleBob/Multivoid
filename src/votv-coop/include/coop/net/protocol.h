@@ -1904,6 +1904,14 @@ enum class ReliableKind : uint16_t {
     // coop/player/hit_judge as any swing, and run through the prop's own addDamage. Never relayed; not pre-world.
     // ChildPropHitAskPayload.
     ChildPropHitAsk = 544,
+    // CLIENT->HOST: a guest's own tool placed a wall or drove in a nail (coop/building/build_place): the verb and the place, never
+    // what the piece is made of. Queued per sender, judged by the sender's reach and the tool in its hand; the piece then goes out
+    // as any of the host's (BuildingState). Never relayed; not pre-world. Late join: none, a request is an act.
+    // BuildPlaceAskPayload.
+    BuildPlaceAsk = 558,
+    // HOST->one client: its BuildPlaceAsk made nothing, and why, for the line it shows. Host authored: a client's copy is refused
+    // at the host's receive edge. BuildPlaceRefusedPayload.
+    BuildPlaceRefused = 559,
     // CLIENT->HOST: this client's player heard out a talk of the ominous bunny or gave it an egg; its own copy did nothing.
     // The host judges the sender's body, reach and pace and runs the bunny's own body for it (coop/world/easter_sync).
     // Never relayed; not pre-world. Late join: none, an ask is an act. EasterAskPayload.
@@ -2637,6 +2645,26 @@ struct ChildPropHitAskPayload {
     float   hitLoc[3];   // 12
 };
 static_assert(sizeof(ChildPropHitAskPayload) == 80, "ChildPropHitAskPayload must be 80 bytes");
+
+// A guest's wall or nail (BuildPlaceAsk), as its tool placed it. `nail` is the class's place in building_state's kNailClasses, 0
+// for a wall; `shape` the wall builder's own shape, 0 for a nail; a nail's scale is 1.
+enum class BuildPlaceVerb : uint8_t { Wall = 1, HandNail = 2, Pin = 3, GunNail = 4, HammerNail = 5 };
+struct BuildPlaceAskPayload {
+    uint8_t verb;       // 1 -- BuildPlaceVerb
+    uint8_t nail;       // 1
+    uint8_t shape;      // 1
+    uint8_t _pad;       // 1 -- zero; the host refuses an ask that sets it
+    float   loc[3];     // 12
+    float   rot[3];     // 12 -- pitch, yaw, roll
+    float   scale[3];   // 12
+};
+static_assert(sizeof(BuildPlaceAskPayload) == 40, "BuildPlaceAskPayload must be 40 bytes");
+
+enum class BuildPlaceReason : uint8_t { Tool = 0, Reach = 1, Rule = 2, Held = 3, Full = 4, Failed = 5, Dead = 6, Count };
+struct BuildPlaceRefusedPayload {
+    uint8_t reason;     // 1 -- BuildPlaceReason
+};
+static_assert(sizeof(BuildPlaceRefusedPayload) == 1, "BuildPlaceRefusedPayload must be 1 byte");
 
 // A client's take of a Halloween pumpkin (PumpkinTakeAsk): the pumpkin's world-actor element id.
 struct PumpkinTakeAskPayload {
@@ -4751,7 +4779,11 @@ enum class PropActFamily : uint8_t { Pocket = 1, Use = 2, Hold = 3, OmegaPutOn =
                                      KerfurColour = 44,
                                      // Goose (a client's goose plush break, coop/props/prop_act_goose, HostRun) carries op 1 and
                                      // no argument; it has no state kind.
-                                     Goose = 45 };
+                                     Goose = 45,
+                                     // Wall (a guest's act on a standing wall, coop/building/wall_act) names the building
+                                     // piece by `eid` and carries its op in verb[0], 1 a wallfixer's stroke, 2 an unfinished
+                                     // wall taken down. No state kind. 45 is Goose on this line; the next free byte.
+                                     Wall = 46 };
 enum class PropActReason : uint8_t { Granted = 0, Gone = 1, WrongFamily = 2, Held = 3, Reach = 4, QueueFull = 5, Dead = 6 };
 inline constexpr uint8_t kPropActReasons = 7;   // Granted..Dead: the per-reason counter width
 
