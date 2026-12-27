@@ -260,6 +260,7 @@
 #include "coop/dev/ragdoll_body_drill.h"  // [dev] how a viewer shows a fallen peer: rises, ends, recovers, joins, the receive caps
 #include "coop/dev/wisp_hunt_drill.h"  // [dev] a killer wisp hunts the client it picked
 #include "coop/dev/arir_ship_cave_drill.h"  // [dev] the signal-lab Ariral ship and the Antibreather cave's rock
+#include "coop/dev/arir_ship_drill.h"  // [dev] the Ariral ship story event reaches every player
 #include "coop/net/session.h"
 
 namespace coop::dev::dev_lanes {
@@ -522,6 +523,7 @@ void EndSession() {
     coop::dev::hookdrag_selftest::EmitVerdict();  // [dev] how far the dragged prop moved here
     coop::dev::hand_drop_selftest::EmitVerdict();  // [dev] which hand episodes fired, and what each peer counted
     coop::dev::arir_ship_cave_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::arir_ship_drill::OnDisconnect();  // [dev] back to the first step
 }
 
 void RearmSelftests() {

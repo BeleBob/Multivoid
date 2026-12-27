@@ -13,6 +13,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"antibreatherspawner_c", L"block", L"antibreatherspawner_c.block", 0x6a2d5d90ab51fa2dull, 0xe131ab38ee281992ull},
     {L"arirshipappear_c", L"a__finishedfunc", L"arirshipappear_c.a__finishedfunc", 0x6a2d5d90ab51fa2dull, 0x7ee02b134b34bbc1ull},
     {L"arirshipappear_c", L"appear", L"arirshipappear_c.appear", 0xedaeaffd1a5772c9ull, 0x793946de4c0eed02ull},
+    {L"arirshipappear_c", L"runtrigger", L"arirshipappear_c.runtrigger", 0xce1a7ca786fd2555ull, 0xd3bce5807f4c4037ull},
     {L"atm_c", L"playerusedon", L"atm_c.playerusedon", 0x2c4f0c15ebdccee4ull, 0x078e348aff702f21ull},
     {L"atm_c", L"withdraw", L"atm_c.withdraw", 0x190a078f66ff4226ull, 0x537737004bf0088eull},
     {L"arirgun_shoot_c", L"receivebeginplay", L"arirgun_shoot_c.receivebeginplay", 0x6a2d5d90ab51fa2dull, 0x65a201b41864e154ull},

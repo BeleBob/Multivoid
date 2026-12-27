@@ -193,12 +193,18 @@ engine's own transform math, so the vent stops where the host's does (`coop/worl
 starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the doors, keypads and vent end as the host's).
 
 The Ariral ship that shows outside the signal lab on day 13 (the arirShip event) is not one of them either: `arirShipAppear_C` is placed in the level, 270 m out, and the
-arirShip event's box runs its `appear(true)`, which fades it in and lights its radar point; its fade's end mails the sixteen OUTSIDE emails. That box runs on the host
-alone (its other spawns have no lane), so a client never saw the ship (Ghezra/Multivoid#39). The host's post watch on `appear` sends `EventCue` 211 when it comes up, and
-again to a joiner while it is up; a client runs its own copy's `appear(true)` (`coop/world/arir_ship_sync`). Each copy's own tick then fades its ship out once that copy's
-player has looked at it, as the game does for whoever sees it. `[V]` (`coop/dev/event_probe`, `VOTVCOOP_EVENT_PROBE=arirShip`: the host's forced box raised the client's
-ship in the same second.) A client's copy's fade end is refused, since the host's mails reach every inbox and a client's own emails are never sent: before, a client's
-inbox held the sixteen twice (63 rows where the host had 47) `[V]` on the fork's build of the same change (after, every inbox 47).
+arirShip event's box runs its `runTrigger` (or its `appear(true)`), which fades it in, plays its arrival timeline, light and particles, and lights its radar point; its
+fade's end mails the sixteen OUTSIDE emails. The event's other trigger, `trigger_eventt_arirShip_C::runTrigger`, spawns `arirShip_C` at a random place and turn (its
+begin play is the warp-in show and ends it). Both are the host's: `arirShip_C` is on the world-actor allowlist, so the host's birth catch enrols it, a client's own spawn
+is refused and a joiner gets the live mirror; the host's `arirShipAppear_C::runTrigger` (or a direct `appear`) sends `EventCue` 211, and again to a joiner while the
+ship is up; a client's own un-replayed `runTrigger` is refused and the cue replays it on that client's own trigger (`coop/world/arir_ship_sync`). Each copy's own tick
+then fades its ship out once that copy's player has looked at it, as the game does for whoever sees it. `[V]` (`coop/dev/event_probe`, `VOTVCOOP_EVENT_PROBE=arirShip`:
+the host's forced box raised the client's ship in the same second.) A client's copy's fade end is refused, since the host's mails reach every inbox and a client's own
+emails are never sent: before, a client's inbox held the sixteen twice (63 rows where the host had 47) `[V]` on the fork's build of the same change (after, every inbox
+47). `[?]` the upstream branch's session saw a run of `trigger_eventt_arirShip_C` put the host's ship on a client at its place and turn, and the arrival cue replay
+there; the fork's rig run is pending. Drills: `coop/dev/arir_ship_cave_drill` (`ship`, `cave`, `join`; reds `arir_ship_cave_ship_off`, `arir_ship_cave_cave_off`) and
+`coop/dev/arir_ship_drill` (`run`; reds `arir_ship_send_off`, `arir_ship_birth_off`); the cave drill's `ship` and the story drill's `run` both fire
+`arirShipAppear_C::runTrigger`, and `run` adds the `arirShip_C` mirror and the replay counters.
 
 The Antibreather's cave is shut by its spawner's rock (`antibreatherSPawner_C`'s `blockRock`, shown with its collision on). The spawner's `block` timer, every 5 s, hides
 the rock while its Antibreather lives and shows it again once player 0 is past 50 m, and its BeginPlay hides it for a player starting inside; each copy ran that on its
@@ -500,6 +506,7 @@ player eaten once by the host, and all three peers ending on the same 2 shrimps 
 | the picnic's warp arrows | the host | each by its place and its end, on the fixture lane; a loaded one bound by place |
 | the garage Soltomia | the host | its show, its opened and its end sent, and a joiner answered at its ready edge; a client's copy shows, throws and ends, its gameplay refused |
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |
+| the Ariral ship story event | the host | `arirShip_C` on the world-actor lane; the arrival cue (`arirShipAppear_C::runTrigger`, EventCue 211) sent; a client's own run refused |
 | the warning obelisk's fall | the host | its begin play sent; a client's own copy falls and lands, its push off and its prop births ended |
 | a story box whose walk-in makes shared props | the host | the host's box sees a client's puppet; a client's own copy of a listed box refused |
 | the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent; the tank saucer's deploy and the firetank its crate mints too; the Grays' knock-down and ATV zap, the Firetank's flame and ignite too |
@@ -582,7 +589,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/alien_prank_sync`, `coop/world/dreambase_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/rozital_hole_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger`; `coop/dev/rozital_hole_drill` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/arir_ship_sync`, `coop/world/alien_prank_sync`, `coop/world/dreambase_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/rozital_hole_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger`; `coop/dev/rozital_hole_drill` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the Hole Repair | `coop/world/hole_sync`, `coop/world/spawn_authority`, `coop/creatures/creature_hit`; `coop/dev/hole_repair_drill`; `docs/npcs-and-kerfur.md` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
