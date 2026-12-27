@@ -4,8 +4,10 @@ One contributor's code, from the [credit ledger](../credits.md#the-ledger).
 
 - **KO respawn** (`death.ko_respawn`): the death lane — the config surface, the
   KO/respawn shape, and the first attempt at answering VOTV's kick-to-menu
-  permadeath. The mechanism has been reworked twice since (the death section of
-  `docs/players.md` is where it stands); the lane and the idea are theirs.
+  permadeath. The mechanism was reworked twice and the KO/respawn lane has since
+  been retired: the native death runs to its end and the mod acts at the level
+  travel instead (the death section of `docs/players.md` is where it stands); the
+  lane and the idea are theirs.
 - **Live mannequin skin preview**: hovering a skin in the F1 menu shows it on a
   real in-world mannequin.
 - Cross-peer held-prop visibility (clients now see props carried by other
