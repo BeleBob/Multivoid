@@ -6,14 +6,16 @@
 // of that content (ContentListEnd), a printer model's file (PrinterModelRow), the skin file the host wears (SkinRow), a
 // placed radio or TV (MediaDeviceState, one
 // kind both ways), a player's metal detector check (DetectorPulse, one kind both ways: a client's to the host, the host's
-// to the others), a level building's own prop (ChildPropBreak, ChildPropHitAsk), a client's take of a Halloween pumpkin
-// (PumpkinTakeAsk), its act on the ominous bunny (EasterAsk) and the Antibreather cave's entrance rock (CaveRockState).
+// to the others), a level building's own prop (ChildPropBreak, ChildPropHitAsk), a guest's wall or nail (BuildPlaceAsk,
+// BuildPlaceRefused), a client's take of a Halloween pumpkin (PumpkinTakeAsk), its act on the ominous bunny (EasterAsk)
+// and the Antibreather cave's entrance rock (CaveRockState).
 // Each case validates at the trust boundary and hands off to its module. The switch below is the family's membership
 // declaration; nothing re-lists it.
 // Family contract per coop/dispatch/event_dispatch.h: returns true iff msg.kind is in this family.
 
 #include "event_dispatch.h"  // co-located private header (src tree, not include/)
 
+#include "coop/building/build_place.h"  // a guest's wall or nail, the host's
 #include "coop/content_fetch/content_fetch.h"  // a file asked for by its hash: FileWant, FileDeny
 #include "coop/content_policy/content_lanes.h"  // a content kind's row and the end of the host's list
 #include "coop/element/element.h"  // kInvalidId: an element id the wire never carries
@@ -413,6 +415,31 @@ bool HandlePropDeviceEvent(net::Session& session,
         }
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::halloween_sync::OnTakeAsk(session, p, static_cast<uint8_t>(msg.senderPeerSlot));
+        break;
+    }
+    case net::ReliableKind::BuildPlaceAsk: {
+        // CLIENT->HOST a wall or a nail its own tool placed. Never relayed.
+        net::BuildPlaceAskPayload p{};
+        if (session.role() != net::Role::Host || msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers ||
+            msg.payloadLen != sizeof(p)) {
+            UE_LOGW("event_feed: BuildPlaceAsk dropped (role, slot %d or length %zu)", msg.senderPeerSlot,
+                    static_cast<size_t>(msg.payloadLen));
+            break;
+        }
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::build_place::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::BuildPlaceRefused: {
+        // HOST->CLIENT its ask made nothing.
+        net::BuildPlaceRefusedPayload p{};
+        if (session.role() != net::Role::Client || msg.senderPeerSlot != 0 || msg.payloadLen != sizeof(p)) {
+            UE_LOGW("event_feed: BuildPlaceRefused dropped (sender slot %d, %zu bytes)", msg.senderPeerSlot,
+                    static_cast<size_t>(msg.payloadLen));
+            break;
+        }
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::build_place::OnRefused(p);
         break;
     }
     default:
