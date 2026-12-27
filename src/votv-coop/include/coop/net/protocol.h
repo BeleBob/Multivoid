@@ -1904,6 +1904,10 @@ enum class ReliableKind : uint16_t {
     // count crosses zero, both ways, and to one client at its world-ready, jammed or not. Host authored: a client's copy is
     // refused at the host's receive edge; never relayed; not pre-world. RadioJamPayload.
     RadioJam = 640,
+    // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
+    // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
+    // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
+    LakeGlowState = 512,
 };
 
 #pragma pack(push, 1)

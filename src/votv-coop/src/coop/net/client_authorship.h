@@ -311,6 +311,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PrinterModelRow: // the file the host made of its printer model: no client authors a row
     case ReliableKind::SkinRow:       // the skin file the host gives out: no client authors a row
     case ReliableKind::WindowDraw:    // the host's numbered draw of its window: no client authors one
+    case ReliableKind::LakeGlowState: // the host's lake glow
     case ReliableKind::Ping:          // the host's mark for everybody: a client's copy is a forged ping
     case ReliableKind::CraftRecipe:
     case ReliableKind::CrematorFuel:
