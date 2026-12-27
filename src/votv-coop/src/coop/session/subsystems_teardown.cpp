@@ -190,6 +190,7 @@
 #include "coop/world/creature_event_relay.h"  // the host's creature events, carried to every client's count
 #include "coop/world/ground_hose_sync.h"
 #include "coop/world/spill_sync.h"
+#include "coop/interactables/car_charger_sync.h"
 #include "coop/world/weather_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
@@ -384,6 +385,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::rider_hold::OnDisconnect();  // last: any movement still held ticks again
     coop::balance_sync::OnDisconnect();  // drop what the balance lane owes
     coop::spill_sync::OnDisconnect(edge);
+    coop::car_charger_sync::OnDisconnect();  // what it told of the car chargers and batteries
     coop::ground_hose_sync::OnDisconnect();
     // Last, after every element drain: the client's transfer state, its received identity map (whose binds resolve
     // against Elements, so it must outlive their drain) and the ephemeral zcoop_<pid> slot the join wrote, which the
