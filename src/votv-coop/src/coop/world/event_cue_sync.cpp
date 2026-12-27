@@ -24,6 +24,7 @@
 #include "coop/world/flyover_sync.h"
 #include "coop/world/sirenpost_sync.h"
 #include "coop/world/vent_crawler_sync.h"
+#include "coop/world/agrav_sync.h"
 #include "coop/world/wanderer_sync.h"
 #include "coop/world/fridge_knock_sync.h"
 #include "coop/world/flesh_rain_sync.h"
@@ -297,6 +298,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::arir_tower_ship_sync::OnCue(payload)) return;  // the tower's Ariral ship
     if (coop::obelisk_sync::OnCue(payload)) return;  // the warning obelisk's fall
     if (coop::world_sound_sync::OnCue(payload)) return;  // a sound cue, not an emitter
+    if (coop::agrav_sync::OnCue(payload)) return;  // the Ariral float's show
     if (coop::soltomia_sync::OnCue(payload)) return;  // the garage Soltomia on every machine
     if (coop::flyover_sync::OnCue(payload)) return;  // the sixth week's flyovers on every machine
     if (coop::sirenpost_sync::OnCue(payload)) return;  // the siren post in one place for every player

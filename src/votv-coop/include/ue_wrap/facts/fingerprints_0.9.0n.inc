@@ -36,6 +36,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"skullzone_c", L"receivetick", L"skullzone_c.receivetick", 0x6082ffdfa2cda429ull, 0x127ad1fbe4647807ull},
     {L"tentacleball_prot_skeleton_animblueprint1_c", L"blueprintupdateanimation", L"tentacleball_prot_skeleton_animblueprint1_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xf253073b0390594dull},
     {L"tomtenisse1_skeleton_animblueprint_c", L"blueprintupdateanimation", L"tomtenisse1_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x092f0f854cd6a61cull},
+    {L"trigger_agrav_c", L"cloak", L"trigger_agrav_c.cloak", 0x8ea54034b5cf168full, 0x5d0b1250188de96bull},
     {L"velocitystuck_c", L"executeubergraph_velocitystuck", L"velocitystuck_c.executeubergraph_velocitystuck", 0xd3c93c9d2749b427ull, 0x2b6d88fb38f511bbull},
     {L"velocitystuck_c", L"hit", L"velocitystuck_c.hit", 0x28c5926c7d6d77e6ull, 0xcd09eed777d04289ull},
     {L"wallpcunit_tapes_anim_skeleton_animblueprint_c", L"blueprintupdateanimation", L"wallpcunit_tapes_anim_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x6f8572ea8b9ec959ull},
