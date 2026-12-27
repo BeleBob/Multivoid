@@ -7,7 +7,9 @@
 // that hold what the client refuses (a sprinkler, the spawner, a pine's lethal hit, the growth area's glow, the plant tick)
 // and the host's refusal of the plantings and edits a client crafts (the edit gate, term f1) are autotest_plant_gate.cpp's. The client tells
 // the host what it reads; the host judges and logs `plant-state: VERDICT PASS|FAIL <terms>`. Gated by VOTVCOOP_RUN_PLANT_STATE;
-// the peers' shared folder is VOTVCOOP_CAN_DIR. Every wait is on a state with a bound.
+// the peers' shared folder is VOTVCOOP_CAN_DIR. Red: flora_spawner_off on the CLIENT leaves the winter bush ticker's
+// spawnBush row out, so the spawner arm's calls run and plant a bush, and the verdict says FAIL (spawner=0). Every wait is on
+// a state with a bound.
 
 #include "harness/autotest.h"
 #include "harness/autotest/meet.h"

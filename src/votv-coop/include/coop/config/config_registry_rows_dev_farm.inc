@@ -21,3 +21,7 @@ CFG_FLAG(plant_harvest_sound_off, "plant_harvest_sound_off", "dev", false, "VOTV
     "peers): never set; set on the CLIENT (or the HOST for its bush check). The plant's own harvestSound is not played "
     "for a harvest another player made, so the drill's first crop row says 'rig: VERDICT farm-harvest FAIL' at the "
     "sound count.")
+CFG_FLAG(flora_spawner_off, "flora_spawner_off", "dev", false, "VOTVCOOP_FLORA_SPAWNER_OFF",
+    "Developer red arm of the plant-state drill's spawner arm (VOTVCOOP_RUN_PLANT_STATE, with VOTVCOOP_CAN_DIR on both "
+    "peers): never set; set on the CLIENT. The client's gate leaves the winter bush ticker's spawnBush row out, so the "
+    "client's own spawner plants a bush and the drill's verdict says FAIL (spawner=0).")

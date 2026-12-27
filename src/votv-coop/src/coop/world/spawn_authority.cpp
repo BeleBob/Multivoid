@@ -482,6 +482,7 @@ std::atomic<bool> g_watched{false};
 // The drills' red arms leave rows out of the table, so a drill that reads the refusal counters must fail. The creature drill's
 // arm leaves all four ambient rows out, the field drill's the hexahive's and the beehive's, the mannequin drill's (`no_row`) the
 // mannequin spawner's, the mushroom drill's (`no_spawner_row`, `no_spore_row`) the mushroom spawner's spawn and the spore's hit,
+// the plant-state drill's (`flora_spawner_off`) the winter bush ticker's spawnBush,
 // the Cookier drill's (`rows`) the Cookier's two runs, the visitors drill's (`screen_visit_sphere_off`) the TARDIS's
 // sphere, the strike drill's (`own_roll`) the church's lightning roll, the Erie drill's (`erie_rows_off`) the Erie
 // family's, the TV spawner drill's (`tv_pencil_tv_row_off`) the TV spawner's. Read once, at the install.
@@ -516,6 +517,8 @@ bool LeftOutByRedArm(const char* tag) {
     if (tvPencilArm && std::strcmp(tag, "tvSpawner.ReceiveBeginPlay") == 0) return true;
     static const bool argyArm = coop::config::ResolveEnum(::coop::config_registry::rows::argy_drill) == "no_row";
     if (argyArm && std::strcmp(tag, "argySpawner.ReceiveTick") == 0) return true;
+    static const bool floraSpawnerArm = coop::config::ResolveFlag(::coop::config_registry::rows::flora_spawner_off);
+    if (floraSpawnerArm && std::strcmp(tag, "bushSpawning.spawnBush") == 0) return true;
     return (creatureArm && (creatureRow || fixtureRow)) || (fieldArm && fixtureRow) || (mannequinArm && mannequinRow) ||
            (mushroomArm == "no_spawner_row" && mushroomSpawnerRow) || (mushroomArm == "no_spore_row" && mushroomSporeRow) ||
            (tardisArm && tardisRow);
