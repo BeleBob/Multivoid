@@ -114,6 +114,7 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/voice_engine_drill_indoor.cpp
     src/coop/dev/voice_engine_drill_radio.cpp
     src/coop/dev/voice_engine_drill_walk.cpp
+    src/coop/dev/echo_drill.cpp
     src/coop/dev/voice_engine_drill_walls.cpp
     src/coop/dev/voice_engine_drill_jam.cpp
     src/coop/dev/sound_device_drill.cpp

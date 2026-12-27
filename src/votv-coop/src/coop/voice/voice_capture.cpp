@@ -24,6 +24,7 @@ constexpr int kVoiceDeactivationFrames = 25;  // ~500 ms (SVC)
 constexpr float kLowestDb = -127.0f;
 constexpr float kVoiceLikely = 0.5f;          // the suppressor's voice probability that may open the open mic
 static_assert(NoiseSuppressor::kSamples == kFrameSamples);
+static_assert(EchoCanceller::kSamples == kFrameSamples);
 
 float PeakDb(const int16_t* s, int n) {
     int peak = 0;
@@ -95,6 +96,7 @@ bool Capture::Start(const CaptureConfig& cfg) {
         if (!cfg.testSamples.empty()) {   // [dev] a clip is taken as a microphone is, so it needs the model
             testRecord_.reserve((cfg.testSamples.size() + kFrameSamples - 1) / kFrameSamples);
             LoadSuppressor(cfg.noiseSuppression);
+            if (cfg.echoCancellation && !cfg.echoReference.empty()) echo_.Start();
         }
         running_ = true;
         UE_LOGI("voice_capture: TONE mode (%d Hz synth, %d ms on %d ms off; no device)", cfg.toneHz, cfg.toneOnMs, cfg.toneOffMs);
@@ -107,6 +109,7 @@ bool Capture::Start(const CaptureConfig& cfg) {
     if (ma_context_init(nullptr, 0, nullptr, ctx) != MA_SUCCESS) {
         UE_LOGW("voice_capture: ma_context_init failed");
         delete ctx;
+        suppressor_.Stop();
         opus_encoder_destroy(enc);
         encoder_ = nullptr;
         return false;
@@ -144,9 +147,16 @@ bool Capture::Start(const CaptureConfig& cfg) {
     dc.pUserData = this;
     if (haveId) dc.capture.pDeviceID = &chosenId;
 
+    // Before the microphone runs: its callback reads the canceller with no lock.
+    if (cfg.echoCancellation) {
+        echo_.Start();
+        if (!tap_.Start(cfg.echoDevice, echo_)) echo_.Stop();
+    }
+
     auto* dev = new ma_device();
     if (ma_device_init(ctx, &dc, dev) != MA_SUCCESS) {
         UE_LOGW("voice_capture: ma_device_init(capture) failed -- voice runs receive-only");
+        StopEcho();
         delete dev;
         ma_context_uninit(ctx);
         delete ctx;
@@ -158,6 +168,7 @@ bool Capture::Start(const CaptureConfig& cfg) {
     if (ma_device_start(dev) != MA_SUCCESS) {
         UE_LOGW("voice_capture: ma_device_start(capture) failed");
         ma_device_uninit(dev);
+        StopEcho();
         delete dev;
         ma_context_uninit(ctx);
         delete ctx;
@@ -168,7 +179,8 @@ bool Capture::Start(const CaptureConfig& cfg) {
     }
     device_ = dev;
     running_ = true;
-    UE_LOGI("voice_capture: capture running (48 kHz mono, %s mode, noise suppression %s)", cfg.activationMode ? "activation" : "PTT",
+    UE_LOGI("voice_capture: capture running (48 kHz mono, %s mode, echo cancellation %s, noise suppression %s)",
+            cfg.activationMode ? "activation" : "PTT", echo_.Running() ? "on" : cfg.echoCancellation ? "unavailable" : "off",
             !suppressor_.Running() ? "unavailable" : cfg.noiseSuppression ? "on" : "off");
     return true;
 }
@@ -180,6 +192,11 @@ void Capture::LoadSuppressor(bool on) {
     size_t weightBytes = 0;
     if (!EmbeddedNoiseModel(weights, weightBytes) || !suppressor_.Start(weights, weightBytes))
         UE_LOGW("voice_capture: the noise model did not load; the microphone is sent as it is");
+}
+
+void Capture::StopEcho() {
+    tap_.Stop();   // joins its callback, the canceller's other user
+    echo_.Stop();
 }
 
 void Capture::Stop() {
@@ -201,6 +218,8 @@ void Capture::Stop() {
         opus_encoder_destroy(static_cast<OpusEncoder*>(encoder_));
         encoder_ = nullptr;
     }
+    if (echo_.Running()) UE_LOGI("voice_capture: the speakers' echo was %d ms behind (-1: none was heard)", echo_.DelayMs());
+    StopEcho();
     suppressor_.Stop();
     transmitting_.store(false, std::memory_order_relaxed);
     whispering_.store(false, std::memory_order_relaxed);
@@ -251,10 +270,12 @@ bool Capture::TalkKeyHeld() const {
 }
 
 void Capture::ProcessFrame(const int16_t* mic, TestFrame* record) {
-    // The room goes first: the gain, the activation level and the meter then see the voice alone. The drills' sine is no voice and
-    // would be taken for the room.
+    // The speakers go first, while the microphone is as it came, then the room: the gain, the activation level and the meter then
+    // see the voice alone. The drills' sine is no voice and would be taken for the room; only the echo drill's clip, which has a
+    // speaker signal, goes through the canceller in tone mode.
     int16_t samples[kFrameSamples];
     std::memcpy(samples, mic, sizeof(samples));
+    if (!toneMode_ || echo_.Running()) echo_.Process(samples);
     const bool sine = toneMode_ && cfg_.testSamples.empty();
     const bool suppressing = !sine && suppressor_.Running() && suppress_.load(std::memory_order_relaxed);
     const float voiceLikely = suppressing ? suppressor_.Process(samples) : 1.0f;
@@ -391,6 +412,13 @@ void Capture::TickTone() {
             const std::vector<int16_t>& clip = cfg_.testSamples;
             const size_t at = static_cast<size_t>(toneFrames_++) * kFrameSamples;
             for (size_t i = 0; i < kFrameSamples; ++i) buf[i] = at + i < clip.size() ? clip[at + i] : int16_t{0};
+            if (echo_.Running()) {   // [dev] the echo drill's speaker signal, one 20 ms frame at the clip's cadence
+                float stereo[kFrameSamples * 2] = {};
+                const size_t refAt = static_cast<size_t>(toneFrames_ - 1) * kFrameSamples * 2;
+                for (size_t i = 0; i < kFrameSamples * 2 && refAt + i < cfg_.echoReference.size(); ++i)
+                    stereo[i] = cfg_.echoReference[refAt + i];
+                echo_.Reference(stereo, kFrameSamples);
+            }
             ProcessFrame(buf, at < clip.size() ? &testRecord_.emplace_back() : nullptr);
             continue;
         }
