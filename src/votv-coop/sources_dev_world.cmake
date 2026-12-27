@@ -23,5 +23,6 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/boar_war_drill.cpp
     src/coop/dev/event_probe.cpp
     src/coop/dev/arir_ship_cave_drill.cpp
+    src/coop/dev/arir_ship_drill.cpp
     src/coop/dev/prop_blast_drill.cpp
 )

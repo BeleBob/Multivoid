@@ -49,8 +49,9 @@ const NoReplayRow kNoReplayRows[] = {
     // unmirrored wisps. The arrival comes by mirror: the world-actor pose stream, npc-lane wisps
     // and the pyramid sync's brain suppression and gather relay.
     { "piramid", "piramid mirror lane (WA pose + piramid_sync brain/gather)" },
-    // The ship's actor spawn stays host-only; the level ship's appearance rides arir_ship_sync:
-    { "arirShip", "actor spawn on armed overlap (no lane); the sky ship it raises rides arir_ship_sync" },
+    // The ship: arirShip_C crosses on the world-actor lane (the host's birth catch) and arirShipAppear_C's run on
+    // coop/world/arir_ship_sync (EventCue 211), so the trigger-box arm stays on the host:
+    { "arirShip", "world-actor lane (host birth catch); arirShipAppear_C rides arir_ship_sync (EventCue 211)" },
     // The obelisk's graph is not a bare flag flip: obelisk_C spawns prop_C/prop_obelisk_C actors
     // and punches getMainPlayer, so a replay would double-spawn the props client-local. Its fall
     // and landing reach a client through coop/world/obelisk_sync, which makes the client's copy:
