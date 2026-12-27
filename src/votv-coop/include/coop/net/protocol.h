@@ -2101,6 +2101,15 @@ enum class ReliableKind : uint16_t {
     // HOST->ALL: the Antibreather cave's entrance rock shut or open (coop/world/cave_rock_sync), when it changes and to
     // a joiner. Not pre-world. CaveRockPayload.
     CaveRockState = 659,
+    // CLIENT->HOST: this client's copy of a Furfur (wendussy_C) was spotted by its own sight test and faded here
+    // (coop/creatures/furfur_sight): its world-actor id and whether it was on screen. The host queues it per sender, judges
+    // it (alive, the Furfur haunting the sender, shown, within reach) and runs the Furfur's own disappear, whose bones and
+    // totem cross; a refusal is answered with FurfurState. Never relayed; not pre-world. FurfurSeenPayload.
+    FurfurSeen = 693,
+    // HOST->ONE CLIENT: a Furfur that haunts this client showed at a place, or vanished (coop/creatures/furfur_haunt); also
+    // the answer to a refused FurfurSeen. Only the haunted client is sent a showing; its copy shows or fades. Host authored:
+    // a client's copy is refused at the host's receive edge; never relayed; not pre-world. FurfurStatePayload.
+    FurfurState = 694,
 };
 
 #pragma pack(push, 1)
@@ -5242,6 +5251,24 @@ struct WindowWantPayload {
     uint64_t key;  // 8
 };
 static_assert(sizeof(WindowWantPayload) == 8, "WindowWantPayload must be 8 bytes");
+
+// A client's sighting of a Furfur (FurfurSeen): its copy's world-actor id, and whether it was on screen (the dream's test).
+struct FurfurSeenPayload {
+    uint32_t eid;      // 4 -- its WorldActor element id
+    uint8_t  onScreen; // 1 -- 0 or 1
+    uint8_t  pad[3];   // 3 -- 0
+};
+static_assert(sizeof(FurfurSeenPayload) == 8, "FurfurSeenPayload must be 8 bytes");
+
+// A haunting Furfur's showing (FurfurState): its world-actor id, and its place and facing as its `move` set them.
+struct FurfurStatePayload {
+    uint32_t eid;    // 4  -- its WorldActor element id
+    uint8_t  shown;  // 1  -- 1: it shows; 0: it vanishes
+    uint8_t  pad[3]; // 3  -- 0
+    float    x, y, z; // 12 -- its world location (shown)
+    float    yaw;    // 4  -- its facing (shown)
+};
+static_assert(sizeof(FurfurStatePayload) == 24, "FurfurStatePayload must be 24 bytes");
 
 // A client's ask to mark a spot (PingAsk): the point its view ray hit, cm.
 struct PingAskPayload {

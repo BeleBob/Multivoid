@@ -170,6 +170,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::UpgradeIntent:
     case ReliableKind::WindowStroke:
     case ReliableKind::WindowWant:    // a client asks for the window's picture
+    case ReliableKind::FurfurSeen:    // a client's copy of a Furfur was spotted
     case ReliableKind::PingAsk:       // a client asks the host to mark a spot
     case ReliableKind::WispTouchAnswer:  // whether a wisp's scene began for the player it touched
     case ReliableKind::DoorVerbIntent:
@@ -410,6 +411,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::BuryState:
     case ReliableKind::BuryAnswer:
     case ReliableKind::ShotEffect:
+    case ReliableKind::FurfurState:
     case ReliableKind::ChildPropBreak:
         return ClientAuthorship::Host;
     }

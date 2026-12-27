@@ -67,6 +67,7 @@ enum class Tag : uint16_t {
     kWire = 50,        // the wire drill: a client's verb sent, the host's words behind its own
     kJoint = 51,       // the joint drill: a client's weld or strut sent, the host's words behind its own
     kAgrav = 52,         // the Ariral float drill: the host's staged prop eid and the clients' judgements
+    kFurfur = 53,        // the Furfur drill: the eid the host names, the clients' words on their copies, the host's end
     kCount = 54,
 };
 

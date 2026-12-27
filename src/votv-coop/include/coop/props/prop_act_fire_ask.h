@@ -62,6 +62,10 @@ void OnDisconnect();
 // Host receive: raw bytes, as the dispatch hands them; the format check and its refusal live here.
 void OnIntentReceived(int senderSlot, const uint8_t* bytes, uint16_t len);
 
+// HOST: the slot whose light runs on the host's copy right now (its ignite or attemptIgnite, inside the judge), or 0xFF.
+// For a lane that names who lit a thing (coop/creatures/furfur_haunt: who burned a wend skull). Game thread.
+uint8_t LightingSlot();
+
 // CLIENT, for the owner's light verbs: whether this call must be cancelled, and queued for the host when the local player's own
 // tool made it. `verb` is 0 for the salt rocket's `attemptIgnite` (`always` skips the element test: a rocket is the host's whatever
 // its row) and 1 for `ignite`. False for a call that is the game's own to run: no active client session, the fire aspect's own
