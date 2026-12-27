@@ -30,6 +30,7 @@
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/alien_dropper_sync.h"
 #include "coop/world/skele_chair_sync.h"
+#include "coop/world/skullzone_sync.h"
 #include "coop/props/craft_sync.h"
 #include "coop/props/prop_act_self.h"
 #include "coop/world/world_sound_sync.h"
@@ -302,6 +303,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::screen_visit_sync::OnCue(payload)) return;  // the main desk's TARDIS and toilet Duende
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
+    if (coop::skullzone_sync::OnCue(payload)) return;  // the skull ritual's activation and portal
     if (coop::woodchipper_chip_sync::OnCue(payload)) return;  // a woodchipper's chipping
     if (coop::photo_flash_sync::OnCue(payload)) return;  // a camera's shutter and flash
     if (coop::craft_sync::OnCue(payload)) return;  // a workbench's craft sound
