@@ -32,6 +32,7 @@
 #include "coop/props/prop_pry_host.h"      // a client's pry ask, judged by the host
 #include "coop/props/prop_pry_sync.h"      // the host's pried-prop state, applied by a client
 #include "coop/props/velocity_stick.h"     // a blade's stick: the host's state, a client's ask
+#include "coop/props/arir_gun_sync.h"      // an arir gun's beam, every player's
 #include "coop/player/hand_record_sync.h"  // a held item's own record on its hand mirrors
 #include "coop/world/cover_sync.h"  // the desk's back plates and the stations' doors
 #include "coop/props/prop_syncer.h"        // the client's answer receiver
@@ -771,6 +772,17 @@ bool HandlePropDriveEvent(net::Session& session,
         }
         if (ask) coop::velocity_stick::OnAsk(p, static_cast<uint8_t>(msg.senderPeerSlot));
         else coop::velocity_stick::OnState(p);
+        break;
+    }
+    case net::ReliableKind::ArirGun: {
+        // CLIENT->HOST its arir gun, HOST->ALL a player's (coop/props/arir_gun_sync). Never relayed: the host sends it on.
+        if (msg.payloadLen != sizeof(net::ArirGunPayload)) {
+            UE_LOGW("event_feed: ArirGun dropped (length %zu)", static_cast<size_t>(msg.payloadLen));
+            break;
+        }
+        net::ArirGunPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::arir_gun_sync::OnState(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::BucketState:

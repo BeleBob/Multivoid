@@ -86,6 +86,15 @@ joiner is replayed nothing: the checks of a detector already on reach it once it
 restarts that holder's one beep on the others' machines, as the game's does on the holder's, besides the tick's. The drill
 is `detector_drill` (`pulse`, `forged`; reds `detector_pulse_off`, `detector_ask_off`, `detector_bound_off`).
 
+## The arir gun
+
+An arir gun (`prop_arirGun_C`) opens and closes with a montage and fires an `arirGun_shoot_C` beam, whose begin play
+traces, damages and pushes what it hits; it all ran on the holder's machine alone. Now (`coop/props/arir_gun_sync`) the
+holder's own shot (as the shot begins) and its gun's opening and closing go out (`ArirGun`, a client's through the host),
+and every other peer fires, opens or closes its copy of the holder's hand item. The host's copy of a client's gun fires
+the beam whose hits count; a client's copy of another player's gun never fires a beam of its own from a hard hit
+(`coop/dev/arir_gun_drill`, red `arir_gun_off`); its rig proof is owed `[?]`.
+
 ## A tipped bucket's pour
 
 A water bucket tipped while it simulates, in a player's grab, pours from its tick: 0.1 s after the tick cuts `height` to what

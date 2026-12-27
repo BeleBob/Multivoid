@@ -407,3 +407,5 @@
 #include "coop/config/config_registry_rows_dev_battery_charger.inc"
 // The Ariral float's drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_agrav.inc"
+// The arir gun drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_arir_gun.inc"

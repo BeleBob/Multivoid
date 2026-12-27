@@ -2015,6 +2015,10 @@ enum class ReliableKind : uint16_t {
     // HOST->one CLIENT: a battery this player took; its charge and the pack's element id. Never relayed; not pre-world.
     // ChargerGivePayload.
     ChargerGive = 666,
+    // CLIENT->HOST its arir gun's shot or its opening or closing, HOST->ALL a player's (coop/props/arir_gun_sync): every
+    // other peer fires, opens or closes its copy; the host's copy of a client's gun fires the beam whose hits count.
+    // Never relayed; not pre-world. ArirGunPayload.
+    ArirGun = 668,
 };
 
 #pragma pack(push, 1)
@@ -2557,6 +2561,16 @@ struct VelocityStickPayload {
 };
 static_assert(sizeof(VelocityStickPayload) == 96, "VelocityStickPayload must be 96 bytes");
 static_assert(sizeof(VelocityStickPayload) <= 256 - 20 - 8, "VelocityStickPayload must fit in one reliable datagram");
+
+// An arir gun's shot (op 0) or its opening or closing (op 1, value 1 open, 0 shut) (ArirGun): the holder's slot (the
+// host's word). The host sets slot from the sender's connection slot and sends it on to the others.
+struct ArirGunPayload {
+    uint8_t slot;
+    uint8_t op;
+    uint8_t value;
+    uint8_t pad;
+};
+static_assert(sizeof(ArirGunPayload) == 4, "ArirGunPayload must be 4 bytes");
 
 // A kerfur conversion request (KerfurConvertRequest): the element id of the form whose verb the
 // client's gate refused (a character when toProp is 1, a prop when 0). The host resolves it,

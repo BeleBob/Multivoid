@@ -8,6 +8,7 @@
 #include "coop/photo/photo_story.h"
 #include "coop/photo/photo_trip.h"
 #include "coop/photo/photography_plus_sync.h"
+#include "coop/props/arir_gun_sync.h"
 #include "coop/session/subsystems.h"
 #include "coop/session/desk_subsystems.h"
 #include "coop/session/devices_subsystems.h"
@@ -536,6 +537,7 @@ void Install(coop::net::Session& session) {
     coop::child_prop_break::Install(&session);  // a bunkhouse door's break: the broken and fireDamage watches
     coop::prop_pry_sync::Install(&session);  // a pried plank or radiator: the crowbarOpen watch
     coop::velocity_stick::Install(&session);  // a thrown blade's stick: the velocityStuck watches
+    coop::arir_gun_sync::Install(&session);  // an arir gun's beam is every player's, its hits the host's
     coop::sleep_sync::Install(&session);  // who rests: each peer's rest state (client -> host -> clients) and the host's sleeping flag
     coop::sleep_rest::Install(&session);  // a rest at the native rate (a client's, or the host's by world.sleep_speedup): the sleep watches, and the factor on the body and effects
     coop::hunger_share::Install();  // the host's shared-hunger rule: written at the roster's and the rule's changes, a new body and an effect's end
