@@ -300,3 +300,5 @@
 #include "coop/config/config_registry_rows_dev_super_physgun.inc"
 // The drill of a failed thread or mutex call under Wine: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_wine.inc"
+// The drill of the SAT console lines that only print, and its red: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_sat_print.inc"
