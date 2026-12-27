@@ -20,6 +20,7 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/spawn_npc.cpp
     src/coop/dev/wisp_drill.cpp
     src/coop/dev/wisp_drill_guest.cpp
+    src/coop/dev/wisp_zap_drill.cpp
     src/coop/dev/wisp_drill_host.cpp
     src/coop/dev/wisp_hunt_drill.cpp
     src/coop/dev/show_census.cpp
