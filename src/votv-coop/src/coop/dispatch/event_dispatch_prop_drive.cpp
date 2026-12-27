@@ -12,6 +12,7 @@
 #include "coop/photo/album_sync.h"
 #include "coop/photo/photography_plus_sync.h"
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's
+#include "coop/props/doll_sync.h"  // a bunny doll: the host's, by its save key, on every peer
 #include "coop/items/item_contents.h"      // the host's count of a held item, set on its holder
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
 #include "coop/world/plant_edit_gate.h"
@@ -274,6 +275,18 @@ bool HandlePropDriveEvent(net::Session& session,
         net::PhotoFlashAskPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::photo_flash_sync::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::DollPose: {
+        // HOST->ALL a bunny doll's place, CLIENT->HOST a drag (coop/props/doll_sync). Exact length.
+        if (msg.payloadLen != sizeof(net::DollPosePayload)) {
+            UE_LOGW("event_feed: a doll pose row of %zu bytes from slot %d -- dropping",
+                    static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot);
+            break;
+        }
+        net::DollPosePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::doll_sync::OnPose(p, msg.senderPeerSlot);
         break;
     }
     case net::ReliableKind::AlbumState:

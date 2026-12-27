@@ -12,6 +12,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/saw_cut_host.cpp
     src/coop/props/prop_act_judge.cpp
     src/coop/props/photo_flash_sync.cpp
+    src/coop/props/doll_sync.cpp
     src/coop/photo/album_sync.cpp
     src/coop/photo/photo_delivery_hold.cpp
     src/coop/photo/photo_story.cpp
