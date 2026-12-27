@@ -1,5 +1,4 @@
-# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line. Split from
-# sources.cmake at its 800-line cap; sources.cmake appends VOTVCOOP_DEV_SOURCES to VOTVCOOP_SOURCES.
+# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; split from sources.cmake at its 800-line cap, which appends VOTVCOOP_DEV_SOURCES to VOTVCOOP_SOURCES.
 # UI: sources_dev_ui.cmake; content: sources_dev_content.cmake; creatures: sources_dev_creatures.cmake; building: sources_dev_building.cmake.
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
