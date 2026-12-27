@@ -17,6 +17,7 @@
 #include "ue_wrap/core/gc_pin.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/reflection.h"
+#include "ue_wrap/engine/engine_attach.h"
 #include "ue_wrap/engine/engine_audio_stream.h"
 #include "ue_wrap/world/profile.h"
 
@@ -74,7 +75,7 @@ struct Voice {
     uint64_t spurtFrames = 0;
     double firstFrameMs = 0;
 };
-Voice g_voices[coop::players::kMaxPeers];
+Voice g_voices[kChannels];
 
 // A component that has ended its spurt and plays out its backlog: the engine stops it when the wave has played everything appended
 // (SetStopSoundOnPlaybackFinish), and its auto-destroy ends it; the wave stays pinned until then.
@@ -92,8 +93,17 @@ float RmsOf(const int16_t* s, int n) {
 }
 
 // The speaker's puppet mesh to attach to, or null when there is none to attach to (the speaker is heard in 2D then).
-void* AttachTargetOf(int slot, void*& actorOut) {
+// A repeater channel attaches to the repeater actor's root component instead: its clip or stream plays from the repeater.
+void* AttachTargetOf(const Playback& playback, int slot, void*& actorOut) {
     actorOut = nullptr;
+    if (slot >= coop::players::kMaxPeers) {
+        void* const actor = playback.SpeakerActor(slot);
+        if (!actor || !R::IsLive(actor)) return nullptr;
+        void* const root = ue_wrap::engine::RootComponentOf(actor);
+        if (!root || !R::IsLive(root)) return nullptr;
+        actorOut = actor;
+        return root;
+    }
     coop::RemotePlayer* rp = coop::players::Registry::Get().Puppet(static_cast<uint8_t>(slot));
     void* const actor = rp ? rp->GetActor() : nullptr;
     if (!actor || !R::IsLive(actor)) return nullptr;
@@ -184,7 +194,7 @@ void SetVoiceClass(void* wave) {
 bool OpenSpurt(const Playback& playback, int slot, double now, bool radio) {
     Voice& v = g_voices[slot];
     void* actor = nullptr;
-    void* const mesh = radio ? nullptr : AttachTargetOf(slot, actor);
+    void* const mesh = radio ? nullptr : AttachTargetOf(playback, slot, actor);
     void* const wave = ES::CreateStreamingSoundWave();
     if (!wave) {
         UE_LOGW("voice_engine: slot %d: CreateStreamingSoundWave returned null", slot);
@@ -197,7 +207,8 @@ bool OpenSpurt(const Playback& playback, int slot, double now, bool radio) {
     ES::SpawnSoundStage stage = ES::SpawnSoundStage::Spawned;
     void* comp = nullptr;
     if (mesh) {
-        comp = ES::SpawnSoundAttached(wave, mesh, kHeadSocket, gain, 1.f, true, true, &stage);
+        const wchar_t* const socket = slot >= coop::players::kMaxPeers ? nullptr : kHeadSocket;
+        comp = ES::SpawnSoundAttached(wave, mesh, socket, gain, 1.f, true, true, &stage);
         if (comp) {
             // The engine's panning on and its distance term off, and the falloff the engine would use left at the session's range (unused with
             // the term off). The component takes the override at its next Play: it was started by the spawn, so it is stopped and played once.
@@ -252,7 +263,7 @@ bool OpenSpurt(const Playback& playback, int slot, double now, bool radio) {
 }  // namespace
 
 void Feed(const Playback& playback, int slot, const int16_t* samples, int count, uint8_t flags) {
-    if (slot < 0 || slot >= coop::players::kMaxPeers || !samples || count <= 0) return;
+    if (slot < 0 || slot >= kChannels || !samples || count <= 0) return;
     Voice& v = g_voices[slot];
     const double now = NowMs();
     // The silence is read from the raw samples: the radio's static under a silent voice would otherwise hold its spurt open.
@@ -268,7 +279,7 @@ void Feed(const Playback& playback, int slot, const int16_t* samples, int count,
     v.silentSamples = silent ? v.silentSamples + count : 0;
     v.spurtSamples += count;
 
-    const float cutoffHz = v.attached ? playback.SlotCutoffHz(slot) : 0.f;
+    const float cutoffHz = v.attached && slot < coop::players::kMaxPeers ? playback.SlotCutoffHz(slot) : 0.f;
     float chunk[kFrameSamples];
     for (int at = 0; at < count; at += kFrameSamples) {
         const int n = count - at < kFrameSamples ? count - at : kFrameSamples;
@@ -292,13 +303,13 @@ void Feed(const Playback& playback, int slot, const int16_t* samples, int count,
 }
 
 void OnStop(int slot) {
-    if (slot < 0 || slot >= coop::players::kMaxPeers) return;
+    if (slot < 0 || slot >= kChannels) return;
     EndSpurt(slot, true);
 }
 
 void Tick(const Playback& playback) {
     const double now = NowMs();
-    for (int slot = 0; slot < coop::players::kMaxPeers; ++slot) {
+    for (int slot = 0; slot < kChannels; ++slot) {
         Voice& v = g_voices[slot];
         if (!v.open) continue;
         // No frame for 300 ms: checked here, after the drain, against the clock of the last frame DECODED, so a tick that was late
@@ -311,7 +322,7 @@ void Tick(const Playback& playback) {
         // opens attached. A radio spurt is 2D by its mode, whether a puppet exists or not: the rule is for the positional ones.
         if (!v.radio) {
             void* actor = nullptr;
-            const bool hasPuppet = AttachTargetOf(slot, actor) != nullptr;
+            const bool hasPuppet = AttachTargetOf(playback, slot, actor) != nullptr;
             if (v.attached ? !(hasPuppet && v.actor.Is(actor) && v.actor.Alive()) : hasPuppet) {
                 EndSpurt(slot, true);
                 continue;
@@ -343,12 +354,12 @@ void Tick(const Playback& playback) {
 }
 
 void EndSlot(int slot) {
-    if (slot < 0 || slot >= coop::players::kMaxPeers) return;
+    if (slot < 0 || slot >= kChannels) return;
     EndSpurt(slot, false);
 }
 
 void EndAll() {
-    for (int slot = 0; slot < coop::players::kMaxPeers; ++slot) EndSpurt(slot, false);
+    for (int slot = 0; slot < kChannels; ++slot) EndSpurt(slot, false);
     for (Drain& d : g_drains) {
         if (void* c = d.comp.Get()) {
             UE_LOGI("voice_engine: a component was cut short while playing out, %.0f ms after its spurt", NowMs() - d.endedAtMs);
@@ -361,7 +372,7 @@ void EndAll() {
 
 SlotStatus StatusOf(int slot) {
     SlotStatus s;
-    if (slot < 0 || slot >= coop::players::kMaxPeers) return s;
+    if (slot < 0 || slot >= kChannels) return s;
     const Voice& v = g_voices[slot];
     s.open = v.open;
     s.attached = v.attached;

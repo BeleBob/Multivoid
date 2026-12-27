@@ -13,6 +13,7 @@
 #include "coop/props/remote_prop.h"
 #include "coop/session/join_progress.h"  // Active: the join's cover is up
 #include "coop/voice/jam.h"
+#include "coop/voice/repeater_voice.h"
 #include "coop/voice/voice_capture.h"
 #include "coop/voice/voice_engine_play.h"
 #include "coop/voice/voice_keys.h"
@@ -274,6 +275,9 @@ void PlaceVoices(const bool (&speaks)[coop::net::kMaxPeers], uint8_t localSlot) 
         heard[slot] = slot != localSlot && (speaks[slot] || g_playback.IsTalking(slot));
         any = any || heard[slot];
     }
+    // A repeater channel playing here needs the listener's ears as a player's voice does.
+    for (int slot = coop::voice::kRepeaterChannelBase; slot < coop::voice::kChannels; ++slot)
+        any = any || g_playback.IsTalking(slot);
     if (!any) return;
     ue_wrap::FVector ear{};
     float yaw = 0.f;
@@ -445,6 +449,8 @@ void SubscribeRows(coop::net::Session& session) {
 void Install(coop::net::Session* session) {
     // The radios' jam is the host's session's, whether or not this host's own voice is on: it drops the others' radio frames.
     coop::voice::jam::Install(session);
+    // A mic repeater's clip and stream are every player's, the same way.
+    coop::voice::repeater_voice::Install(session);
     // Everything below is session-START work and runs exactly once, whichever way the enabled decision goes.
     if (g_installed) return;
     g_installed = true;
@@ -501,6 +507,7 @@ void Tick() {
         if (s->connected()) s->SendVoiceFrame(f);
         if (g_loopback)
             g_playback.OnFrame(localSlot != coop::players::kPeerIdUnknown ? localSlot : 0, f);
+        coop::voice::repeater_voice::OnOwnFrame(f);   // a recording on a mic repeater keeps it
     }
 
     // Inbound: the session voice inbox into the jitter buffers. One batch drain is one lock per
@@ -528,9 +535,12 @@ void Tick() {
     for (int i = 0; i < got; ++i) {
         const auto& vm = inbox[i];
         if (vm.senderSlot >= 0 && vm.senderSlot < coop::net::kMaxPeers &&
-            vm.senderSlot != localSlot)  // own relayed echo never plays (host never relays back, belt+braces)
+            vm.senderSlot != localSlot) {  // own relayed echo never plays (host never relays back, belt+braces)
             g_playback.OnFrame(vm.senderSlot, vm.frame);
+            coop::voice::repeater_voice::OnPeerFrame(g_playback, vm.senderSlot, vm.frame);   // a repeater it streams through
+        }
     }
+    coop::voice::repeater_voice::Tick(g_playback);
     g_playback.TickDecode();
     coop::voice::engine_play::Tick(g_playback);
     TickJamStatic(localSlot);
@@ -605,6 +615,7 @@ void OnDisconnectSlot(int slot) {
 
 void OnDisconnect() {
     coop::voice::jam::OnDisconnect();
+    coop::voice::repeater_voice::OnDisconnect();
     coop::voice_keys::SetKeys(0, 0, 0, 0);   // no key is judged with no session
     g_capture.Stop();
     g_playback.Stop();

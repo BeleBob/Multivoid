@@ -34,6 +34,11 @@ struct PlaybackConfig {
     bool  throughGame = true;    // voice.through_game: the game's audio plays the voices and no device is opened
 };
 
+// The channels past the players' slots: a mic repeater's clip or stream, heard from the repeater (coop/voice/repeater_voice).
+inline constexpr int kRepeaterChannels = 4;
+inline constexpr int kRepeaterChannelBase = coop::players::kMaxPeers;
+inline constexpr int kChannels = coop::players::kMaxPeers + kRepeaterChannels;
+
 // [dev] What a slot's voice has been handed on as, for the voice engine drill: the frames pushed to the output (PLC fills too) by their
 // radio flag, and the stop markers. Cumulative over the process. Game thread.
 struct SlotCounts {
@@ -72,9 +77,12 @@ public:
     // The newest frame was whispered (the radius it is heard in). Any thread.
     bool Whispering(int slot) const;
 
-    // Game thread: position snapshots for the mixer (atomics).
+    // Game thread: position snapshots for the mixer (atomics). A repeater channel's speaker is also its actor, which the
+    // engine voice attaches to while it plays (coop/voice/voice_engine_play).
     void SetListener(float x, float y, float z, float yawDeg);
     void SetSpeaker(int slot, float x, float y, float z, bool valid);
+    void SetSpeakerActor(int slot, void* actor);
+    void* SpeakerActor(int slot) const;
 
     // Game thread: drop a channel's stream state -- when its peer left, and for every slot at Stop,
     // which also runs at a device reopen while everyone stays. The per-person volume is not stream
@@ -143,6 +151,8 @@ private:
         std::atomic<float> posX{0}, posY{0}, posZ{0};
         std::atomic<bool> posValid{false};
         std::atomic<float> obstruction{0};
+        // A repeater channel's actor (null for a player's channel): the engine voice's attach target. Game thread both ways.
+        std::atomic<void*> speakerActor{nullptr};
         // The audio callback's alone: the gains the last block ended on, which the next one glides from, and the walls' low-pass.
         float gainL = 0, gainR = 0;
         bool  gainSet = false;
@@ -157,7 +167,7 @@ private:
     bool OpenDevice();
     void CloseDevice();
 
-    Channel channels_[coop::players::kMaxPeers];
+    Channel channels_[kChannels];   // the players' slots, then the repeater channels
     std::string deviceName_;
     bool throughGame_ = false;
 
