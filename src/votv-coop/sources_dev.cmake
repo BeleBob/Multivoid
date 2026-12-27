@@ -790,6 +790,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/pd_measure.cpp
     src/coop/dev/super_physgun_drill.cpp
     src/coop/dev/add_component_probe.cpp
+    src/coop/dev/battery_charger_drill.cpp
 )
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)

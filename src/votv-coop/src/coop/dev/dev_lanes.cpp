@@ -269,6 +269,7 @@
 #include "coop/dev/jointed_damage_drill.h"  // [dev] a client's swing breaks the secret wall for everyone
 #include "coop/dev/pried_drill.h"  // [dev] a plank, a radiator and a security TV pried, judged from the host
 #include "coop/dev/velocity_stick_drill.h"  // [dev] a thrown blade's stick, judged from the host
+#include "coop/dev/battery_charger_drill.h"  // [dev] the battery charger's slots, the host's
 #include "coop/dev/skullzone_drill.h"  // [dev] the skull ritual, judged from the host
 #include "coop/dev/bulk_drill.h"  // [dev] the bulk transfer's rules, each judged at its event
 #include "coop/dev/dropper_drill.h"  // [dev] the horde's saucer helps every player
@@ -456,6 +457,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::alien_prank_drill::Tick(&session);  // [dev] the hillRoller and alienJump prank spawners (a latched enum read when off)
     coop::dev::pried_drill::Tick(&session);  // [dev] the pried-prop drill (a single read when off)
     coop::dev::velocity_stick_drill::Tick(&session);  // [dev] the blade stick drill (a single read when off)
+    coop::dev::battery_charger_drill::Tick(&session);  // [dev] the battery charger drill (a single read when off)
     coop::dev::skullzone_drill::Tick(&session);  // [dev] the skull ritual drill (a single read when off)
     coop::dev::bulk_drill::Tick(&session);  // [dev] the bulk transfer drill (a latched bool read when off)
     coop::dev::recycled_slot_drill::Tick();  // [dev] the recycled-slot drill (a single read when off)
