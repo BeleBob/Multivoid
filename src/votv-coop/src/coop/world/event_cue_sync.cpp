@@ -29,6 +29,7 @@
 #include "coop/world/flesh_rain_sync.h"
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/alien_dropper_sync.h"
+#include "coop/world/alien_prank_sync.h"
 #include "coop/world/skele_chair_sync.h"
 #include "coop/props/craft_sync.h"
 #include "coop/props/prop_act_self.h"
@@ -301,6 +302,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::flesh_rain_sync::OnCue(payload)) return;  // the host's flesh rain
     if (coop::screen_visit_sync::OnCue(payload)) return;  // the main desk's TARDIS and toilet Duende
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
+    if (coop::alien_prank_sync::OnCue(payload)) return;  // hillRoller and alienJump cutouts
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
     if (coop::woodchipper_chip_sync::OnCue(payload)) return;  // a woodchipper's chipping
     if (coop::photo_flash_sync::OnCue(payload)) return;  // a camera's shutter and flash

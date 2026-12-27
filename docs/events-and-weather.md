@@ -221,18 +221,9 @@ timeline, and the swing through the engine's own transform math, so the vent sto
 starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the
 doors, keypads and vent end as the host's).
 
-The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the
-buildings by the Hole; they are props, and cross as any prop. Any use of the notepad swaps it for a plain notebook and
-sends an Ariral at the door (`arirSlapper_C`, a follower child). A client's use ran on its own copy: the notepad went
-for everyone through the destroy seam, and the Ariral stood on that client alone. A client's use is now asked of the
-host, which runs it on its own copy as it converts a raw patty (`coop/props/prop_act_host`), and the Ariral the host's
-notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_world_enum`). `[V]` on the fork's build of the
-same change: slot 1's use was granted and converted on the host, and the Ariral stood on all three peers; before, on
-slot 1 alone, with the notepad gone everywhere.
-The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor
-allowlist: the host's catch enrols all three, a client's own spawn is refused, and their pose, end and a joiner's place
-cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each
-held three blips, moving, and a joiner after the event had them.
+The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the buildings by the Hole; they are props, and cross as any prop. Any use of the notepad swaps it for a plain notebook and sends an Ariral at the door (`arirSlapper_C`, a follower child). A client's use ran on its own copy: the notepad went for everyone through the destroy seam, and the Ariral stood on that client alone. A client's use is now asked of the host, which runs it on its own copy as it converts a raw patty (`coop/props/prop_act_host`), and the Ariral the host's notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_world_enum`). `[V]` on the fork's build of the same change: slot 1's use was granted and converted on the host, and the Ariral stood on all three peers; before, on slot 1 alone, with the notepad gone everywhere.
+The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor allowlist: the host's catch enrols all three, a client's own spawn is refused, and their pose, end and a joiner's place cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each held three blips, moving, and a joiner after the event had them.
+The hillRoller and alienJump prank spawners (`hillRollerSpawner_C`, `alienJump_C`) stood on the host alone: the host catches each birth and its Box overlap (`coop/world/alien_prank_sync`), sends the spawner's turn and place and the overlap as EventCue 182-185, and replays the live ones to a joiner. A client refuses its own overlap and `spawn()`, makes the cutout copy at the host's place and turn, and plays the matching `outsideAlien-*` sound and ends it at the host's fire. `[?]` (`alien_prank_drill`: run, join; red `alien_prank_sync_off`).
 The picnic's two Ariral warp arrows (day 8, `arirShipVanishing_C`) are not world actors either: the picnic is a
 `trigger_spawnProp_C`, which spawns its prop row's class, and an arrow is a saved actor that stands where it is put and
 fades for whoever comes near. It ran on the host alone, so a client saw only arrows its save already held, and kept them
@@ -509,6 +500,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the in-flight registry | the game, on each peer | mirrored to a joiner as a snapshot |
 | an event's actors | the host | the world-actor mirror |
 | the horde's saucer | the host | its steps sent; each player's own hints, heal and cure |
+| the hillRoller and alienJump prank spawners | the host | each birth and overlap sent as EventCue 182-185; a client's copy at its place and turn, its own overlap and spawn refused, ended on the fire cue; a joiner sent the live ones |
 | the picnic's warp arrows | the host | each by its place and its end, on the fixture lane; a loaded one bound by place |
 | the garage Soltomia | the host | its show, its opened and its end sent, and a joiner answered at its ready edge; a client's copy shows, throws and ends, its gameplay refused |
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |
@@ -586,7 +578,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/vent_crawler_sync`, `coop/world/alien_prank_sync`, `coop/dev/event_trigger` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |
@@ -597,4 +589,4 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
-| tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`) |
+| tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`); the prank spawners' drill, `coop/dev/alien_prank_drill` |

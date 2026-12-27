@@ -104,8 +104,10 @@ const NoReplayRow kNoReplayRows[] = {
     { "vaccine", "prank special (prop lane)" }, { "oil", "prank special (prop lane)" },
     { "begos", "prank special (prop lane)" }, { "gascans", "prank special (prop lane)" },
     { "bombBox", "prank special (prop lane)" },
-    { "rockThrow", "prop lane (rockThrower_C is a pure prop_rock_C velocity spawner)" }, { "hillRoller", "prank spawner (no lane)" },
-    { "alienJump", "prank spawner (no lane)" }, { "trashBase", "garbage_sync guards arirTrasher.trash; thrown props ride the prop lane" },
+    { "rockThrow", "prop lane (rockThrower_C is a pure prop_rock_C velocity spawner)" },
+    { "hillRoller", "alien_prank_sync (EventCue 182-183, 185; props ride the prop lane)" },
+    { "alienJump", "alien_prank_sync (EventCue 182, 184-185; props ride the prop lane)" },
+    { "trashBase", "garbage_sync guards arirTrasher.trash; thrown props ride the prop lane" },
 };
 
 // The interaction rows: the row's entire effect is the prank special, host-local RNG.
