@@ -285,6 +285,7 @@
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/screen_visit_sync.h"  // the main desk's TARDIS and toilet Duende
+#include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/photo_flash_sync.h"
@@ -506,6 +507,7 @@ void Install(coop::net::Session& session) {
     coop::fridge_knock_sync::Install(&session);  // the basement fridge's knocks are the host's
     coop::flesh_rain_sync::Install(&session);    // the flesh rain is the host's roll, and rains on every player
     coop::screen_visit_sync::Install(&session);  // the main desk's visitors: the TARDIS's appear and the Duende's birth
+    coop::alien_dropper_sync::Install(&session);  // the horde's saucer: its steps told, its help each player's
     coop::skele_chair_sync::Install(&session);  // the skeleton in the centre chair for every player
     coop::woodchipper_chip_sync::Install(&session);  // a woodchipper's chipping on every peer
     coop::photo_flash_sync::Install(&session);  // a camera's shutter and flash on every peer
