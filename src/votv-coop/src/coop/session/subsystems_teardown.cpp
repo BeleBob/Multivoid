@@ -195,6 +195,7 @@
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
+#include "coop/world/saltpile_sync.h"      // the salt event's piles on every peer
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/photo_flash_sync.h"
 #include "coop/props/craft_sync.h"  // a workbench's crafting is the host's
@@ -401,6 +402,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::alien_dropper_sync::OnDisconnect();
     coop::flesh_rain_sync::OnDisconnect();
     coop::skele_chair_sync::OnDisconnect();
+    coop::saltpile_sync::OnDisconnect();
     coop::woodchipper_chip_sync::OnDisconnect();
     coop::photo_flash_sync::OnDisconnect();
     coop::door_dent_sync::OnDisconnect();

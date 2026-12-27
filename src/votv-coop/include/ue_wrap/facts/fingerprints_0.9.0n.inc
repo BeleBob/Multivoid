@@ -859,6 +859,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"rug_c", L"actionoptionindex", L"rug_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x815abe08347510ebull},
     {L"rug_c", L"intcoms_texturepickerapply", L"rug_c.intcoms_texturepickerapply", 0x9cae09fff7d3c9f8ull, 0x85b0a5697471a0deull},
     {L"rug_c", L"setskin", L"rug_c.setskin", 0x6a2d5d90ab51fa2dull, 0x4bf44db81496d825ull},
+    {L"saltpile_c", L"dropheart", L"saltpile_c.dropheart", 0x6a2d5d90ab51fa2dull, 0x2c2a665a9aa6b862ull},
     {L"save_main_c", L"progressachievement", L"save_main_c.progressachievement", 0xc3c108e29420c7fdull, 0xd6bdb63a42cda737ull},
     {L"save_main_c", L"save", L"save_main_c.save", 0x6a2d5d90ab51fa2dull, 0xed253dcd4fef7b2cull},
     {L"saveslot_c", L"addrecipe", L"saveslot_c.addrecipe", 0x39c755abd2dba39cull, 0x699bbef1599de936ull},
