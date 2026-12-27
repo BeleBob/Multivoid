@@ -475,10 +475,9 @@ registry recycled that id. `[V]`
   `[RD]`
 - **Late join.** None: a one-shot cue, not re-sent; a request's state clears with its session. `[V]`
 
-## Shots the host makes (shot rows 8 to 13, 15 and the effect rows 16 to 18)
- A hosted row's actor is the HOST's, made from a judged `ShotReport`; its begin play traces, damages and blasts
-(`coop/shots/shot_hosted`). The client's own is never made: a cancel row's body is cancelled, a reach row's overlap cut
-(both only after its `world-ready` and `joined`), a dissolve row's held actor dissolved at the host's confirm. A hosted actor's `addDamage` on a puppet reaches the puppet's owner as a nameless hit (`player_damage`). `[?]`
+## Shots the host makes (shot rows 8 to 18)
+ A hosted row's actor is the HOST's, made from a judged `ShotReport`; its begin play traces, damages and blasts (`coop/shots/shot_hosted`). The client's own is never made: a cancel or surface row's body is cancelled, a reach row's overlap cut (both only after its `world-ready` and `joined`), a dissolve row's held actor dissolved at the host's confirm.
+ A surface row (14) sticks its `ceilingstars_C` on the surface its aim strikes, facing out of it, a loose prop refused, enrolled as a world actor every peer and joiner mirrors. A hosted actor's `addDamage` on a puppet reaches the puppet's owner as a nameless hit (`player_damage`). `[?]`
 
 | Row | Host makes | Identity | Expression | Join |
 |---|---|---|---|---|
@@ -487,6 +486,7 @@ registry recycled that id. `[V]`
 | 11 doohickey | `doohickeyLazer_C`, enrolled | world actor | mirrors with no begin play (`spawn_authority`) | re-sent to a joiner `[?]` |
 | 12 sonic gun | a push of the host's props | none | the props' own lane | an instant `[?]` |
 | 13 evil Erie hold | `erieDrag_C`, enrolled | world actor | mirrors on every peer, the shooter's too | re-sent to a joiner `[?]` |
+| 14 star spawner | `ceilingstars_C`, enrolled | world actor | mirrors on every peer and a joiner; a host holder's birth is caught as its spawner's | re-sent to a joiner `[?]` |
 | 15 plunger | `plungerProjectile_C`, enrolled; the frozen plunger is a prop | world actor, then a prop | mirrors on every peer, then the prop lane | re-sent, then the prop snapshot `[?]` |
 | 16 to 18 the effect rows: cookinator, zero-g gun, disintegrator | `cookItem` on the host's raw food; `comp_zerog_C` (about 12 s of floating) or `comp_disintegrate_C` (its tick destroys its owner at about 2 s) added to the host's body | none (the target's own elements) | the target's birth, motion and destroy by the prop lane; the zero-g look is `ShotEffect` (385), the `eff_zgrav` emitter on each copy's root, never the component (a prop mirror simulates); the disintegrator has no look (a mirror the game destroys has no counted teardown) | transient: not replayed, place and existence by their own lanes `[?]` |
 

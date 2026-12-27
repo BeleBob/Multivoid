@@ -137,16 +137,20 @@ const char* ComputeAim(const Spec& sp, void* player, Vec& out) {
         out = {eye.X + ux * kLevelAheadCm, eye.Y + uy * kLevelAheadCm, eye.Z};
         return nullptr;
     }
-    const float x = eye.X + ux * kGroundAheadCm, y = eye.Y + uy * kGroundAheadCm;
+    const float ahead = sp.groundCm > 0.f ? sp.groundCm : kGroundAheadCm;
+    const float x = eye.X + ux * ahead, y = eye.Y + uy * ahead;
     ue_wrap::trace::Hit ground;
     if (!ue_wrap::trace::LineHitStatDyn(player, {x, y, eye.Z + kTraceUpCm}, {x, y, eye.Z - kTraceDownCm}, &ground))
         return "the ground trace did not resolve";
-    if (!ground.blocked) return "no ground stands 20 m ahead";
+    if (!ground.blocked) return "no ground stands ahead";
     out = ground.point;
     ue_wrap::trace::Hit line;
     if (!ue_wrap::trace::LineHitStatDyn(player, eye, out, &line)) return "the aim line's trace did not resolve";
-    if (line.blocked && Dist(eye, line.point) < Dist(eye, out) - kLineSlackCm)
-        return "the rocket's line to the ground is blocked short of it";
+    if (line.blocked && Dist(eye, line.point) < Dist(eye, out) - kLineSlackCm) {
+        // A near arm aims where its look lands: what blocks the line is the surface its item's use reaches.
+        if (sp.groundCm <= 0.f) return "the rocket's line to the ground is blocked short of it";
+        out = line.point;
+    }
     return nullptr;
 }
 
@@ -748,6 +752,18 @@ void WatcherTick(const Spec& sp) {
     if (!w.hostSeen && DC::SeenHas(w.hostReady)) {
         w.hostSeen = true;
         w.watchAt = Clock::now();
+        // A made arm's second watcher joined after the first shot's actor stood: the join must have brought it.
+        std::string readyRest;
+        if (sp.join && sp.show == Show::Made && DC::SeenRestOf(w.hostReady, &readyRest) &&
+            readyRest.find("life=2") != std::string::npos) {
+            const size_t at = readyRest.find("made=");
+            if (at != std::string::npos) {
+                const int hostHas = std::atoi(readyRest.c_str() + at + 5);
+                if (w.made0 != hostHas)
+                    return WatcherFail(sp, "the joiner found %d %ls where the host holds %d", w.made0, sp.copyClass, hostHas);
+                Info("watcher arm=%s the joiner found the host's %d %ls at its join", sp.name, w.made0, sp.copyClass);
+            }
+        }
     }
     if (c.refused > w.base.refused)
         return WatcherFail(sp, "a shot message was refused (%s), %llu in all", RisenReason(c, w.base),

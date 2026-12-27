@@ -171,19 +171,39 @@ ue_wrap::CachedObjRef* MadeSlot(uint8_t slot) {
     return nullptr;
 }
 
+// A surface row's place: the first static or dynamic surface along the aim within the row's range, the shooter's own body
+// left out, facing out of it, as the item's own use places it at its player's look; a loose (simulating) prop refuses it,
+// as the game's own use returns on one.
+const char* Surface(const Row& row, void* owner, const float origin[3], const float dir[3], FVector& at, FRotator& rot) {
+    static constexpr uint8_t kStatDyn[] = {0, 1};
+    const FVector from{origin[0], origin[1], origin[2]};
+    const FVector to{origin[0] + dir[0] * row.rangeCm, origin[1] + dir[1] * row.rangeCm, origin[2] + dir[2] * row.rangeCm};
+    void*         ignore[1] = {owner};
+    ue_wrap::trace::Hit hit{};
+    if (!ue_wrap::trace::LineHitForObjects(owner, from, to, kStatDyn, 2, ignore, 1, &hit)) return "hosted trace unreadable";
+    if (!hit.blocked) return "hosted aim struck nothing";
+    if (hit.actor && E::IsActorRootSimulatingPhysics(hit.actor)) return "hosted aim struck a loose prop";
+    const float n[3] = {hit.normal.X, hit.normal.Y, hit.normal.Z};
+    at  = hit.point;
+    rot = FacingOf(n);
+    return nullptr;
+}
+
 const char* MakeActor(uint8_t slot, const Row& row, const float origin[3], const float dir[3]) {
     void* cls = ClassOf(row.shotClass);
     if (!cls) return "hosted class not loaded";
     void* owner = PuppetActor(slot);
     if (!owner) return "no puppet";
+    FVector  at{origin[0], origin[1], origin[2]};
+    FRotator rot = FacingOf(dir);
+    if (row.hosted == HostedMode::Surface)
+        if (const char* why = Surface(row, owner, origin, dir, at, rot)) return why;
     // A forging holder buys one persistent world actor a press: the slot's live ones are capped, the rest refused and counted.
     ue_wrap::CachedObjRef* place = MadeSlot(slot);
     if (!place) {
         ++detail::MutCounters().hostedCapRefused;
         return "hosted actor cap";
     }
-    const FVector  at{origin[0], origin[1], origin[2]};
-    const FRotator rot = FacingOf(dir);
     void* actor = E::BeginDeferredSpawn(cls, at, rot);
     if (!actor) return "hosted spawn refused";
     if (const char* why = WriteBeforeFinish(actor, row, dir)) {
@@ -193,15 +213,17 @@ const char* MakeActor(uint8_t slot, const Row& row, const float origin[3], const
     // Noted before the finish: its begin play traces and damages, and that damage must find the actor judged.
     place->Set(actor);
     // The shooter's puppet owns what its gun fires, so the shot's own trace leaves the shooter out; a dissolve row of an item
-    // that is no gun (the Erie hold's drag-off, the thrown plunger) has no owner.
-    if (row.hosted != HostedMode::Dissolve || row.heldIsGun) SetOwner(actor, owner);
+    // that is no gun (the Erie hold's drag-off, the thrown plunger) has no owner, and a surface row's stars belong to the
+    // surface they were stuck to, not to the shooter.
+    if (row.hosted == HostedMode::Cancel || (row.hosted == HostedMode::Dissolve && row.heldIsGun)) SetOwner(actor, owner);
     if (!E::FinishDeferredSpawn(actor, at, rot)) {
         place->Reset();
         E::DestroyActor(actor);
         return "hosted spawn did not finish";
     }
     // A world actor's mirror on every peer, and a joiner's: the spawn catch's later drain meets it enrolled, and the
-    // call is 0 for a class the allowlist does not name (the kavotia and Igetis shots end in their begin play).
+    // call is 0 for a class the allowlist does not name (the kavotia and Igetis shots end in their begin play). A
+    // surface row's stars (ceilingstars_C) are on the allowlist and enrolled here.
     if (coop::world_actor_sync::HostEnroll(actor)) ++detail::MutCounters().hostedEnrolled;
     return nullptr;
 }

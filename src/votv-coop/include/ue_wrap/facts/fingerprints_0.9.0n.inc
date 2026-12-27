@@ -702,6 +702,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"prop_tv2_c", L"setassecurity", L"prop_tv2_c.setassecurity", 0x793b271ec1f42602ull, 0x3bfd6d2064fb65a1ull},
     {L"prop_camera_cursed_c", L"receivetick", L"prop_camera_cursed_c.receivetick", 0x6082ffdfa2cda429ull, 0x789867c3bcb08372ull},
     {L"prop_carrot_c", L"slice", L"prop_carrot_c.slice", 0x43a6e052893ced77ull, 0x154a02fe21451da1ull},
+    {L"prop_ceilingstarsspawn_c", L"playerhanduse_lmb", L"prop_ceilingstarsspawn_c.playerhanduse_lmb", 0x5de5f12d89a97b5eull, 0xad2ab02e9416b9f4ull},
     {L"prop_cementbag_c", L"playerhanduse_lmb", L"prop_cementbag_c.playerhanduse_lmb", 0x5de5f12d89a97b5eull, 0x85295c11bd39f1d2ull},
     {L"prop_cementbag_c", L"playerhanduse_rmb", L"prop_cementbag_c.playerhanduse_rmb", 0x5de5f12d89a97b5eull, 0x71d18667a3c0d8c3ull},
     {L"prop_cementbag_c", L"transferunit", L"prop_cementbag_c.transferunit", 0x6a0c43a783d400ccull, 0x592963d215d961d6ull},

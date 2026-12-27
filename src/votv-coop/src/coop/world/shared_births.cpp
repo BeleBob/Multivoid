@@ -55,6 +55,7 @@ constexpr Each kEach[] = {
     {L"prop_funGun_fireballgun_C", L"fireball_C", nullptr, Own::EachAndShared},
     {L"prop_plunger_C", L"plungerProjectile_C", nullptr, Own::EachAndShared},
     {L"prop_erieHold_evil_C", L"erieDrag_C", nullptr, Own::EachAndShared},  // its last hit; a thrown hold's is the host's
+    {L"prop_ceilingstarsSpawn_C", L"ceilingstars_C", nullptr, Own::EachAndShared},  // its use; a host's stars are the world-actor lane's
     // A guest's own cigarette burns its own bed. A bottle or a nest it breaks goes in its game alone, and the host only
     // destroys its own copy, so what they bear would be nobody's. A swarm stings its own machine's player only.
     {L"cig_C", L"fire_C", nullptr, Own::EachAndShared},

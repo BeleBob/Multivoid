@@ -261,7 +261,8 @@ void Stage(coop::net::Session& s, const Spec& sp) {
     h.flares0 = g_flareBorn;
     if (sp.blast) h.rockets0 = HostRockets();
     if (sp.join) h.sawTails = WatcherReadyTails(sp);
-    DC::Say(HostReadyLine(sp, h.life));
+    // A made arm's line says how many of its class the host's world holds: a joiner must find as many.
+    DC::Say(HostReadyLine(sp, h.life) + (sp.show == Show::Made ? " made=" + std::to_string(MadeHere(sp)) : std::string()));
     h.phase = HP::Judge;
     Info("host ready arm=%s life=%d (gamemode guard held, baseline taken)", sp.name, h.life);
 }
