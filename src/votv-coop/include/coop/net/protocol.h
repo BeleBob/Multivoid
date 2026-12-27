@@ -4032,7 +4032,10 @@ enum class PropActFamily : uint8_t { Pocket = 1, Use = 2, Hold = 3, OmegaPutOn =
                                      Roll = 42,
                                      // Piece (a guest takes up a laid rug or poster, coop/building/roll_act) names the
                                      // building piece by `eid` and carries op 1 in verb[0]. No state kind.
-                                     Piece = 43 };
+                                     Piece = 43,
+                                     // Goose (a client's goose plush break, coop/props/prop_act_goose, HostRun) carries op 1 and
+                                     // no argument; it has no state kind.
+                                     Goose = 44 };
 enum class PropActReason : uint8_t { Granted = 0, Gone = 1, WrongFamily = 2, Held = 3, Reach = 4, QueueFull = 5, Dead = 6 };
 inline constexpr uint8_t kPropActReasons = 7;   // Granted..Dead: the per-reason counter width
 
