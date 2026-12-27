@@ -163,6 +163,9 @@ UE_FACT_FN(kRowBeginPlayTvSpawner, "spawn_authority", L"prop_tvSpawner_C", L"Rec
 UE_FACT_FN(kRowMicrowaveWendSkull, "spawn_authority", L"prop_wendSkull_C", L"microwave", Declared);
 UE_FACT_FN(kRowAttemptExplodePuffball, "spawn_authority", L"prop_puffballMature_C", L"attemptExplode", Declared);
 UE_FACT_FN(kRowBeginPlayPuffBurst, "spawn_authority", L"puffballExplosion_C", L"ReceiveBeginPlay", Declared);
+// A goose's Rufus (an NPC mirror on a client) dies of a hard landing in its ImpactDamage: a mirror's own landing ended it on
+// that client alone while the host's stood. Its death is the host's, and crosses as the NPC's destroy.
+UE_FACT_FN(kRowImpactRufus, "spawn_authority", L"rufus_C", L"ImpactDamage", Declared);
 UE_FACT_FN(kRowBeginPlayLaser, "spawn_authority", L"doohickeyLazer_C", L"ReceiveBeginPlay", Declared);
 UE_FACT_FN(kRowBeginPlayFireball, "spawn_authority", L"fireball_C", L"ReceiveBeginPlay", Declared);
 // The eventer's jumping alien: its begin play owns this machine's camera and arms its throw, its box shows it, and its
@@ -374,6 +377,7 @@ constexpr Row kRows[] = {
     {&kRowMicrowaveWendSkull,             "wendSkull.microwave"},
     {&kRowAttemptExplodePuffball,         "puffballMature.attemptExplode"},
     {&kRowBeginPlayPuffBurst,             "puffballExplosion.ReceiveBeginPlay"},
+    {&kRowImpactRufus,                    "rufus.ImpactDamage"},
     // The host's minted bodies are inert on a client's mirror where they act on the shared world. A dodecahedron's laser
     // shoots at its begin play and every 0.05 s after: it damages whatever it hits, pushes physics bodies and bounces
     // itself. A wendussy mints a totem every 30 s (spawnTotem), which crosses from the host; its vanish in view

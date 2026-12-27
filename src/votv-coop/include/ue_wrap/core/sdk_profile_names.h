@@ -112,6 +112,9 @@ inline constexpr const wchar_t* NpcClass_GeomOcta     = L"geomOcta_C";
 inline constexpr const wchar_t* NpcClass_Deer         = L"deer_C";
 inline constexpr const wchar_t* NpcClass_WalkingTree  = L"walkingTree_C";
 inline constexpr const wchar_t* NpcClass_ErieLive     = L"eriePlushLive_C";  // its evil and good forms are its subclasses
+// rufus_C (Arufus_C : ACharacter): a broken goose plush's hundred (prop_goose_C.broken). Host-minted; a client's break is
+// asked of the host (coop/props/prop_act_goose).
+inline constexpr const wchar_t* NpcClass_Rufus      = L"rufus_C";
 
 // The allowlist array: a class is a creature when it or an ancestor carries one of these names,
 // compared as engine FNames (coop/creatures/creature_class), so no class has to be loaded. sizeof-derived,
@@ -148,6 +151,7 @@ inline constexpr const wchar_t* kNpcAllowlist[] = {
     NpcClass_Deer,
     NpcClass_WalkingTree,
     NpcClass_ErieLive,          // the living Erie, born of an Erie hold or a plush; the host's
+    NpcClass_Rufus,             // the hundred a goose plush's break mints; the host's
 };
 inline constexpr size_t kNpcAllowlistSize = sizeof(kNpcAllowlist) / sizeof(kNpcAllowlist[0]);
 

@@ -778,19 +778,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/prop_health_drill.cpp
     src/coop/dev/prop_health_drill_kit.cpp
     src/coop/dev/prop_tape_drill.cpp
-    src/coop/dev/prop_act_port_drill.cpp
-    src/coop/dev/prop_act_port_drill_host.cpp
-    src/coop/dev/prop_act_port_drill_peers.cpp
-    src/coop/dev/prop_act_port_drill_consume.cpp
-    src/coop/dev/prop_act_port_drill_kitchen.cpp
-    src/coop/dev/prop_act_port_drill_stock.cpp
-    src/coop/dev/prop_act_port_drill_usedon.cpp
-    src/coop/dev/prop_act_port_drill_hostact.cpp
-    src/coop/dev/prop_act_port_drill_gadget.cpp
-    src/coop/dev/prop_act_port_drill_touch.cpp
-    src/coop/dev/prop_act_port_drill_self.cpp
-    src/coop/dev/prop_act_port_drill_curio.cpp
-    src/coop/dev/prop_act_port_drill_critter.cpp
     src/coop/dev/pd_measure.cpp
     src/coop/dev/super_physgun_drill.cpp
     src/coop/dev/battery_charger_drill.cpp
@@ -802,4 +789,5 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_world.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_props.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_church.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_props.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)

@@ -128,6 +128,10 @@ it), the reply's count for the drill, and the six-byte state.
   the host judges it against the rows it announced for the piece's list, writes and paints its piece, and the paint's POST tells every peer. The state is the piece's
   `filename` (0 to 60 printable ASCII bytes); a joiner takes it in the snapshot, a born copy at the birth drain, an unbound copy holds it. The record field is claimed
   on every peer, and the record the host awaits from a client is judged by the family. [?]
+- **Goose** (`prop_act_goose`, family 44, HostRun): a goose plush's break (a throw, a blast: its `broken`), which mints a hundred
+  Rufus. A client's break of a shared goose is cancelled and asked; the host breaks its copy, and its Rufus are host births
+  mirrored as NPCs on every peer (`rufus_C` on the allowlist); a mirror's own hard-landing death is refused on a client
+  (`coop/world/spawn_authority`). `[V]` the ported families' drill, arm `goose`, red `prop_act_port_ask_off`.
 
 ## A level building's own props
 
