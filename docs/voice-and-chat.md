@@ -271,6 +271,22 @@ charge and switch. Nothing else a player carries is touched. No save is written 
 them in, so whoever leaves in the middle has them the next time. `[V]` `coop/dev/walkie_away_drill`: `on` a nightmare on a host alone,
 `pair` a trip to another map ended by a death and a nightmare on a client, judged at both ends, with a red arm for each.
 
+### The mic repeater
+
+A mic repeater (`prop_micRepeater_C`) records the microphone into a capturable wave (action 5), plays it from the
+repeater (action 8), clears it (action 11) and streams the microphone live through it (action 13), all as its user's own
+audio. It is carried on the voice instead (`coop/voice/repeater_voice`): while a player records, its own outgoing voice
+frames are the clip, kept as they go (`RepeaterFrame`, a client's through the host), and the recording's start clears
+every peer's clip (`RepeaterCue`). A play is a cue too: every peer without its own recording plays the clip from the
+repeater through one of four repeater channels of the mixer, or of the engine voice attached to the repeater, at the
+voice's range and pan; the presser's own recording plays natively. While a player streams, every other peer also hears that
+player's voice from the repeater. Limits: a frame exists only while the voice transmits, so a clip holds what the voice
+sent, not every sound the microphone heard; a joiner has no clip recorded before it came, and a stream is a live voice
+and an act. `[V]` (on the fork's build, a fork-only probe, the test tone in activation mode): slot 1's six-second recording
+kept 300 frames there and on the host; the host's play played all 300 on both; slot 1's stream played 297 frames from the
+repeater on the host. The drill is `coop/dev/repeater_voice_drill` (`repeater_voice_drill=on`, a host alone with
+`voice.test_tone=1`: the clip is recorded from the local player's own tone frames, played from a spawned repeater and
+counted at the playback; red `repeater_voice_drill=red`).
 
 ### The mute
 
@@ -343,6 +359,8 @@ tool against that is a ban.
 | `VoiceFrame` (stream) | the speaker, relayed by the host | one twenty-millisecond frame, sequenced; its flags are whisper, stop and radio |
 | `VoiceState` | each peer, relayed | muted, disabled, whispering |
 | `RadioJam` | the host to its clients | whether the radios are jammed |
+| `RepeaterCue` | a client to the host, the host to all | a mic repeater's recording start, play, clear, stream start or end |
+| `RepeaterFrame` | a client to the host, the host to all | a frame of a mic repeater's recording |
 | `MuteNotice` | the host to one client | their own mute: muted, a line refused, or lifted; the seconds left and the reason |
 
 ## Late join

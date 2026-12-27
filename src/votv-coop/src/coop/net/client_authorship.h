@@ -95,6 +95,8 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::SavedSignalAppend:
     case ReliableKind::SavedSignalDelete:
     case ReliableKind::VoiceState:
+    case ReliableKind::RepeaterCue:    // a client's own use of a mic repeater; the host's passes them on
+    case ReliableKind::RepeaterFrame:  // a client's own recording's frames; the host's passes them on
     case ReliableKind::KerfurConvertRequest:
     case ReliableKind::PropStickState:
     case ReliableKind::DeskLogLine:

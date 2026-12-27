@@ -2043,6 +2043,14 @@ enum class ReliableKind : uint16_t {
     // HOST->ALL: the camera a TV shows, or none, the setting client's skipped; to a joiner, every TV set. Never relayed;
     // not pre-world. TvCameraPayload.
     TvCameraState = 676,
+    // CLIENT->HOST a player's use of a mic repeater (a recording's start, a play, a clear, a stream's start or end),
+    // HOST->ALL a player's (coop/voice/repeater_voice). The host relays it to the other clients; never transport-relayed;
+    // not pre-world; late join: none. RepeaterCuePayload.
+    RepeaterCue = 677,
+    // CLIENT->HOST a voice frame of its player's recording on a mic repeater, HOST->ALL the recorder's (coop/voice/
+    // repeater_voice): every peer keeps the repeater's clip. The host relays it to the other clients; never
+    // transport-relayed; not pre-world; late join: none. RepeaterFramePayload.
+    RepeaterFrame = 678,
 };
 
 #pragma pack(push, 1)
@@ -2461,6 +2469,25 @@ struct RadioJamPayload {
     uint8_t _pad[3];
 };
 static_assert(sizeof(RadioJamPayload) == 4, "RadioJamPayload must be 4 bytes");
+
+// A voice frame of a mic repeater's recording (RepeaterFrame): the repeater's eid and the recorder's frame.
+struct RepeaterFramePayload {
+    uint32_t eid;
+    VoiceFramePayload frame;
+};
+static_assert(sizeof(RepeaterFramePayload) == 4 + sizeof(VoiceFramePayload), "RepeaterFramePayload layout");
+
+// A mic repeater's cue (RepeaterCue): the repeater's eid, what happened (kRepeater*) and the player who did it (the host's
+// word; a client's own is its sender's).
+inline constexpr uint8_t kRepeaterRecord = 1, kRepeaterPlay = 2, kRepeaterClear = 3, kRepeaterStreamOn = 4,
+                         kRepeaterStreamOff = 5;
+struct RepeaterCuePayload {
+    uint32_t eid;
+    uint8_t op;
+    uint8_t slot;
+    uint8_t _pad[2];
+};
+static_assert(sizeof(RepeaterCuePayload) == 8, "RepeaterCuePayload must be 8 bytes");
 
 // A wall-attach component's stick or unstick (PropStickState): the prop by key (eid as fallback)
 // and which field the Blueprint set (bit 0 frozen, bit 1 static), or 0 for an unstick. A stick
