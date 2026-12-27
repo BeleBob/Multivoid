@@ -336,3 +336,5 @@
 #include "coop/config/config_registry_rows_dev_velocity_stick.inc"
 // The story triggers' drill (blood skeleton, steppers, Rozital ship): its own file, one concept.
 #include "coop/config/config_registry_rows_dev_story_trigger.inc"
+// The resting creature drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_npc_rest.inc"
