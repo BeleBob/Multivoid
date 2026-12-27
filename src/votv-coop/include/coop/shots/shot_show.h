@@ -20,6 +20,7 @@
 
 namespace coop::net {
 struct ShotCuePayload;
+struct RpgRocketPose;
 }  // namespace coop::net
 namespace coop::shots {
 struct Row;

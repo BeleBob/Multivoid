@@ -203,14 +203,14 @@ void RunClient() {
     if (!WaitGT("the tank saucer shown and its firetank mirrored", kJudgeSec, [=] {
             return ClientTankShown() && ClientFiretankNear(hx, hy, hz);
         }, true)) {
-        bool shown = false, near = false;
+        bool shown = false, mirroredNear = false;
         OnGT([&] {
             shown = ClientTankShown();
-            near = ClientFiretankNear(hx, hy, hz);
+            mirroredNear = ClientFiretankNear(hx, hy, hz);
         });
         RV::Say(kTag, RV::Outcome::Fail,
                 "on this client the tank saucer was shown %d and the firetank's mirror stood near the host's (%.0f,%.0f,%.0f) %d",
-                shown ? 1 : 0, hx, hy, hz, near ? 1 : 0);
+                shown ? 1 : 0, hx, hy, hz, mirroredNear ? 1 : 0);
         PS::Mark("seen", "-");
         return;
     }

@@ -69,7 +69,7 @@ ue_wrap::FRotator g_rot{};          // CLIENT: the host's rotation
 
 void Next(int s) { g_step = s; g_stepMs = ::GetTickCount64(); }
 uint64_t InStep() { return ::GetTickCount64() - g_stepMs; }
-std::string W(const char* s) { return std::string(kHead) + s; }
+std::string W(const std::string& s) { return std::string(kHead) + s; }
 std::string Line(const char* s) { return "c" + std::to_string(Slot()) + " " + s; }
 bool Heard(const std::string& s) { return DC::SeenHas(W(s)); }
 void Tell(const std::string& s) {
