@@ -142,6 +142,14 @@ UE_FACT_FN(kRowErieZoneTick, "spawn_authority", L"erieZone_C", L"ReceiveTick", D
 UE_FACT_FN(kRowErieRiseDone, "spawn_authority", L"erieRise_C", L"OnCompleted_7485A2DE4EC0D8B801273ABF7396B39B", Declared);
 UE_FACT_FN(kRowErieRiseNotify, "spawn_authority", L"erieRise_C", L"OnNotifyBegin_7485A2DE4EC0D8B801273ABF7396B39B", Declared);
 UE_FACT_FN(kRowEriePlushTurn, "spawn_authority", L"prop_eriePlush_C", L"fuck", Declared);
+// The Easter event: the zone counts the carrots in the well and ends them, the egg places and the bunny lay props, a bunny
+// that ends with its eggs out leaves the angry one, and that one's shot timer runs on every copy. The host's do all of it; a
+// client's bunny shows the host's steps through coop/world/easter_sync.
+UE_FACT_FN(kRowEasterZoneTick, "spawn_authority", L"easterZone_C", L"ReceiveTick", Declared);
+UE_FACT_FN(kRowEasterEggLaid, "spawn_authority", L"easterEggSpawn_C", L"spawnEgg", Declared);
+UE_FACT_FN(kRowBunnyThrow, "spawn_authority", L"ominousBunny_C", L"throwItems", Declared);
+UE_FACT_FN(kRowBunnyEnd, "spawn_authority", L"ominousBunny_C", L"ReceiveDestroyed", Declared);
+UE_FACT_FN(kRowAngryBunnyLasers, "spawn_authority", L"superHolyShitAngryBunny_C", L"fireLasers", Declared);
 
 // One row: the facts row a client must not run, and the tag its refusal log carries. A mirrorsOnly row is refused only
 // for the host's copy, and a client's own actor runs it. A row on an ubergraph names the one entry it refuses; every
@@ -153,6 +161,11 @@ struct Row {
     int32_t entry = -1;   // -1: every call of the body
 };
 constexpr Row kRows[] = {
+    {&kRowEasterZoneTick,                 "easter.zoneTick"},
+    {&kRowEasterEggLaid,                  "easter.spawnEgg"},
+    {&kRowBunnyThrow,                     "easter.throwItems"},
+    {&kRowBunnyEnd,                       "easter.bunnyDestroyed"},
+    {&kRowAngryBunnyLasers,               "easter.fireLasers"},
     {&kRowSpawnMushroomMaster,            "mushroomMaster.Spawn"},
     {&kRowSpawnMushroomSpawner,           "mushroomSpawner.Spawn"},
     // A late-game class: keyed by name, the watch holds from the class's first body, whenever it loads.
@@ -388,6 +401,8 @@ bool LeftOutByRedArm(const char* tag) {
     if (strikeArm && std::strcmp(tag, "outsideChurch.fireLightningAtPlayer") == 0) return true;
     static const bool erieArm = coop::config::ResolveFlag(::coop::config_registry::rows::erie_rows_off);
     if (erieArm && std::strncmp(tag, "erie", 4) == 0) return true;
+    static const bool easterArm = coop::config::ResolveFlag(::coop::config_registry::rows::easter_sync_off);
+    if (easterArm && std::strncmp(tag, "easter.", 7) == 0) return true;
     return (creatureArm && (creatureRow || fixtureRow)) || (fieldArm && fixtureRow) || (mannequinArm && mannequinRow) ||
            (mushroomArm == "no_spawner_row" && mushroomSpawnerRow) || (mushroomArm == "no_spore_row" && mushroomSporeRow) ||
            (tardisArm && tardisRow);

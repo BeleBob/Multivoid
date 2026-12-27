@@ -243,6 +243,7 @@
 #include "coop/dev/fake_trigger_drill.h"  // [dev] a client's fakeGrays trigger breaks the host's server
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain rains on every player
 #include "coop/dev/possessor_drill.h"  // [dev] a client's kerfus possessor digs and possesses nothing
+#include "coop/dev/easter_drill.h"  // [dev] the Easter event, one event
 #include "coop/dev/screen_visit_drill.h"  // [dev] the main desk's visitors on every machine
 #include "coop/dev/child_prop_drill.h"  // [dev] a bunkhouse door breaks on every machine
 #include "coop/dev/jointed_damage_drill.h"  // [dev] a client's swing breaks the secret wall for everyone
@@ -406,6 +407,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::fake_trigger_drill::Tick(&session);  // [dev] the fakeGrays trigger drill (a single read when off)
     coop::dev::flesh_rain_drill::Tick(&session);  // [dev] the flesh rain drill (a latched read when off)
     coop::dev::possessor_drill::Tick(&session);  // [dev] the possessor drill (a single read when off)
+    coop::dev::easter_drill::Tick(&session);  // [dev] the Easter drill (a latched read when off)
     coop::dev::screen_visit_drill::Tick(&session);  // [dev] the visitors drill (a latched read when off)
     coop::dev::child_prop_drill::Tick(&session);  // [dev] the bunkhouse door drill (a latched read when off)
     coop::dev::jointed_damage_drill::Tick(&session);  // [dev] the jointed damage drill (a latched read when off)

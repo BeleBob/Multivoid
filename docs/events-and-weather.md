@@ -103,19 +103,19 @@ so every peer keeps its own and shares each spawn, and the union is fireflies ne
 
 ### Holidays
 
-The game decides its four holiday flags (`isHalloween`, `isChristmas`, `isEaster`, `april1st`) once per level load from the
-machine's own date, in the gamemode's `setJolly`, and each ATV writes an `april1st` of its own at its begin play. A joiner
-whose clock says another day would load the host's save into another holiday: a witch broom that ends itself, a tree that is
-not there, a winter that is not. The host's server row `world.holidays` (`auto`, `none`, or a comma-separated set of halloween,
-christmas, easter and april1st, in any case; `/set world.holidays <set>`, and no other text is taken) is the choice, and only a
-person writes it. What the host's world came to from it is a second row, `world.holidays_today`, which the mod alone writes
-and every client takes: on its session's first tick the host resolves `auto` from the four flags its own world loaded with, an
-explicit set is written into the host's gamemode, and a `/set world.holidays auto` mid-session runs the game's own date logic
-again. A client's `setJolly` is cancelled in a gameplay world and writes the held set instead, before the objects the save
-loads, and each of its ATVs takes the set's `april1st` at its begin play (`coop/world/holiday_sync`). What the host's world
-decided at its own load keeps the date-based flags, since the game decides holidays once per load and the host's load comes
-before its session. A client that holds no `world.holidays_today` when its world loads, or a text that names no holiday, runs
-the game's own date logic and says so once. `[?]` the rig's drill (`coop/dev/holiday_drill`: join, broom, atv) has not run on this build.
+The game decides its four holiday flags (`isHalloween`, `isChristmas`, `isEaster`, `april1st`) once per level load from the machine's own date, in the gamemode's `setJolly`, and each
+ATV writes an `april1st` of its own at its begin play. A joiner whose clock says another day would load the host's save into another holiday: a witch broom that ends itself, a tree that
+is not there, a winter that is not. The host's server row `world.holidays` (`auto`, `none`, or a comma-separated set of halloween, christmas, easter and april1st, in any case;
+`/set world.holidays <set>`, and no other text is taken) is the choice, and only a person writes it. What the host's world came to from it is a second row, `world.holidays_today`, which
+the mod alone writes and every client takes: on its session's first tick the host resolves `auto` from the four flags its own world loaded with, an explicit set is written into the
+host's gamemode, and a `/set world.holidays auto` mid-session runs the game's own date logic again. A client's `setJolly` is cancelled in a gameplay world and writes the held set
+instead, before the objects the save loads, and each of its ATVs takes the set's `april1st` at its begin play (`coop/world/holiday_sync`). What the host's world decided at its own load
+keeps the date-based flags, since the game decides holidays once per load and the host's load comes before its session. A client that holds no `world.holidays_today` when its world
+loads, or a text that names no holiday, runs the game's own date logic and says so once. `[?]` the rig's drill (`coop/dev/holiday_drill`: join, broom, atv) has not run on this build.
+
+### The Easter event
+
+Seven carrots in the old well launch the ominous bunny out of it (`easterZone_C`); it lays its eggs, takes them back and goes, and an eaten egg brings the angry bunny. All of it is the host's (`coop/world/easter_sync`): the bunnies are world actors and the eggs and gifts the host's props. A client's talk end and its egg are asked of the host (`EasterAsk`), which runs the bunny's own body for them; each step goes to every player (`EventCue` 180) and a joiner is told where the bunny stands. A reply to an egg is spoken to a player within 15 m, and every player gets the achievement at the goodbye. `[V]` (`easter_drill`: run, join, rocket).
 
 ### Who rolls
 
@@ -505,6 +505,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the Bad Sun's existence | the host | its spawn and its copy's `remove()` sent as they return, a client's own spawn refused; each peer's copy runs by the shared clock and its harm is local |
 | fireflies | each peer | peer-symmetric union |
 | ambient spawners | the host | refused on clients at the script-body gate; the camera-anchored ones per peer |
+| the Easter event | the host | its bunnies mirrored, its steps sent; a client's talk and egg asked |
 | a scheduled or story event | the host | observed at its verb; replayed on the client per row |
 | the in-flight registry | the game, on each peer | mirrored to a joiner as a snapshot |
 | an event's actors | the host | the world-actor mirror |
@@ -541,24 +542,20 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 
 ## Late join
 
-The clock streams from the connect, so a joiner's first sample once its world exists sets its time
-and day number; the sky (its eye included), the weather state, the red sky's state, red or
-clear, and whether a Bad Sun exists are seeded at the joiner's world-ready; the join blob already
-carries a saved Bad Sun copy, and the seed settles it against the host's state.
-The in-flight events arrive as snapshot entries and replay with the override; the live cues are
-re-sent; every tracked event actor is re-spawned on the joiner, an ambient UFO with its rolled path, and the Midas UFO's
-run is re-sent while it flies; the pyramid's gather in flight
-is re-sent after its mirrors exist; the alarm's current flag is sent unconditionally, and the
-joiner runs the native trigger, which is idempotent against a save that already carried it.
-Emails are seeded as a delta against the blob instant; the task state is sent at the ready
-edge. A one-shot cue a joiner was not present for is missed, by definition, and so is a lightning strike. The basement's flood is not one: every pipe's
-bit and the flood's level are sent to the joiner at its ready edge, and the host's changes follow `[?]`
-(`coop/dev/flood_drill`, arm `join`: a client that leaves a rising flood and comes back reads the host's pipes and level).
+The clock streams from the connect, so a joiner's first sample once its world exists sets its time and day number; the sky (its eye included), the weather state, the red sky's state,
+red or clear, and whether a Bad Sun exists are seeded at the joiner's world-ready; the join blob already carries a saved Bad Sun copy, and the seed settles it against the host's state.
+The in-flight events arrive as snapshot entries and replay with the override; the live cues are re-sent; every tracked event actor is re-spawned on the joiner, an ambient UFO with its
+rolled path, and the Midas UFO's run is re-sent while it flies; the pyramid's gather in flight is re-sent after its mirrors exist; the alarm's current flag is sent unconditionally, and
+the joiner runs the native trigger, which is idempotent against a save that already carried it. Emails are seeded as a delta against the blob instant; the task state is sent at the
+ready edge. A one-shot cue a joiner was not present for is missed, by definition, and so is a lightning strike. The basement's flood is not one: every pipe's bit and the flood's level
+are sent to the joiner at its ready edge, and the host's changes follow `[?]` (`coop/dev/flood_drill`, arm `join`: a client that leaves a rising flood and comes back reads the host's
+pipes and level).
 
 ## Known limits
 
 | Limit | Evidence |
 |---|---|
+| The angry Easter bunny hunts and hits the host's player alone | `[RD]` its tick and its shots read player 0 |
 | The horde's saucer aims its missiles and its lightning at the host's player; a client sees neither missile in flight | `[RD]` their graphs read camera 0, and `artilleryMissle_C` is no world actor |
 | The sky's earth teleport plays its two sounds on every client (`coop/world/world_sound_sync`, EventCue ids from 100, found by the sound the host's `PlaySound2D` is given); its black hole and its light ride SkyState | `[?]` `harness/autotest/autotest_world_sound.cpp`: the cue received and the play call made on the client (the rewritten drill has not run yet); `[RD]` for the rest |
 | The alien sounds are each player's own: the event is replayed, and each peer's three noisers walk around its own player, sound and leave when that player sees one. A player does not hear the noisers around another. A joiner whose world is up while the host's noisers are out is sent the event once at its ready edge (the join snapshot, one row for the three noisers) and gets noisers of its own | `[?]` `harness/autotest/autotest_world_sound.cpp`: three noisers on each peer, and on a rejoined client (the rewritten drill has not run yet) |
