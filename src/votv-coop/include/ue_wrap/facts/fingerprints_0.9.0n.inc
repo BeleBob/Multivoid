@@ -503,6 +503,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"orderplace_c", L"spawnorder", L"orderplace_c.spawnorder", 0x86e97b977440a166ull, 0xdeef0ccd4c8de6a7ull},
     {L"outsidechurch_c", L"firelightningatplayer", L"outsidechurch_c.firelightningatplayer", 0x6a2d5d90ab51fa2dull, 0xb43151b9a21a11f0ull},
     {L"outsidechurch_c", L"tryspawnherb", L"outsidechurch_c.tryspawnherb", 0x6a2d5d90ab51fa2dull, 0xa16ccfe369225ee2ull},
+    {L"outsidechurch_c", L"updeyes", L"outsidechurch_c.updeyes", 0x6a2d5d90ab51fa2dull, 0x9343f58919dcb761ull},
     {L"p_kerfus_c", L"actionname", L"p_kerfus_c.actionname", 0x9fad63190f5a36e0ull, 0x74cde5577618e314ull},
     {L"p_kerfus_c", L"actionoptionindex", L"p_kerfus_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x0f75a365d1332c0eull},
     {L"p_kerfus_c", L"checkjump", L"p_kerfus_c.checkjump", 0x6a2d5d90ab51fa2dull, 0x1e785302ad53a114ull},

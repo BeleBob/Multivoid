@@ -192,6 +192,7 @@
 #include "coop/world/spill_sync.h"
 #include "coop/world/weather_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
+#include "coop/world/church_state_sync.h"  // the angry church
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
@@ -398,6 +399,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::content_policy::host_list::OnDisconnect();  // the joiners owed the end of the list
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
     coop::fridge_knock_sync::OnDisconnect();
+    coop::church_state_sync::OnDisconnect();
     coop::alien_dropper_sync::OnDisconnect();
     coop::flesh_rain_sync::OnDisconnect();
     coop::skele_chair_sync::OnDisconnect();
