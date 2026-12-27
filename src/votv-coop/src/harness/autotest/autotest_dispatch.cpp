@@ -23,6 +23,7 @@
 #include "coop/dev/npc_pace_drill.h"
 #include "coop/dev/quit_drill.h"
 #include "coop/dev/hill_roller_drill.h"
+#include "coop/dev/story_trigger_drill.h"
 #include "coop/dev/roll_drill.h"
 #include "coop/dev/rows_drill.h"
 #include "coop/dev/access_drill.h"
@@ -333,6 +334,8 @@ void SpawnEnvGatedTests(coop::net::Role role) {
     SpawnIfEnum(coop::config_registry::rows::quit_drill, "quit drill", &coop::dev::quit_drill::Thread, role);
     // The hill roller, set off on the host and heard on a client.
     SpawnIfRow(coop::config_registry::rows::hill_roller_drill, "hill roller drill", &coop::dev::hill_roller_drill::Thread, role);
+    // The blood skeleton, a stepper and the Rozital ship, run on the host and shown on a client.
+    SpawnIfEnum(coop::config_registry::rows::story_trigger_drill, "story trigger drill", &coop::dev::story_trigger_drill::Thread, role);
     // The a1 drill: the main effects of the script gate's loop naming, the fog's noise, the skin lines' switches and the
     // refused trip to a sub-level.
     SpawnIfEnum(coop::config_registry::rows::a1_drill, "a1 drill", &coop::dev::a1_drill::Thread, role);

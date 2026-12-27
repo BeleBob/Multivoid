@@ -32,6 +32,7 @@
 #include "coop/world/skele_chair_sync.h"
 #include "coop/creatures/wisp_zap_sync.h"
 #include "coop/world/hill_roller_sync.h"
+#include "coop/world/story_trigger_sync.h"
 #include "coop/props/craft_sync.h"
 #include "coop/props/prop_act_self.h"
 #include "coop/world/world_sound_sync.h"
@@ -306,6 +307,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
     if (coop::wisp_zap_sync::OnCue(payload)) return;  // the Thunder Wisp's zap
     if (coop::hill_roller_sync::OnCue(payload)) return;  // the hill roller's rumble
+    if (coop::story_trigger_sync::OnCue(payload)) return;  // the blood skeleton, a stepper, the Rozital ship
     if (coop::woodchipper_chip_sync::OnCue(payload)) return;  // a woodchipper's chipping
     if (coop::photo_flash_sync::OnCue(payload)) return;  // a camera's shutter and flash
     if (coop::craft_sync::OnCue(payload)) return;  // a workbench's craft sound

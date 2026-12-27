@@ -290,6 +290,7 @@
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
 #include "coop/creatures/wisp_zap_sync.h"   // the Thunder Wisp's zap for every player
 #include "coop/world/hill_roller_sync.h"   // the hill roller's rumble
+#include "coop/world/story_trigger_sync.h"  // the blood skeleton, the steppers and the Rozital ship
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/photo_flash_sync.h"
 #include "coop/props/craft_sync.h"  // a workbench's crafting is the host's
@@ -515,6 +516,7 @@ void Install(coop::net::Session& session) {
     coop::skele_chair_sync::Install(&session);  // the skeleton in the centre chair for every player
     coop::wisp_zap_sync::Install(&session);  // the Thunder Wisp's zap for every player
     coop::hill_roller_sync::Install(&session);  // the hill roller's rumble
+    coop::story_trigger_sync::Install(&session);  // the blood skeleton, the steppers and the Rozital ship
     coop::woodchipper_chip_sync::Install(&session);  // a woodchipper's chipping on every peer
     coop::photo_flash_sync::Install(&session);  // a camera's shutter and flash on every peer
     coop::door_dent_sync::Install(&session);  // a hit door's leaves stand where the host's do

@@ -334,3 +334,5 @@
 #include "coop/config/config_registry_rows_dev_hill_roller.inc"
 // The blade stick drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_velocity_stick.inc"
+// The story triggers' drill (blood skeleton, steppers, Rozital ship): its own file, one concept.
+#include "coop/config/config_registry_rows_dev_story_trigger.inc"
