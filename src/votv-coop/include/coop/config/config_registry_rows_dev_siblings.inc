@@ -382,3 +382,5 @@
 #include "coop/config/config_registry_rows_dev_skin_rig.inc"
 // The FunGun RPG lane's drills and reds: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rpg.inc"
+// The bucket pour and fill drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_bucket_pour.inc"

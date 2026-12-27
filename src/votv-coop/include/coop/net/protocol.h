@@ -1959,6 +1959,14 @@ enum class ReliableKind : uint16_t {
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
     LakeGlowState = 512,
+    // CLIENT->HOST: the pour blobs this client's tipped bucket spawned in its world, their place and velocity, which the
+    // host spawns itself (coop/props/bucket_pour). Never relayed; not pre-world. BucketPourAskPayload.
+    BucketPourAsk = 654,
+    // CLIENT->HOST: water a client's bucket took on its own -- the game's own fill while the bucket is carried, where the
+    // host's rows pin the copy and the client's change would otherwise be overwritten within a tick (coop/props/bucket_sync,
+    // from the pin). The host judges the sender (its body within reach of its copy) and writes the level on its own bucket,
+    // which goes out as a BucketState row. Never relayed; not pre-world. BucketFillAskPayload.
+    BucketFillAsk = 655,
 };
 
 #pragma pack(push, 1)
@@ -4016,6 +4024,29 @@ struct BucketStatePayload {
 static_assert(sizeof(BucketStatePayload) == 204, "BucketStatePayload must be 204 bytes");
 static_assert(sizeof(BucketStatePayload) <= 256 - 20 - 8,
               "BucketStatePayload must fit in one reliable datagram (kMaxReliablePayload)");
+
+// One pour blob of a client's tipped bucket (BucketPourAsk): where it was born and its velocity, cm and cm/s.
+struct BucketPourBlob {
+    float px, py, pz;
+    float vx, vy, vz;
+};
+inline constexpr uint8_t kBucketPourMaxBlobs = 8;
+struct BucketPourAskPayload {
+    uint32_t       eid;     // the bucket's element id
+    uint8_t        count;   // 1..kBucketPourMaxBlobs
+    uint8_t        pad[3];  // zero
+    float          level;   // the client's copy's `height` after the pour, which the host takes within a bound per blob
+    BucketPourBlob blobs[kBucketPourMaxBlobs];
+};
+static_assert(sizeof(BucketPourAskPayload) == 204, "BucketPourAskPayload must be 204 bytes");
+
+// Water a client's carried bucket took on its own (BucketFillAsk): the bucket by element id and its `height` after the
+// fill. The host accepts a rise only, keeps it inside the copy's own maxHeight, and repaints its bucket.
+struct BucketFillAskPayload {
+    uint32_t eid;    // the bucket's element id
+    float    level;  // the client's copy's `height` after the fill, cm
+};
+static_assert(sizeof(BucketFillAskPayload) == 8, "BucketFillAskPayload must be 8 bytes");
 
 // A client's ask to pocket, hold or use a world prop, to put on or take off an Omega's outfit item, or to use a held item on a
 // bucket or a cement bag (PropActRequest),

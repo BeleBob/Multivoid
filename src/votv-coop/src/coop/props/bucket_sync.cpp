@@ -363,6 +363,7 @@ void ApplyRow(void* actor, const N::BucketRow& r) {
     g_hostRow[r.eid] = r;
     g_appliedSeq[r.eid] = r.seq;
     g_firstSeq.try_emplace(r.eid, r.seq);
+    detail::FillAnswered(r.eid, r.level);   // the host's row answers this player's fill ask, taken or refused
     Note(Count::RowsApplied);
 }
 
@@ -466,6 +467,8 @@ void RegisterWatches() {
 
 namespace detail {
 
+uint64_t Now() { return ::GetTickCount64(); }
+
 bool IsHost() {
     N::Session* const s = g_session.load(std::memory_order_acquire);
     return s && s->running() && s->role() == N::Role::Host;
@@ -512,6 +515,8 @@ const N::BucketRow* HostRow(uint32_t eid) {
     const auto it = g_hostRow.find(eid);
     return it == g_hostRow.end() ? nullptr : &it->second;
 }
+
+N::Session* Session() { return g_session.load(std::memory_order_acquire); }
 
 }  // namespace detail
 
@@ -670,6 +675,12 @@ void OnStateWire(const uint8_t* bytes, size_t len, int senderSlot) {
 }
 
 void OnDisconnect() {
+    detail::ClearFillAsks();
+    if (CountOf(Count::FillAsked) || CountOf(Count::FillApplied) || CountOf(Count::FillRefused))
+        UE_LOGI("bucket_sync: fills -- a client asked %llu, the host wrote %llu, refused %llu",
+                static_cast<unsigned long long>(CountOf(Count::FillAsked)),
+                static_cast<unsigned long long>(CountOf(Count::FillApplied)),
+                static_cast<unsigned long long>(CountOf(Count::FillRefused)));
     if (CountOf(Count::RowsSent) || CountOf(Count::RowsApplied))
         UE_LOGI("bucket_sync: session end -- rows sent %llu (join %llu), applied %llu, refused %llu",
                 static_cast<unsigned long long>(CountOf(Count::RowsSent)),
@@ -696,6 +707,9 @@ void OnDisconnect() {
     std::memset(g_wireSaid, 0, sizeof(g_wireSaid));
     for (uint64_t& n : g_counts) n = 0;
 }
+
+bool NoteLocalFill(void* copy) { return detail::NoteLocalFill(copy); }
+void OnFillAsk(int senderSlot, uint32_t eid, float level) { detail::OnFillAsk(senderSlot, eid, level); }
 
 void Note(Count c) { ++g_counts[static_cast<size_t>(c)]; }
 uint64_t CountOf(Count c) { return g_counts[static_cast<size_t>(c)]; }

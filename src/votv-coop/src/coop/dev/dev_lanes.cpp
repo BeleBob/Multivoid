@@ -297,6 +297,7 @@
 #include "coop/dev/crowbarpry_drill.h"   // [dev] a client pries a board, its crowbar judged on the host
 #include "coop/dev/clean_drill.h"  // [dev] the grime lane's clean and leaves drill arms
 #include "coop/dev/bucket_drill.h"  // [dev] a bucket's water and a bag's units are the host's: each verb judged on both peers
+#include "coop/dev/bucket_pour_drill.h"  // [dev] a client's bucket pour and fill are the host's
 #include "coop/dev/nameplate_drill.h"  // [dev] the native nameplate stands at the peer's head, judged on the host
 #include "coop/dev/nameplate_probe.h"  // [dev] what a native nameplate costs a host once its client has joined
 #include "coop/dev/skin_thumb_probe.h"  // [dev] what a picture of a skin, drawn from the skin on the preview mannequin, costs
@@ -561,6 +562,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::crowbarpry_drill::Tick(&session);  // [dev] the crowbar pry drill (a latched read when off)
     coop::dev::clean_drill::Tick(&session);  // [dev] the grime lane's clean and leaves arms (a latched enum read when off)
     coop::dev::bucket_drill::Tick(&session);  // [dev] the bucket drill (a latched enum read when off)
+    coop::dev::bucket_pour_drill::Tick(&session);  // [dev] the bucket pour and fill drill (a latched enum read when off)
     coop::dev::ragdoll_body_drill::Tick(&session);  // [dev] the fallen peer's drill (a latched enum read when off)
     coop::dev::connwords_drill::TickList();  // [dev] the Players page's link words, judged on the host (a latched enum read when off)
     coop::dev::drive_selftest::Tick();  // [dev] rack-lane e2e circles (single bool read when off; 5 s self-throttle)

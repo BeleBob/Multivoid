@@ -67,10 +67,20 @@ bool SendRowTo(int slot, void* actor);
 // the soap a second time. The host's last row is written back at once, so the copy changes once, when the dip's own row comes.
 void PinToHostRow(void* copy);
 
+// CLIENT (coop/props/bucket_pin): `copy` took water on its own -- the game's own fill while its player carries the bucket --
+// and the host's row would put its older level back at the tick. The rise is asked of the host (BucketFillAsk) and the caller
+// keeps the copy's own water (the pin skips its write) until the host's answer, its row, ends the ask. False when there is no
+// rising water bucket, the ask is waiting, or the send failed.
+bool NoteLocalFill(void* copy);
+
+// HOST: a client's BucketFillAsk, judged by the game's fill rule on the host's own copy and answered with a BucketState row.
+void OnFillAsk(int senderSlot, uint32_t eid, float level);
+
 // What the lane counts this session; the drills read them, nothing branches on them.
 enum class Count : uint8_t {
     RowsSent, JoinRows, RowsApplied, RowsRefused, PinWrites, PlainTicksRefused, ConcreteTicksRefused, ConcreteTicksRan,
-    DeleteAlcRefused, RecordsNotAwaited, RecordsOutOfRange, FamilyApplies, FamilyApplyFailures, WireRefused, DipOffRow, kCount
+    DeleteAlcRefused, RecordsNotAwaited, RecordsOutOfRange, FamilyApplies, FamilyApplyFailures, WireRefused, DipOffRow,
+    FillAsked, FillApplied, FillRefused, kCount
 };
 void Note(Count c);
 uint64_t CountOf(Count c);
