@@ -462,7 +462,6 @@ CFG_FLAG(place_walks, "place_walks", "dev", false, "VOTVCOOP_PLACE_WALKS",
 // The television link lane's drill, the media player probe and the drill's red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_tv_link.inc"
 // The gamer/custom-colour kerfur probe's rows: their own file, one concept.
-#include "coop/config/config_registry_rows_dev_kgamer.inc"
 // The soap bar drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_soap.inc"
 // The bucket pour and fill drill and its red arms: their own file, one concept.

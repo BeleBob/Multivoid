@@ -13,22 +13,14 @@
 #include "coop/element/registry.h"
 #include "coop/net/protocol.h"
 #include "coop/net/session.h"
-#include "ue_wrap/core/call.h"
-#include "ue_wrap/core/fname_utils.h"
 #include "ue_wrap/core/game_thread.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/object_index.h"
 #include "ue_wrap/core/reflection.h"
-#include "ue_wrap/core/reflection_props.h"
 #include "ue_wrap/core/script_gate.h"
-#include "ue_wrap/engine/engine.h"
 #include "ue_wrap/facts/function_row.h"
 
-#include <windows.h>
-
 #include <atomic>
-#include <chrono>
-#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -65,7 +57,6 @@ UE_FACT_FN(kRowSpawnKerfuro, "kerfur_convert", nullptr, L"spawnKerfuro", AnyClas
 constexpr int kWatchTurnOff = 0x4B430001;  // 'KC' 1
 constexpr int kWatchTurnOn  = 0x4B430002;
 constexpr int kWatchInlineOn = 0x4B430003;  // the turn-on a box makes in its own actionOptionIndex
-void* g_gamerNpcClass = nullptr;   // the gamer Omega, whose copies PaintGamerCopies paints
 
 // ---- the verb, on a client: refused, and asked of the host ----------------------------------
 
@@ -201,7 +192,6 @@ void Install(coop::net::Session* session) {
     if (!g_kerfurNpcClass)  g_kerfurNpcClass  = ue_wrap::object_index::ClassByName(L"kerfurOmega_C");
     if (!g_kerfurPropClass) g_kerfurPropClass = ue_wrap::object_index::ClassByName(L"prop_kerfurOmega_C");
     if (!g_kerfurNpcClass || !g_kerfurPropClass) return;
-    if (!g_gamerNpcClass)   g_gamerNpcClass   = ue_wrap::object_index::ClassByName(L"kerfurOmega_col_gamer_C");
     g_installed.store(true, std::memory_order_release);
     // The resolved bases are shared with kerfur_entity, so its class gates answer without
     // re-resolving.
@@ -268,87 +258,8 @@ bool TryCaptureKerfurPropDestroy(void* actor, coop::element::ElementId dyingEid)
     return true;
 }
 
-// The gamer Omega's colour is its tick's alone: each frame it writes HSVToRGB(time alive x 360, 1, 2) into its mesh's
-// materials' `color`. A client's copy of an Omega is inert and does not tick, so it stood black, and with the material's
-// colour at zero it could read as unseen (VOTV-MP/Multivoid#185). Here the same rainbow is written on such a copy, from
-// this machine's clock: the hue is the copy's own, as each machine's own tick would make it. It is painted 30 times a
-// second, not each frame (a paint is ~12 us), from a list of the copies refreshed twice a second.
-namespace {
-std::vector<void*> NpcsOf(void* cls) {
-    std::vector<void*> out;
-    if (cls)
-        ue_wrap::object_index::ForEachInstance(cls, [](void* ctx, void* obj, int32_t) {
-            if (obj && R::IsLive(obj) && !R::NameStartsWith(R::NameOf(obj), L"Default__"))
-                static_cast<std::vector<void*>*>(ctx)->push_back(obj);
-        }, &out);
-    return out;
-}
-std::vector<void*> GamerNpcs() { return NpcsOf(g_gamerNpcClass); }
-
-template <class T>
-T Field(void* obj, const wchar_t* name, T dflt) {
-    const int32_t off = obj ? R::FindPropertyOffset(R::ClassOf(obj), name) : -1;
-    return off >= 0 ? *reinterpret_cast<const T*>(static_cast<const char*>(obj) + off) : dflt;
-}
-
-struct GamerCopy {
-    void* npc;
-    R::SlotId idx;
-    void* mesh;
-};
-std::vector<GamerCopy> g_gamerCopies;
-std::chrono::steady_clock::time_point g_gamerScanAt{}, g_gamerPaintAt{};
-constexpr auto kGamerScanGap = std::chrono::milliseconds(500);
-constexpr auto kGamerPaintGap = std::chrono::microseconds(33333);
-}  // namespace
-
-void PaintGamerCopies() {
-    auto* s = LoadSession();
-    if (!s || !s->running() || s->role() == coop::net::Role::Host) return;
-    if (!g_gamerNpcClass) g_gamerNpcClass = ue_wrap::object_index::ClassByName(L"kerfurOmega_col_gamer_C");
-    if (!g_gamerNpcClass) return;
-    const auto now = std::chrono::steady_clock::now();
-    if (now < g_gamerPaintAt) return;
-    g_gamerPaintAt += kGamerPaintGap;   // on a schedule, so it averages 30 at any frame rate above that
-    if (g_gamerPaintAt < now) g_gamerPaintAt = now;
-    if (now >= g_gamerScanAt) {
-        g_gamerScanAt = now + kGamerScanGap;
-        g_gamerCopies.clear();
-        for (void* npc : GamerNpcs()) {
-            if (ue_wrap::engine::IsActorTickEnabled(npc)) continue;   // a copy that ticks paints itself
-            if (void* const mesh = Field<void*>(npc, L"Mesh", nullptr))
-                g_gamerCopies.push_back(GamerCopy{npc, R::SlotOf(npc), mesh});
-        }
-    }
-    if (g_gamerCopies.empty()) return;
-    // UE4's FLinearColor::HSVToLinearRGB with H in degrees, S 1 and V 2, as the gamer graph calls it.
-    const double seconds = std::chrono::duration<double>(now.time_since_epoch()).count();
-    const double h = std::fmod(seconds * 360.0, 360.0), c = 2.0;
-    const double x = c * (1.0 - std::fabs(std::fmod(h / 60.0, 2.0) - 1.0));
-    double r = 0, g = 0, b = 0;
-    switch (static_cast<int>(h / 60.0) % 6) {
-    case 0: r = c; g = x; break;
-    case 1: r = x; g = c; break;
-    case 2: g = c; b = x; break;
-    case 3: g = x; b = c; break;
-    case 4: r = x; b = c; break;
-    default: r = c; b = x; break;
-    }
-    const ue_wrap::FVector rgb{static_cast<float>(r), static_cast<float>(g), static_cast<float>(b)};
-    static const R::FName kColor = ue_wrap::fname_utils::StringToFName(L"color");
-    for (const GamerCopy& copy : g_gamerCopies) {
-        if (!R::IsLiveAt(copy.npc, copy.idx)) continue;
-        void* const fn = R::FindDispatchFunctionCached(R::ClassOf(copy.mesh), L"SetVectorParameterValueOnMaterials");
-        ue_wrap::ParamFrame f(fn);
-        if (fn && f.valid() && f.SetRaw(L"ParameterName", &kColor, sizeof(kColor)) &&
-            f.Set<ue_wrap::FVector>(L"ParameterValue", rgb))
-            ue_wrap::Call(copy.mesh, f);
-    }
-}
-
 void OnDisconnect() {
     g_open.clear();  // game thread, as the gate callbacks and the destroy seam that read it
-    g_gamerCopies.clear();
     g_saidEventRefusal = false;
     g_saidUnreadable = false;
     coop::kerfur_convert_host::OnDisconnect();

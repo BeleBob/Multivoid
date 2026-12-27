@@ -683,7 +683,6 @@ set(VOTVCOOP_SOURCES
     src/coop/props/printer_job_client.cpp
     src/coop/props/printer_job_host.cpp
     src/coop/props/printer_sync.cpp
-    src/coop/creatures/kerfur_color_sync.cpp
 )
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dispatch.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_DISPATCH_SOURCES})

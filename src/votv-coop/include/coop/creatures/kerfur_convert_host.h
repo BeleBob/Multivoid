@@ -71,7 +71,7 @@ int RequestSlotFor(void* object);
 // KerfurConvert; no captured successor, or one that cannot be bound, is a plain death, relayed. The
 // conversion's floppy is an ordinary keyed prop, expressed where every fresh prop is. Game thread.
 void ConvergeAtReturn(void* oldActor, ue_wrap::reflection::SlotId oldIdx, coop::element::ElementId oldEid, bool toProp,
-                       int requestSlot);
+                      int requestSlot);
 
 // Clear the running request and the tally. Net disconnect (fanned from kerfur_convert::OnDisconnect).
 void OnDisconnect();

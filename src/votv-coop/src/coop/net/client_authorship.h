@@ -66,7 +66,6 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::ArirGun:        // a client's own gun; the host's passes them on
     case ReliableKind::CoverIntent:
     case ReliableKind::ChairSeatIntent:
-    case ReliableKind::KerfurColorIntent:
     case ReliableKind::FireExtIntent:
     case ReliableKind::PrintAsk:
     case ReliableKind::PrintedIntent:
@@ -275,7 +274,6 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::TurbineState:
     case ReliableKind::WoodchipperState:
     case ReliableKind::ChairSeatState:
-    case ReliableKind::KerfurColorState:
     case ReliableKind::FloodState:
     case ReliableKind::CarChargerState:
     case ReliableKind::ChargerState:

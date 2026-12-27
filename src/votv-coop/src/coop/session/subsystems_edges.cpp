@@ -200,7 +200,6 @@
 #include "coop/interactables/atv_spawn_ask.h"  // a client's spawn-menu ATV, the host's to make
 #include "coop/world/soltomia_sync.h"   // the garage Soltomia on every machine
 #include "coop/creatures/kerfur_dress_sync.h"   // an Omega's outfit and its pat
-#include "coop/creatures/kerfur_color_sync.h"   // a custom-colour kerfur's colour, the host's
 #include "coop/world/sound_relay.h"   // a player's own sounds at a place
 #include "coop/props/printer_sync.h"            // a 3D print and its printed object
 #include "coop/world/holiday_sync.h"   // the world's holidays are the host's: a client's setJolly and its ATVs

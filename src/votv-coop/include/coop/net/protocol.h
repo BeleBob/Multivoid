@@ -2137,13 +2137,6 @@ enum class ReliableKind : uint16_t {
     // play the address as typed. The last address wins. Late join: the host sends each playing set's address and
     // position at the joiner's world-ready. TvLinkPayload.
     TvLink = 698,
-    // HOST->ALL: a custom-colour Kerfus's colour, its `hsv` (coop/creatures/kerfur_color_sync). A Kerfus's colour when
-    // the host's picker applied one, and every one to a joiner; a client writes it and repaints. Not pre-world.
-    // KerfurColorPayload. CLIENT->HOST: this client's player picked a colour for one (the picker's colour, as the
-    // game's intComs_applyColor takes it); the host judges the reach and applies it on its own copy, and its
-    // KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
-    KerfurColorState = 699,
-    KerfurColorIntent = 700,
     // CLIENT->HOST: a soap bar this client's player used on its sponge, one taken on its copy (coop/props/soap_sync).
     // Never relayed; not pre-world. SoapCountPayload, the count its copy has left.
     SoapUseAsk = 701,
@@ -3221,18 +3214,6 @@ struct CaveRockPayload {
     uint8_t _pad[3];   // 3 -- zero
 };
 static_assert(sizeof(CaveRockPayload) == 36, "CaveRockPayload must be 36 bytes");
-// KerfurColorState. An actor by host element id and its `hsv` (H in degrees, S, V), as the game's RGBToHSV left it.
-struct KerfurColorPayload {
-    uint32_t eid;     // 4
-    float    hsv[3];  // 12
-};
-static_assert(sizeof(KerfurColorPayload) == 16, "KerfurColorPayload must be 16 bytes");
-// KerfurColorIntent. A prop by host element id and the picker's linear colour (R, G, B, A).
-struct KerfurColorIntentPayload {
-    uint32_t eid;       // 4
-    float    color[4];  // 16
-};
-static_assert(sizeof(KerfurColorIntentPayload) == 20, "KerfurColorIntentPayload must be 20 bytes");
 // A soap bar's count (SoapUseAsk, SoapCount): the bar by host element id, and its soapAmount.
 struct SoapCountPayload {
     uint32_t eid;
@@ -3263,14 +3244,14 @@ struct PhotoFlashAskPayload {
 static_assert(sizeof(PhotoFlashAskPayload) == 16, "PhotoFlashAskPayload must be 16 bytes");
 
 // A state family's prop (PropActState): its element id, the family's state kind (1 a treasure chest, 2 a bee box, 3 a switch, 4 a
-// butter churn's crank, 5 its level, 6 a vending machine, 7 a wasp nest, 8 a dodecahedron, 9 a rune, 10 fire, 11 an arir crate's alarm, 12 a stock prop (six bytes, coop/props/prop_act_kit), 13 a kitchen machine (ten), 14 a gadget (six), 15 a safe's lock and code (six), 16 a curio (six), 17 a critter (six), 18 a custom picture's name (0 to 60 bytes), 19 a prop's health (a float and the sync-time context byte, five bytes), 22 a kerfur box's colour (twelve bytes)) and the
+// butter churn's crank, 5 its level, 6 a vending machine, 7 a wasp nest, 8 a dodecahedron, 9 a rune, 10 fire, 11 an arir crate's alarm, 12 a stock prop (six bytes, coop/props/prop_act_kit), 13 a kitchen machine (ten), 14 a gadget (six), 15 a safe's lock and code (six), 16 a curio (six), 17 a critter (six), 18 a custom picture's name (0 to 60 bytes), 19 a prop's health (a float and the sync-time context byte, five bytes), 22 a kerfur's colour (twelve bytes)) and the
 // family's own bytes of
 // state, `len` of them (a chest's one byte of flags; a hive's flags byte and its honey; a switch's on byte and its level byte; a
 // churn's crank one byte, its level the milk as a float and a butter byte; a vending machine's balance as an int32, a count byte and
 // that many int16 stocks; a nest's active byte; a dodecahedron's isActive byte; a rune's active byte; a crate's alarm byte; a stock
 // prop's class byte, flags byte and int32 value; a kitchen machine's the same six and then a float, a running microwave's seconds
 // left: ten; a gadget's the same six, a tripod's angles or a clock's alarm packed in the int32; a safe's the same six, its flags bit 0 `locked` and bits 1..4 the password's digit count, the int32 the
-// digits; a curio's and a critter's the same six, the prop's place in the family's class list, its flags and an int32 value; a kerfur box's hue, saturation and value as floats).
+// digits; a curio's and a critter's the same six, the prop's place in the family's class list, its flags and an int32 value; a kerfur's hue, saturation and value as floats).
 // The wire carries the 8 bytes before `bytes` and `len` bytes after them (the ShotReport shape). `join` is 1 for a joiner's
 // snapshot, which plays no transition. `pad` is zero, and a receiver refuses a message that sets it; the family's own `valid`
 // demands its exact length. The host sends every kind; a CLIENT sends one kind only, 19 (a prop it authors, damaged: its health),
@@ -4759,9 +4740,10 @@ enum class PropActFamily : uint8_t { Pocket = 1, Use = 2, Hold = 3, OmegaPutOn =
                                      // Piece (a guest takes up a laid rug or poster, coop/building/roll_act) names the
                                      // building piece by `eid` and carries op 1 in verb[0]. No state kind.
                                      Piece = 43,
-                                     // KerfurColour (a guest's pick on a coloured kerfur box, coop/props/prop_act_kerfur_colour)
+                                     // KerfurColour (a guest's pick on a coloured kerfur box or Kerfus,
+                                     // coop/props/prop_act_kerfur_colour)
                                      // carries the colour's red, green and blue in `verb`, three floats; its state kind is 22,
-                                     // the box's hsv.
+                                     // its hsv.
                                      KerfurColour = 44,
                                      // Goose (a client's goose plush break, coop/props/prop_act_goose, HostRun) carries op 1 and
                                      // no argument; it has no state kind.

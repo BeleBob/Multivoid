@@ -294,7 +294,10 @@ host's `[V]` (`coop/creatures/roach_sync`).
 
 There are two robots. The regular one, the kerfus, is a corded prop with three radial actions: its
 brain runs on the host alone, a client shows the host's state and drive, its verbs are asked of the
-host, and one a client turns on follows that client (`coop/creatures/kerfus_lanes`). The Kerfus haunting is the
+host, and one a client turns on follows that client (`coop/creatures/kerfus_lanes`). The colour picked for a coloured one
+is the host's, as a coloured kerfur box's is (`coop/props/prop_act_kerfur_colour`)
+`[V]` (`kerfur_colour_drill`); the game itself forgets it in a
+pocket and in a save. The Kerfus haunting is the
 host's too: a client's `kerfusPossessor_C` runs neither `possssss` (its timer's roll, which possesses every Kerfus and
 may dig a murderfur) nor `manualSpawnMurderfur` (`coop/world/spawn_authority`; drill `coop/dev/possessor_drill`, red
 `possessor_rows_off`). The host's walking murderfur crosses as a prop whose copy has its brain off
@@ -322,15 +325,6 @@ gate refuses its own turn-on or turn-off and asks the host, which runs the real 
 never converts a kerfur itself; the host's verb converges at its return on the successor actor
 captured deterministically at its spawn through the gate's window
 (`coop/creatures/kerfur_form_assembler`), and every client takes the new form from the broadcast.
-The gamer Omega's prop (`prop_kerfurOmega_col_gamer_C`) and the custom-colour Omega's (`prop_kerfurOmega_col_C`) turn
-on in their own `actionOptionIndex`, spawning their Omega themselves without `spawnKerfuro`, so they used to convert on
-their own machine alone: the host's reached no client (VOTV-MP/Multivoid#185). In a session that action is refused and
-`spawnKerfuro` run in its place, with the prop's empty `spawnKerfur` set to its Omega, and the host's return writes the
-prop's `Type`, `sentient` and, for the custom colour, `hsv` on the new Omega as the prop's body does, and repaints it. Its rainbow is its tick's alone, each frame into its materials' `color`, and a
-client's copy is inert, so it stood black there; a client now writes the same rainbow on such a copy 30 times a second `[V]`
-(`coop/dev/kgamer_probe`, three peers: before, the host's gamer Omega had no element and no client had it; after, both
-clients had it at the host's element through a turn-off and on again, coloured, where it had stood at a zero colour).
-
 The radial menu (follow, idle, patrol, fix the servers, get the reports, fix the transformers) is
 relayed host-authoritatively (`coop/creatures/kerfur_command`): the host cancels the local
 dispatch on both roles and re-runs the game's own verb with the kerfur serving the peer who asked
@@ -363,15 +357,6 @@ that was off in the save but on by the time the joiner is ready has its stale of
 an id the character's spawn carries (`coop/creatures/kerfur_reconcile`). The robot's thirty skins
 are data-only subclasses, so the spawned class is the skin; the same bodies serve as player skins
 on [players.md](players.md).
-
-A custom-colour Kerfus (`p_kerfus_col_C`) holds its colour in `hsv`; the game's colour picker calls its
-`intComs_applyColor`, which stores `RGBToHSV` of the colour and repaints that copy alone. (The custom-colour Omega's box
-colour is `coop/props/prop_act_kerfur_colour`'s and its creature's is the Omega's looks, above.) The Kerfus's colour is
-the host's (`coop/creatures/kerfur_color_sync`): a client's pick is refused on its copy and asked of the host
-(`KerfurColorIntent`), which applies it on its own copy for a sender within 800 cm; the host sends it after its own
-apply and to a joiner (`KerfurColorState`). A client writes `hsv` and runs the class's own paint (`upd`).
-`[V]` (`coop/dev/kgamer_probe`, `VOTVCOOP_KGAMER_COLOR=1`, three peers: on the Kerfus every peer held the green; the
-Omega box and its creature are `kerfur_colour_drill`'s.)
 
 ### The dingus
 
@@ -430,7 +415,7 @@ pat and the join is the drill's, `kdress_drill`; the forged asks and pats are `h
 | which player a Furfur haunts, its showing and vanishing | the host | told to the haunted client alone; a client's sighting is a request |
 | the kerfur's identity across forms | the host | one id, rebound in place, one transition signal |
 | the kerfur's conversions and commands | the host | a client's verb is a request the host performs |
-| a coloured kerfur box's colour | the host | a client's pick is a request the host performs; the box's state tells it |
+| the colour of a coloured kerfur box and of the coloured Kerfus | the host | a client's pick is a request the host performs; the prop's state tells it |
 
 ## Wire messages
 
@@ -449,7 +434,6 @@ pat and the join is the drill's, `kdress_drill`; the forged asks and pats are `h
 | `DingusFound` | the host to all and to a joiner | a dingus's save key: it is found, so each peer marks its copies under it |
 | `KerfurDressState`, `KerfurDressIntent` | the host to all; a client to the host | an Omega's whole outfit (up to eight rows), with a flag for a pat to show; a client's pat (the put-on and take-off ride `PropActRequest`) |
 | `FurfurSeen`, `FurfurState` | a client to the host; the host to one client | a copy of a Furfur this client spotted, by its id; a Furfur that haunts that client shows at a place or vanishes |
-| `KerfurColorState`, `KerfurColorIntent` | the host to all and to a joiner; a client to the host | a custom-colour Kerfus's `hsv` by element id; a client's picked colour |
 | `KerfurCommandAnswer` | the host to the requester | the host's refusal of a command (busy, gone, murderous, out of reach, queue full, not an Omega, unavailable) or its wait for a body of the sender, as an enum the client words itself |
 | `CreatureShow` | the host to all and to a joiner | a parked creature's id and one show of it: a sound or an effect at a place, a montage, an audio component's play or stop, a particle burst, a look `[V]`; an effect on a component, a sound heard everywhere, a particle's stop `[?]` |
 
@@ -460,8 +444,7 @@ adopts the save-loaded twins by class and creates the rest. A kerfur prop is ado
 and pose after the load tail settles; a kerfur turned on during the window arrives as a character
 whose spawn names the off-prop to retire. The roach infestation is re-sent as pages. A stalker
 that another peer owns keeps announcing itself, so a joiner picks it up on its next keepalive. A
-wisp in flight is transient and owes nothing. Every Omega's outfit is sent to the joiner at its ready edge. Every
-custom-colour Kerfus's colour is sent to the joiner at its ready edge.
+wisp in flight is transient and owes nothing. Every Omega's outfit is sent to the joiner at its ready edge.
 A joiner's copies of the Furfur stay hidden, since no copy runs its own `move` or `appear`, until the host shows
 one that haunts it; a showing that lands before its copy is held until the copy resolves.
 A creature's running montage, looping sound and look are read from it and sent to the joiner behind its
@@ -499,8 +482,8 @@ are bound `[?]`.
 | the black orb | `coop/creatures/orb_authority`, `coop/player/puppet_identity` (its touch row); `harness/autotest/autotest_orb.cpp` (`orb_drill` `1`), `harness/autotest/autotest_orb_leave.cpp` (`orb_drill` `leave`) |
 | roaches | `coop/creatures/roach_sync`, `roach_glide`, `roach_consume` |
 | the Furfur | `coop/creatures/furfur_haunt`, `coop/creatures/furfur_sight`, `ue_wrap/actors/furfur`; `coop/dev/furfur_drill` |
-| the kerfur | `coop/creatures/kerfur_entity`, `coop/creatures/kerfur_convert` with its host and client halves, `coop/creatures/kerfur_form_assembler`, `coop/creatures/kerfur_command`, `coop/creatures/kerfur_command_seat`, `coop/creatures/kerfur_command_answer`, `coop/creatures/kerfur_command_wire`, `coop/creatures/kerfur_held` (what an Omega copy holds), `coop/creatures/kerfur_command_take` (the give and the take-back), `coop/creatures/kerfur_disc_carry` (the floppy rule and the Omega's gates of the hand carry, `coop/player/hand_carry`), `coop/creatures/kerfur_prop_adoption`, `coop/creatures/kerfur_reconcile`, `coop/creatures/served_player`, `coop/creatures/kerfur_dress_sync` with `ue_wrap/actors/kerfur_dress`, `coop/creatures/kerfur_color_sync`, `coop/props/prop_act_kerfur_colour` |
+| the kerfur | `coop/creatures/kerfur_entity`, `coop/creatures/kerfur_convert` with its host and client halves, `coop/creatures/kerfur_form_assembler`, `coop/creatures/kerfur_command`, `coop/creatures/kerfur_command_seat`, `coop/creatures/kerfur_command_answer`, `coop/creatures/kerfur_command_wire`, `coop/creatures/kerfur_held` (what an Omega copy holds), `coop/creatures/kerfur_command_take` (the give and the take-back), `coop/creatures/kerfur_disc_carry` (the floppy rule and the Omega's gates of the hand carry, `coop/player/hand_carry`), `coop/creatures/kerfur_prop_adoption`, `coop/creatures/kerfur_reconcile`, `coop/creatures/served_player`, `coop/creatures/kerfur_dress_sync` with `ue_wrap/actors/kerfur_dress`, `coop/props/prop_act_kerfur_colour` |
 | the living Erie | `coop/creatures/npc_mirror_families` (its row), `coop/props/prop_act_erie`; its drags, chop and rises in `coop/creatures/erie_sync`; its refusal rows in `coop/world/spawn_authority`, its births in `coop/creatures/npc_world_enum`; `coop/dev/erie_drill` |
 | the dingus | `coop/props/dingus_sync` with `dingus_judge`; `ue_wrap/actors/dingus` |
 | the kerfus | `coop/creatures/kerfus_lanes` with `kerfus_brain`, `kerfus_state`, `kerfus_intent` and `kerfus_follow`; `ue_wrap/actors/kerfus` |
-| tests | `harness/autotest/autotest_kwisp_probe.cpp`, `harness/autotest/autotest_wisplane.cpp`, `coop/dev/wisp_drill` (the coloured wisps' copies and touches, both peers, `wisp_drill`), `coop/dev/kerfur_convert_drill` (an Omega, gamer or coloured kerfur turned off and on by a client and by the host, or by a host alone), `coop/dev/kerfur_colour_drill` (a guest sees the host's coloured kerfur and Omega: brain off, colour, looks, rejoin and end, `kerfur_colour_drill`, red arms `omega_red`) `[V]` and, as `=held`, what a kerfur holds on both peers, and as `=strike` a guest's blow at an Omega `[?]`, `coop/dev/kerfur_serve_drill` (a client's commands to the Omega run for that client), `coop/dev/kerfus_drill` (a kerfus a client turns on follows it), `coop/dev/kdress_drill` (an Omega's outfit and pat: put-on, take-off, pat, born and join), `coop/dev/hostile_drill_kdress` (forged Omega outfit asks and pats) and `coop/dev/births_drill` (who bears a creature, on the host and on a guest, both peers, `births_drill`), and `coop/dev/kgamer_probe` (a gamer or custom-colour Omega and Kerfus) |
+| tests | `harness/autotest/autotest_kwisp_probe.cpp`, `harness/autotest/autotest_wisplane.cpp`, `coop/dev/wisp_drill` (the coloured wisps' copies and touches, both peers, `wisp_drill`), `coop/dev/kerfur_convert_drill` (an Omega, gamer or coloured kerfur turned off and on by a client and by the host, or by a host alone), `coop/dev/kerfur_colour_drill` (a guest sees the host's coloured kerfur and Omega: brain off, colour, looks, rejoin and end, `kerfur_colour_drill`, red arms `omega_red`) `[V]` and, as `=held`, what a kerfur holds on both peers, and as `=strike` a guest's blow at an Omega `[?]`, `coop/dev/kerfur_serve_drill` (a client's commands to the Omega run for that client), `coop/dev/kerfus_drill` (a kerfus a client turns on follows it), `coop/dev/kdress_drill` (an Omega's outfit and pat: put-on, take-off, pat, born and join), `coop/dev/hostile_drill_kdress` (forged Omega outfit asks and pats) and `coop/dev/births_drill` (who bears a creature, on the host and on a guest, both peers, `births_drill`) |

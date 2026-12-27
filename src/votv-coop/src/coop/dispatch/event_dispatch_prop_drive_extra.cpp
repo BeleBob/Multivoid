@@ -4,7 +4,6 @@
 #include "event_dispatch.h"  // co-located private header (src tree, not include/)
 
 #include "coop/element/registry.h"
-#include "coop/creatures/kerfur_color_sync.h"  // a custom-colour kerfur's colour, the host's
 #include "coop/photo/album_sync.h"
 #include "coop/photo/photography_plus_sync.h"
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's

@@ -18,9 +18,9 @@ CFG_FLAG(kerfur_inline_off, "kerfur_inline_off", "dev", false, "VOTVCOOP_KERFUR_
     "watched. kerfur_convert_drill=gamer must then end FAIL.")
 CFG_FLAG(kerfus_drill, "kerfus_drill", "dev", false, "VOTVCOOP_KERFUS_DRILL",
     "Drill (BOTH peers): the host stays put; the client presses the plain kerfur (the Kerfus) on, walks to "
-    "a pile the director keeps 10 m from the host, and the Kerfus must settle by the client, not the host; "
+    "a point 15 m off and 10 m from the host, and the Kerfus must settle by the client, not the host; "
     "then the host possesses it, the client walks back once the haunting's energy pin shows, and the Kerfus "
-    "must go off away from where it settled. The rig client joins at the base. '[KERFUS-DRILL] client DONE "
+    "must go off away from where it settled. A world with no Kerfus is given one. '[KERFUS-DRILL] client DONE "
     "PASS|FAIL' ends it; '[KERFUS-DRILL] INVALID' is a step that could not run.")
 CFG_FLAG(kerfus_throw_drill, "kerfus_throw_drill", "dev", false, "VOTVCOOP_KERFUS_THROW_DRILL",
     "Drill (BOTH peers): the host grabs the plain kerfur (the Kerfus) and lets it go or throws it, three times "
@@ -51,7 +51,8 @@ CFG_ENUM(kerfur_colour_drill, "kerfur_colour_drill", "dev", "off", "off|on|show|
     "VOTVCOOP_KERFUR_COLOUR_DRILL",
     "Drill (BOTH peers, the same value): a guest sees the host's kerfur. An Omega's copy is refused its "
     "BeginPlay; the colour of a box and of its creature is the same after the host's pick, the guest's pick, a "
-    "turn-off and a rejoin; refused picks change nothing; the looks cross; a copy's end takes its face. It ends on "
+    "turn-off and a rejoin; the coloured Kerfus takes both picks and keeps its colour over the rejoin; refused picks "
+    "change nothing; the looks cross; a copy's end takes its face. It ends on "
     "'rig: VERDICT kerfur-colour PASS', FAIL with the leg and both values, or INVALID for a step that did not come. "
     "show: at the live looks both players look at the coloured kerfur and stay, for a picture; no verdict. "
     "held: what a kerfur holds, on both peers, with the same rejoin: the host takes, moves and takes back a disc; a "
