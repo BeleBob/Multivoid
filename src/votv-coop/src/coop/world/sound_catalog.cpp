@@ -38,6 +38,7 @@ constexpr const wchar_t* kFuelPath = L"/Game/audio/effects/fuel1.fuel1";
 // The effect items' fire sound (prop_zerogun_C: volume 1, pitch 1; prop_arirDisint_C: 1, 2; prop_inator_C, the cookinator's left use:
 // 0.25, 2): one sound, three PlaySound2D calls, so one entry holding all three ranges.
 constexpr const wchar_t* kArirFirePath = L"/Game/audio/effects/arirGunFire1.arirGunFire1";
+constexpr const wchar_t* kRpgModePath = L"/Game/audio/effects/rpgMode.rpgMode";
 
 // What mainPlayer_C plays of its own body, to its player alone, with the volume and pitch its PlaySound2D calls pass: a fall
 // that hurts, one that kills, a knock-down, a drowning breath, a burn, a blow the armour took. Its other 2D sounds are the
@@ -192,7 +193,7 @@ bool Ready() {
         return false;
     }
     std::vector<Entry> entries;
-    entries.reserve(cues.size() + 8 + std::size(kBodySounds) + std::size(kToolSounds));
+    entries.reserve(cues.size() + 9 + std::size(kBodySounds) + std::size(kToolSounds));
     for (const std::wstring& c : cues) entries.push_back({c, kAttack, kAttDefault, 1.f, 1.f, 1.f, 1.f});
     entries.push_back({kKnockPath, kKnock, kAttDefaultNoAo, 1.f, 1.f, 0.5f, 0.5f});
     entries.push_back({kBellPath, kBell, nullptr, 1.f, 1.f, 0.8f, 1.f});
@@ -203,6 +204,8 @@ bool Ready() {
     Add(entries, {kSplashPath, kHand, kAttDefault, 0.5f, 0.5f, 1.f, 1.f});
     Add(entries, {kFuelPath, kHand, kAttDefault, 0.5f, 0.5f, 1.f, 1.f});
     Add(entries, {kArirFirePath, kHand, kAttDefault, 0.25f, 1.f, 1.f, 2.f});
+    if (!coop::config::ResolveFlag(coop::config_registry::rows::rpg_warn_catalog_off))
+        Add(entries, {kRpgModePath, kHand, kAttDefault, 1.f, 1.f, 1.f, 1.f});
     if (!BodyOff())
         for (const BodySound& b : kBodySounds) Add(entries, {b.path, kBody, kAttDefault, 1.f, 1.f, b.pitch, b.pitch});
     if (!ToolsOff())
@@ -221,7 +224,7 @@ bool Ready() {
     for (size_t i = 0; i < g_entries.size(); ++i) g_index.emplace(Folded(g_entries[i].path), static_cast<uint16_t>(i + 1));
     g_digest = DigestOf(g_entries);
     g_built = true;
-    UE_LOGI("sound_catalog: n=%zu digest=0x%08X (%zu impact sounds, the knock, the bell, the spark, the cleaning sounds, the effect items' fire sound, the held items' sounds and the body's sounds)",
+    UE_LOGI("sound_catalog: n=%zu digest=0x%08X (%zu impact sounds, the knock, the bell, the spark, the cleaning sounds, the effect items' fire sound, the held items' sounds, the body's sounds and the RPG's mode switch)",
             g_entries.size(), g_digest, cues.size());
     return true;
 }
