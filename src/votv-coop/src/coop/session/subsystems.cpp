@@ -283,6 +283,10 @@
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/walk_timer.h"  // per-sync [WALK-TIME] attribution (diagnostic)
 #include "coop/items/hotbar_icon_edge.h"
+#include "coop/creatures/kerfur_camera.h"   // a client's Omega camera on its laptop list
+#include "coop/interactables/camera_watch_sync.h"
+#include "coop/interactables/camera_aim_sync.h"
+#include "coop/interactables/camera_screen_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/screen_visit_sync.h"  // the main desk's TARDIS and toilet Duende
@@ -509,6 +513,9 @@ void Install(coop::net::Session& session) {
     // Grey out the client pause menu's Save button; a no-op on the host.
     coop::save_button_disable::Install(&session);
     coop::save_notice::Install(&session);  // the host's world saves: a chat line on every peer, the save animation on a client
+    coop::camera_watch_sync::Install(&session);  // a camera's green light: any player watches it
+    coop::camera_aim_sync::Install(&session);  // a camera points where its turner pointed it
+    coop::camera_screen_sync::Install(&session);  // a camera's name and a TV's camera are the host's
     coop::fridge_knock_sync::Install(&session);  // the basement fridge's knocks are the host's
     coop::flesh_rain_sync::Install(&session);    // the flesh rain is the host's roll, and rains on every player
     coop::screen_visit_sync::Install(&session);  // the main desk's visitors: the TARDIS's appear and the Duende's birth
@@ -556,6 +563,7 @@ void DisconnectSlot(coop::net::Session& session, int slot) {
     coop::sat_console_sync::OnPeerGone(static_cast<uint8_t>(slot));  // its chunks, owed blobs and pace; the consoles it used run on
     coop::creature_show_host::OnPeerLeft(slot);  // the states marked to go to it alone
     coop::let_go_request::OnPeerLeft(slot);  // the request made of it, and the hold it let pass
+    coop::camera_watch_sync::OnPeerLeftSlot(slot);  // the leaver watches nothing
     coop::daily_task_sync::OnPeerGone(static_cast<uint8_t>(slot));  // a departed slot is owed no task
     coop::kerfur_command_wire::OnPeerGone(static_cast<uint8_t>(slot));  // a kerfur command it had half sent
     coop::building_join::ClearJoinPieces(slot);  // the piece keys kept at its save cut
@@ -641,6 +649,10 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
       coop::prop_element_tracker::InstallReseedScanConsumer();
       coop::prop_element_tracker::DrainReseedQueue(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:interactable"}; coop::interactable_sync::Tick(); }  // retry deferred door/light/container applies (still streaming in)
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:camera_screen_sync"}; coop::camera_screen_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:camera_aim_sync"}; coop::camera_aim_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:camera_watch_sync"}; coop::camera_watch_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:kerfur_camera"}; coop::kerfur_camera::Tick(session); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:keypad"}; coop::keypad_sync::Tick(); }  // a keypad state that arrived before its keypad was indexed
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:time"}; coop::time_sync::Tick(); }  // the world clock: the host hands the net thread a sample when one is due; the client applies at its cycle's own tick
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:sky"}; coop::sky_sync::Tick(); }  // night-sky: the eye gate's name (both roles), then the host's throttled push

@@ -12,6 +12,9 @@
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's
 #include "coop/items/item_contents.h"      // the host's count of a held item, set on its holder
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
+#include "coop/interactables/camera_screen_sync.h"  // a camera's name and a TV's camera, the host's
+#include "coop/interactables/camera_aim_sync.h"  // a camera turned by any player, the host's
+#include "coop/interactables/camera_watch_sync.h"  // a camera watched by any player, the host's
 #include "coop/world/plant_edit_gate.h"
 #include "coop/world/plant_sync.h"
 #include "coop/props/printer_sync.h"
@@ -315,6 +318,73 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         ::coop::cremator_fuel::OnCrematorFuel(p);
+        break;
+    }
+    case net::ReliableKind::CameraNameAsk:
+    case net::ReliableKind::CameraNameState:
+    case net::ReliableKind::TvCameraAsk:
+    case net::ReliableKind::TvCameraState: {
+        // CLIENT->HOST a rename or a TV's camera; HOST->ALL the same (coop/interactables/camera_screen_sync).
+        const bool name = msg.kind == net::ReliableKind::CameraNameAsk || msg.kind == net::ReliableKind::CameraNameState;
+        const bool state = msg.kind == net::ReliableKind::CameraNameState || msg.kind == net::ReliableKind::TvCameraState;
+        const size_t want = name ? sizeof(net::CameraNamePayload) : sizeof(net::TvCameraPayload);
+        if ((session.role() == net::Role::Host) == state || msg.payloadLen != want) {
+            UE_LOGW("event_feed: a camera name or TV row the wrong way or of %zu bytes from slot %d -- dropping",
+                    static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot);
+            break;
+        }
+        if (name) {
+            net::CameraNamePayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (p.key.len > sizeof(p.key.data) || p.len > net::kCameraNameMax) break;
+            if (state) ::coop::camera_screen_sync::OnNameState(p);
+            else ::coop::camera_screen_sync::OnNameAsk(msg.senderPeerSlot, p);
+        } else {
+            net::TvCameraPayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (p.camKey.len > sizeof(p.camKey.data)) break;
+            if (state) ::coop::camera_screen_sync::OnTvState(p);
+            else ::coop::camera_screen_sync::OnTvAsk(msg.senderPeerSlot, p);
+        }
+        break;
+    }
+    case net::ReliableKind::CameraAimAsk:
+    case net::ReliableKind::CameraAimState: {
+        // CLIENT->HOST a camera it turned; HOST->ALL a camera's aim (coop/interactables/camera_aim_sync).
+        const bool state = msg.kind == net::ReliableKind::CameraAimState;
+        if ((session.role() == net::Role::Host) == state || msg.payloadLen != sizeof(net::CameraAimPayload)) {
+            UE_LOGW("event_feed: a camera aim row the wrong way or of %zu bytes from slot %d -- dropping",
+                    static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot);
+            break;
+        }
+        net::CameraAimPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        if (p.key.len > sizeof(p.key.data)) break;
+        if (state) ::coop::camera_aim_sync::OnState(p);
+        else ::coop::camera_aim_sync::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::CameraWatchAsk:
+    case net::ReliableKind::CameraWatchState: {
+        // CLIENT->HOST what its player watches; HOST->ALL a camera's watched bit (coop/interactables/camera_watch_sync).
+        const bool state = msg.kind == net::ReliableKind::CameraWatchState;
+        const size_t want = state ? sizeof(net::CameraWatchStatePayload) : sizeof(net::CameraWatchAskPayload);
+        if ((session.role() == net::Role::Host) == state || msg.payloadLen != want) {
+            UE_LOGW("event_feed: a camera watch row the wrong way or of %zu bytes from slot %d -- dropping",
+                    static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot);
+            break;
+        }
+        if (state) {
+            net::CameraWatchStatePayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (p.key.len > sizeof(p.key.data) || p.watched > 1) break;
+            ::coop::camera_watch_sync::OnState(p);
+        } else {
+            net::CameraWatchAskPayload p{};
+            std::memcpy(&p, msg.payload, sizeof(p));
+            if (p.key.len > sizeof(p.key.data)) break;
+            ::coop::camera_watch_sync::OnAsk(msg.senderPeerSlot, p);
+        }
         break;
     }
     case net::ReliableKind::FloodState:

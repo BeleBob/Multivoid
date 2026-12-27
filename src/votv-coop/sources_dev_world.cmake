@@ -6,5 +6,6 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/join_pose_drill.cpp
     src/coop/dev/dropper_drill.cpp
     src/coop/dev/story_trigger_drill.cpp
+    src/coop/dev/camera_sync_drill.cpp
     src/coop/dev/hill_roller_drill.cpp
 )

@@ -142,6 +142,7 @@ set(VOTVCOOP_SOURCES
     src/coop/interactables/turbine_sync.cpp
     src/coop/interactables/woodchipper_sync.cpp
     src/coop/creatures/kerfur_dress_sync.cpp
+    src/coop/creatures/kerfur_camera.cpp
     src/coop/props/chip_scrap_sync.cpp
     src/coop/interactables/generator_sync.cpp
     src/coop/interactables/woodchipper_gate.cpp
@@ -458,6 +459,9 @@ set(VOTVCOOP_SOURCES
     src/coop/interactables/drone_call_intent.cpp
     src/coop/interactables/door_verb_intent.cpp
     src/coop/interactables/camera_toggle_intent.cpp
+    src/coop/interactables/camera_watch_sync.cpp
+    src/coop/interactables/camera_aim_sync.cpp
+    src/coop/interactables/camera_screen_sync.cpp
     src/coop/interactables/woodchipper_chip_sync.cpp
     src/coop/interactables/door_state_verbs.cpp
     src/coop/interactables/lightgroup_verbs.cpp

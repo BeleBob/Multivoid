@@ -191,6 +191,10 @@
 #include "coop/world/ground_hose_sync.h"
 #include "coop/world/spill_sync.h"
 #include "coop/world/weather_sync.h"
+#include "coop/creatures/kerfur_camera.h"   // a client's Omega camera on its laptop list
+#include "coop/interactables/camera_watch_sync.h"
+#include "coop/interactables/camera_aim_sync.h"
+#include "coop/interactables/camera_screen_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
@@ -400,6 +404,9 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::content_policy::offer::OnDisconnect();  // what the host offered, and the window about it
     coop::content_policy::host_list::OnDisconnect();  // the joiners owed the end of the list
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
+    coop::camera_watch_sync::OnDisconnect();
+    coop::camera_aim_sync::OnDisconnect();
+    coop::camera_screen_sync::OnDisconnect();
     coop::fridge_knock_sync::OnDisconnect();
     coop::alien_dropper_sync::OnDisconnect();
     coop::flesh_rain_sync::OnDisconnect();

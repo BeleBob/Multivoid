@@ -266,6 +266,7 @@ docs/**
 !docs/status.md
 !docs/votv-ui-style.md
 !docs/devices.md
+!docs/devices-cameras.md
 !docs/base-computer.md
 !docs/deployables.md
 !docs/fuel-machines.md
