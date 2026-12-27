@@ -324,3 +324,5 @@
 #include "coop/config/config_registry_rows_dev_wisp_hunt.inc"
 // The creature copy pace drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_npc_pace.inc"
+// The quit drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_quit.inc"

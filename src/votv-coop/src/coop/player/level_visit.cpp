@@ -13,6 +13,7 @@
 #include "coop/player/players_registry.h"
 #include "coop/player/puppet_events.h"
 #include "coop/player/puppet_hide.h"
+#include "coop/player/run_end_travel.h"
 
 #include "ue_wrap/actors/vitals.h"
 #include "ue_wrap/core/call.h"
@@ -378,10 +379,13 @@ bool HookInMap() {
 bool g_hookCheckQuit = false;
 
 sg::Verdict OnEndPre(const sg::Call& call) {
-    if (g_phase == Phase::None || !call.locals || !call.function) return sg::Verdict::Run;
+    if (!call.locals || !call.function) return sg::Verdict::Run;
     static int32_t sCtxOff = -1;
     if (sCtxOff < 0) sCtxOff = R::FindParamOffset(call.function, L"__WorldContext");
     void* ctx = sCtxOff >= 0 ? *reinterpret_cast<void* const*>(call.locals + sCtxOff) : nullptr;
+    // Outside a visit it is the main world ending the run: coop/player/run_end_travel judges it.
+    if (g_phase == Phase::None)
+        return coop::player::run_end_travel::RefuseQuit(ctx, L"lib_C::End") ? sg::Verdict::Cancel : sg::Verdict::Run;
     if (!FromVisitedMap(ctx) && !FromVisitedMap(call.callerObject)) return sg::Verdict::Run;
     if (::GetTickCount64() - g_loadAtMs < kUntitledSequenceMs && call.callerObject &&
         R::NameStartsWith(R::NameOf(R::ClassOf(call.callerObject)), L"untitled_untitled") &&
@@ -419,8 +423,13 @@ sg::Verdict LetQuit(void* sourceObject) {
 }
 
 sg::Verdict OnQuitGamePre(void* context, void* sourceObject, const uint8_t* parms) {
-    if (g_phase == Phase::None) return LetQuit(sourceObject);
     void* worldContext = (parms && g_quitCtxOff >= 0) ? *reinterpret_cast<void* const*>(parms + g_quitCtxOff) : nullptr;
+    if (g_phase == Phase::None) {
+        // Outside a visit it is the main world ending the run: coop/player/run_end_travel judges it.
+        return coop::player::run_end_travel::RefuseQuit(worldContext ? worldContext : sourceObject, L"QuitGame")
+                   ? sg::Verdict::Cancel
+                   : LetQuit(sourceObject);
+    }
     if (!FromVisitedMap(sourceObject) && !FromVisitedMap(context) && !FromVisitedMap(worldContext))
         return LetQuit(sourceObject);
     if (g_hookCheckQuit) {
@@ -646,7 +655,7 @@ void HookQuitGame() {
     if (quit.Fn()) g_quitCtxOff = R::FindParamOffset(quit.Fn(), L"WorldContextObject");
     if (quit.Fn() && ue_wrap::ufunction_hook::InstallPreHook(quit, &OnQuitGamePre, /*armed=*/true)) {
         g_quitHooked = true;
-        UE_LOGI("level_visit: QuitGame from a visited map is refused");
+        UE_LOGI("level_visit: QuitGame is watched, in a visited map and in the main world");
         return;
     }
     static bool s_warned = false;

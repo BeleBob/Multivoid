@@ -21,6 +21,7 @@
 #include "coop/dev/drive_deny_drill.h"
 #include "coop/dev/roach_drill.h"
 #include "coop/dev/npc_pace_drill.h"
+#include "coop/dev/quit_drill.h"
 #include "coop/dev/roll_drill.h"
 #include "coop/dev/rows_drill.h"
 #include "coop/dev/access_drill.h"
@@ -327,6 +328,8 @@ void SpawnEnvGatedTests(coop::net::Role role) {
     SpawnIfEnum(coop::config_registry::rows::roach_drill, "roach drill", &coop::dev::roach_drill::Thread, role);
     // How often a near and a far creature's copy is moved on a client.
     SpawnIfRow(coop::config_registry::rows::npc_pace_drill, "creature pace drill", &coop::dev::npc_pace_drill::Thread, role);
+    // The game closing itself to end a run, refused in a session, and the player's own Exit, which is not.
+    SpawnIfEnum(coop::config_registry::rows::quit_drill, "quit drill", &coop::dev::quit_drill::Thread, role);
     // The a1 drill: the main effects of the script gate's loop naming, the fog's noise, the skin lines' switches and the
     // refused trip to a sub-level.
     SpawnIfEnum(coop::config_registry::rows::a1_drill, "a1 drill", &coop::dev::a1_drill::Thread, role);
