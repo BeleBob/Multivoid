@@ -76,6 +76,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/rdrone_sync.cpp
     src/coop/props/fireext_thrust_sync.cpp
     src/coop/props/fireext_sync.cpp
+    src/coop/props/fishing_sync.cpp
     src/coop/props/fireext_runaway_ask.cpp
     src/coop/props/dingus_sync.cpp
     src/coop/props/dingus_judge.cpp

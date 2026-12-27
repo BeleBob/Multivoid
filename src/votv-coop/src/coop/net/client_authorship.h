@@ -49,6 +49,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::TvCameraAsk:     // a client's TV camera pick, asked of the host
     case ReliableKind::HandRecord:
     case ReliableKind::RoombaIntent:
+    case ReliableKind::FishAsk:
     case ReliableKind::FileWant:      // a client asks for a file the host announced
     case ReliableKind::PhotoFlashAsk:
     case ReliableKind::CraftAsk:
@@ -359,6 +360,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::MinerState:
     case ReliableKind::SwingerRestPose:
     case ReliableKind::GeomOctaEvent:
+    case ReliableKind::FishState:
     case ReliableKind::CreatureShow:   // what a host creature showed: a client authors none
     case ReliableKind::HandGive:       // a prop the host made for one guest's hand: a client gives none
     case ReliableKind::RadioJam:       // the host's word that its event jams the radios: a client authors none

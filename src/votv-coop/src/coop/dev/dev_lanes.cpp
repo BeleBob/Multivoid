@@ -289,6 +289,7 @@
 #include "coop/dev/hole_repair_drill.h"  // [dev] the Hole Repair's room, guards and Igetis reach the client
 #include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/alien_prank_drill.h"  // [dev] the hillRoller and alienJump prank spawners on every peer
+#include "coop/dev/fishing_rod_drill.h"  // [dev] the fishing rod's line on every player
 #include "coop/dev/pry_drill.h"  // [dev] a stuck pryable pried off its wall, watched on both peers
 #include "coop/dev/recycled_slot_drill.h"  // [dev] a recycled object slot, staged on the local pawn
 #include "coop/dev/rng_roll_census.h"  // the dev roll census
@@ -473,6 +474,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::hole_repair_drill::Tick(&session);  // [dev] the Hole Repair drill (a latched read when off)
     coop::dev::dreambase_drill::Tick(&session);  // [dev] the dreambase drill (a latched read when off)
     coop::dev::alien_prank_drill::Tick(&session);  // [dev] the hillRoller and alienJump prank spawners (a latched enum read when off)
+    coop::dev::fishing_rod_drill::Tick(&session);  // [dev] the fishing rod drill (a single read when off)
     coop::dev::pried_drill::Tick(&session);  // [dev] the pried-prop drill (a single read when off)
     coop::dev::velocity_stick_drill::Tick(&session);  // [dev] the blade stick drill (a single read when off)
     coop::dev::battery_charger_drill::Tick(&session);  // [dev] the battery charger drill (a single read when off)

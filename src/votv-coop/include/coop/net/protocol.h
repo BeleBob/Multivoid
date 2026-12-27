@@ -2051,6 +2051,15 @@ enum class ReliableKind : uint16_t {
     // repeater_voice): every peer keeps the repeater's clip. The host relays it to the other clients; never
     // transport-relayed; not pre-world; late join: none. RepeaterFramePayload.
     RepeaterFrame = 678,
+    // CLIENT->HOST: this client's fishing rod, as its hand holds it (coop/props/fishing_sync): a cast, the line's length,
+    // the reel-in and the bait its new rod came with, and the asks to load an aimed-at bait or give the loaded one back.
+    // The host judges the sender's hand and the rod's state, does it on its mirror of that hand and tells the others.
+    // Never relayed; not pre-world. FishPayload.
+    FishAsk = 679,
+    // HOST->ALL: a player's rod as the host holds it: a cast (the line's start velocity), its length, the reel-in, the
+    // bait and a catch on the line (the caught prop's element id). Each peer shows it on that player's rod. Late join:
+    // every rod's bait, every line out and every catch on one. Not pre-world. FishPayload.
+    FishState = 680,
 };
 
 #pragma pack(push, 1)
@@ -2622,6 +2631,21 @@ struct ArirGunPayload {
     uint8_t pad;
 };
 static_assert(sizeof(ArirGunPayload) == 4, "ArirGunPayload must be 4 bytes");
+// A player's fishing rod (FishAsk, FishState; coop/props/fishing_sync).
+inline constexpr uint8_t kFishOpCast = 1, kFishOpLength = 2, kFishOpReel = 3, kFishOpBait = 4, kFishOpCatch = 5,
+                         kFishOpLoadAsk = 6, kFishOpUnloadAsk = 7;
+inline constexpr int kFishBaitChars = 32;
+struct FishPayload {
+    uint8_t  op;      // kFishOp*
+    uint8_t  slot;    // FishState: the holder's slot; FishAsk: zero
+    uint8_t  pad[2];  // zero
+    uint32_t eid;     // catch: the caught prop's element id; load ask: the bait prop's; otherwise zero
+    float    vel[3];  // cast: the line's start velocity, cm/s; otherwise zero
+    float    length;  // cast and length: the line's length, cm; otherwise zero
+    float    luck, eat, lure;          // cast and bait: the rod's bait figures; otherwise zero
+    char     bait[kFishBaitChars];     // cast and bait: the bait's prop row, ASCII, NUL-padded; empty for none
+};
+static_assert(sizeof(FishPayload) == 68, "FishPayload must be 68 bytes");
 
 // A kerfur conversion request (KerfurConvertRequest): the element id of the form whose verb the
 // client's gate refused (a character when toProp is 1, a prop when 0). The host resolves it,
