@@ -202,6 +202,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::AtvPartIntent:
     case ReliableKind::AtvSpawnAsk:
     case ReliableKind::PryAsk:
+    case ReliableKind::VelocityStickAsk:
     case ReliableKind::ChildPropHitAsk:
     case ReliableKind::ChipScrapAsk:
     case ReliableKind::OvenProgressState:
@@ -341,6 +342,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::CheatResult:
     case ReliableKind::CheatNotice:   // the host's word on a guest's cheats: a client authors none
     case ReliableKind::PryState:
+    case ReliableKind::VelocityStick:
     case ReliableKind::DingusFound:
     case ReliableKind::BucketState:
     case ReliableKind::DoorDentState:
