@@ -773,15 +773,9 @@ set(VOTVCOOP_SOURCES
     src/coop/props/printer_sync.cpp
     src/coop/creatures/kerfur_color_sync.cpp
 )
-
 include(${CMAKE_CURRENT_LIST_DIR}/sources_ui.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_UI_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_world.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_comms.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_photo.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_garbage_gun.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_props.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_DEV_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_cheats.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_CHEATS_SOURCES})
