@@ -1955,6 +1955,13 @@ enum class ReliableKind : uint16_t {
     // totals. Never relayed: the host judges each row, applies it to its own and its PhotoProgressState answers. Late join:
     // none. BlobChunkPayload, the rows of coop/photo/photo_progress_wire.
     PhotoProgressAsk = 653,
+    // CLIENT->HOST its flamethrower's flame on or off, HOST->ALL a player's (coop/props/flame_sync): every other peer
+    // shows it on its copy of that player's hand item; the fires are prop_act_fire_ask's. Not pre-world. FlameStatePayload.
+    FlameState = 656,
+    // CLIENT->HOST its crank flashlight's crank, HOST->ALL a player's (coop/props/flame_sync): every other peer runs the
+    // crank on its copy of that player's hand item, which lights its lamp a moment. Not pre-world; late join: none, a
+    // crank is a moment. CrankCuePayload.
+    CrankCue = 657,
     // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
@@ -3016,6 +3023,22 @@ struct CrematorFuelPayload {
 };
 static_assert(sizeof(CrematorFuelPayload) == 40, "CrematorFuelPayload must be 40 bytes");
 static_assert(sizeof(CrematorFuelPayload) <= 256 - 20 - 8, "CrematorFuelPayload must fit in one reliable datagram");
+
+// A flamethrower's flame (FlameState): the slot of the player holding it (the host's word; a client's own is its
+// sender's) and whether it is on.
+struct FlameStatePayload {
+    uint8_t slot;
+    uint8_t on;
+    uint8_t _pad[2];
+};
+static_assert(sizeof(FlameStatePayload) == 4, "FlameStatePayload must be 4 bytes");
+
+// A crank flashlight's crank (CrankCue): the slot of the player holding it (the host's word; a client's own is its sender's).
+struct CrankCuePayload {
+    uint8_t slot;
+    uint8_t _pad[3];
+};
+static_assert(sizeof(CrankCuePayload) == 4, "CrankCuePayload must be 4 bytes");
 
 // FloodState / FloodIntent. A burst pipe (burstWaterPipe_C) or a flood volume (waterVolume_basementFlooder_C), both placed in
 // the level, is named by its object name. op 0 a pipe's state (`damaged`), op 1 a volume's level (getLevel's units), op 2

@@ -21,6 +21,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/craft_sync.cpp
     src/coop/props/prop_act_vending.cpp
     src/coop/props/vending_record_gate.cpp
+    src/coop/props/flame_sync.cpp
     src/coop/props/prop_act_families.cpp
     src/coop/props/prop_act_state.cpp
     src/coop/props/prop_act_run.cpp
