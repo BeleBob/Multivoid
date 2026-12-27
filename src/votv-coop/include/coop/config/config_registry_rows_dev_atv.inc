@@ -85,11 +85,13 @@ CFG_ENUM(atv_eject_drill, "atv_eject_drill", "dev", "off", "off|host|client",
     "VOTVCOOP_ATV_EJECT_DRILL",
     "Drill, the ATV lane's wheel presence; set on BOTH peers, on a fresh host world. host: the host knocks a rear wheel "
     "off its own idle ATV with the game's own damage path, and the client's copy must lose that wheel once. client: the "
-    "client walks to the ATV with the director, sits and knocks the wheel off its copy; the host must keep its wheel and "
-    "count the client's claim as skipped. Each peer prints one DONE line on a pass; only the client in slot 1 acts.")
+    "client walks to the ATV with the director, sits and knocks the wheel off its copy; the client's eject is asked of "
+    "the host, which must run the same eject on its own copy (its mask loses the wheel too, one wheel prop is born) and "
+    "the client's local ghost prop must be gone with the host's prop arrived. Each peer prints one DONE line on a pass; "
+    "only the client in slot 1 acts.")
 CFG_FLAG(atv_eject_red, "atv_eject_red", "dev", false, "VOTVCOOP_ATV_EJECT_RED",
-    "Developer red arm: never set. The receiving copy inverts its wheel presence rule (the host's own presence is "
-    "skipped, a client syncer's is consumed), so both arms of the ATV eject drill must fail.")
+    "Developer red arm: never set. The receiving copy inverts its wheel presence rule (a host block's presence is "
+    "skipped, a client syncer's block's is consumed), so both arms of the ATV eject drill must fail.")
 CFG_ENUM(atv_gate_drill, "atv_gate_drill", "dev", "off",
     "off|green|atv_gate_off|atv_ack_off|atv_judge_off|atv_dup_module|atv_refund_off|atv_publish_off|atv_joiner_rows_off|"
     "atv_bits_off|atv_gate_hold_off|atv_park_off|battery_refund_off|battery_spawn_off|local_destroy_off|battery_in_off|"

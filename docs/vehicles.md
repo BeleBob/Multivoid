@@ -88,9 +88,12 @@ overwritten and re-derives its visuals through the game's own reducers on change
 baseline seeded from the actor rather than from the last packet: a zero baseline would break all
 eight constraints on a settled rig, and a per-packet one would starve the dirt reducer forever.
 Accumulators apply from the syncer, clamped to the game's domains when it is a client; presence,
-which tyres are on and whether the spare is, is consumed only from the host's own copy, because a
-client syncer's eject ships a mask whose paired wheel prop cannot travel, and applying it would
-turn a divergence into an item loss the host persists. The mirror's own accrual is held at zero by the impulse neuter, so an
+which tyres are on and whether the spare is, is consumed only from the host's own copy: its own
+blocks, and the block it re-sends for a client syncer, whose presence fields the host overwrites
+with its own mask and spare. A wheel knocked off by damage on a client syncer's copy is asked of
+the host (`AtvPartIntent`, the eject op): the host runs the game's own `damageWheel` on its copy,
+so the wheel prop is the host's and presence reaches every peer, and the client destroys the local
+wheel prop its own eject spawned, which cannot travel. The mirror's own accrual is held at zero by the impulse neuter, so an
 overwrite never races an irreversible act. The battery is the host's (below); each copy drains
 its own between the host's states.
 
@@ -123,6 +126,30 @@ either peer is told to the other, and the host's `rig: VERDICT atv-part PASS` re
 counters (ran 3, refused 2, refunded 0). Reds, each failing at its own leg: `atv_part_red=cancel_off`
 (client), `atv_part_red=tool_judge_off` (host) and the host's `hand_spend_drill=hand_spend_no_latch`.
 `[?]` built on this tree, not yet run; the spare's stow and take, and the reach, have no leg.
+
+A wheel knocked off by damage on a client syncer's copy is not a body a client cancels: the game on
+the syncer's copy ejects it, the block the client builds shows the mask bit gone, and the client
+asks the host with the same kind's eject op (`atv_part_intent`, `ue_wrap/devices/atv_parts`
+`EjectWheel`): the host checks the sender is the ATV's syncer and the wheel bit still on its own
+copy, then runs the game's own `getTire`/`damageWheel` on its copy, and the host's re-sent block
+carries the host's presence so the other clients lose the wheel and the host's wheel prop is the
+one every peer holds. The client destroys the local wheel prop its own eject spawned, an untracked
+birth beside the ATV the prop lane never carried. The host refuses the eject ask from a sender its
+table does not name the ATV's syncer, and while the sender sits in its optimistic sit or grab the
+ask waits for the grant; a refused ask leaves the client's copy short one wheel until the ATV's
+syncer changes and the host's presence is applied to it as a mirror.
+`coop/dev/atv_eject_drill` (`VOTVCOOP_ATV_EJECT_DRILL=host|client`, both peers, on a fresh host
+world; only the client in slot 1 acts): arm `host` has the host knock a rear wheel off its own
+idle ATV through the game's `damageWheel`, and the client's copy must lose the wheel with exactly
+one `updTires` call and no presence skipped. Arm `client` has the client walk to the ATV, sit,
+become its syncer and knock the wheel off its copy: the block it builds shows the wheel gone, its
+eject ask makes the host run the same eject on its copy (the part lane's `ran` +1, the host's mask
+loses the wheel, one wheel prop is born there), the client destroys the local wheel prop its own
+eject spawned, and its copy ends with the host's prop and no ghost. Each peer prints one DONE
+line, the arm's verdict being the judging peer's (the client's in arm `host`, the host's in arm
+`client`); bounds say INVALID only. Reds: `atv_eject_red` inverts the receiving presence rule, so
+both arms fail; `atv_eject_ask_off` (client) sends no eject ask and keeps the local ghost prop, so
+arm `client` fails. `[?]` built on this tree, not yet run.
 
 ### What the host owns beyond the rig
 
@@ -365,7 +392,7 @@ follow the same claim and are not yet drilled.
 | the kerfur passenger | the host | its kerfur's own sit, called for a client's seat too on the seat's edge; the stamp names it and a client's mirror rides the ATV the stamp names |
 | the driver's body in the seat | the host's seat table | each peer attaches a seated peer's body to the ATV once |
 | a passenger's seat | the host | a judged request, answered with the seat, stamped as a row; the rider's sit box is its own machine's |
-| tyre, spare and battery presence | the host | consumed from the host's own copy only; a client's unbolt, fit, stow, insert and spare take are asked of the host |
+| tyre, spare and battery presence | the host | consumed from the host's own copy only, the block it re-sends included; a client's unbolt, fit, stow, insert and spare take, and a syncer's wheel knocked off by damage, are asked of the host |
 | a car battery charger's clips and cord, a loose ATV battery's charge | the host | a row when they change, and a charge every 2 s while it moves; a client's clip move is asked |
 | a battery charger's four slots | the host | a row when a slot fills or empties and every 2 s while a charge moves; a client's put is told, its take asked |
 | a runtime ATV's identity | the host | its game key, announced |
@@ -432,8 +459,8 @@ join window is not queued.
 | While driving, the mirror trails the syncer: the correction is a bounded velocity bias, and the cut to the syncer's pose happens only past a speed-scaled error or when the error stops shrinking | `[V]` `coop/interactables/atv_corrector` |
 | A client drives for one round trip before the host's answer can refuse its sit or grab; a refused sit dismounts, a refused grab drops, and the blocks it streamed meanwhile are dropped and counted, never applied | `[?]` `coop/interactables/atv_authority`, built to the design and not yet run |
 | At a hand-back to the host the old syncer's last blocks may still be in flight; the host drops and counts them, and the stamp moves every client to the host's copy | `[?]` `coop/interactables/atv_authority`, `coop/interactables/atv_sync` |
-| A wheel knocked off by damage on a client syncer's copy is not consumed, so the host keeps the wheel and the peers disagree | `[V]` `coop/interactables/atv_condition_sync`, by design |
-| A client's wheel or spare work is refused while a client syncs the ATV (it is driven or carried, or not yet handed back): presence reaches the clients only from the host's own copy while the host syncs. The refused ask shows the client nothing but its wheel given back | `[?]` `coop/interactables/atv_part_intent` |
+| A wheel knocked off by damage on a client syncer's copy is asked of the host, which runs the game's own eject on its copy: the wheel prop is the host's and presence reaches the peers through the host's re-sent block. A refused eject ask (paced, or arriving before the host's table names the sender the syncer) leaves the client's copy short one wheel until the ATV's syncer changes and the host's presence is applied to it | `[?]` `coop/interactables/atv_part_intent`, `coop/interactables/atv_condition_sync`, `coop/dev/atv_eject_drill` |
+| A client's unbolt, fit, stow or spare take is refused while a client syncs the ATV (it is driven or carried, or not yet handed back): those changes are the host's to make while the host's copy syncs. The refused ask shows the client nothing but its wheel given back | `[?]` `coop/interactables/atv_part_intent` |
 | An unbolt the host runs for a client is the game's own `unscrewPanel`, which ends with `resetUnscrew`; if the host's own player is mid-hold on that ATV's unscrew bar, the bar ends. A wrench or power tool also has no hold time here, so a client's unbolts of four wheels are limited by the lane's budget (a burst of 6, 2 a second) and not by the game's hold | `[?]` `coop/interactables/atv_part_intent`, `ue_wrap/devices/atv_parts` (the body's reset is read from the lens report, not re-derived) |
 | The spare a client takes is born as a prop beside it, not into its hotbar; an unbolt the host runs for a client plays the game's 2D sounds on the host | `[?]` `coop/interactables/atv_part_intent` |
 | The pose stream rides the reliable lane; a sequenced unreliable stream is the intended shape | `[V]` `coop/interactables/atv_sync` sends it reliable |

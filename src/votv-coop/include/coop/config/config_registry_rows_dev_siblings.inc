@@ -443,3 +443,5 @@
 #include "coop/config/config_registry_rows_dev_soap.inc"
 // The bucket pour and fill drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_bucket_pour.inc"
+// The ATV eject ask's red arm: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_atv_eject_ask.inc"
