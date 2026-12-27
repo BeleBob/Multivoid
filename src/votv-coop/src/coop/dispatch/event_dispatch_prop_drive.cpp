@@ -17,6 +17,7 @@
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
 #include "coop/world/plant_edit_gate.h"
 #include "coop/world/plant_sync.h"
+#include "coop/player/chair_seat.h"
 #include "coop/props/printer_sync.h"
 #include "coop/world/flood_sync.h"
 #include "coop/world/sound_relay.h"
@@ -700,6 +701,22 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         ::coop::item_contents::OnState(p);
+        break;
+    }
+    case net::ReliableKind::ChairSeatState:
+    case net::ReliableKind::ChairSeatIntent: {
+        // ChairSeatState HOST->ALL, ChairSeatIntent CLIENT->HOST (coop/player/chair_seat). Exact length.
+        const bool intent = msg.kind == net::ReliableKind::ChairSeatIntent;
+        if (intent != (session.role() == net::Role::Host) || msg.payloadLen != sizeof(net::ChairSeatPayload)) {
+            UE_LOGW("event_feed: a chair seat message the wrong way or the wrong length from slot %d -- dropping",
+                    msg.senderPeerSlot);
+            break;
+        }
+        net::ChairSeatPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        if (p.op > net::kChairSeatGetUp) break;
+        if (intent) ::coop::chair_seat::OnIntent(msg.senderPeerSlot, p);
+        else ::coop::chair_seat::OnState(p);
         break;
     }
     default:

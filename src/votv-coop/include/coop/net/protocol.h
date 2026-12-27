@@ -1939,6 +1939,12 @@ enum class ReliableKind : uint16_t {
     // (coop/world/world_speed_sync). Host authored: a client's copy is refused at the host's receive edge; never relayed;
     // not pre-world. Late join: sent at the joiner's world-ready while the clock's speed stands. WorldSpeedPayload.
     WorldSpeed = 647,
+    // A chair a player sits on (coop/player/chair_seat). HOST->ALL: who sits on which chair, when it changes and every
+    // seat to a joiner (op 0 sit, op 1 stand), and the word to a sitter to get up (op 2), when another player takes its
+    // chair or the host refused its sit. CLIENT->HOST: this client's player sat down on a chair (op 0) or got up (op 1);
+    // the host judges the reach, the chair free and not held, and files it. Not pre-world. ChairSeatPayload.
+    ChairSeatState = 648,
+    ChairSeatIntent = 649,
     // HOST->ALL: the shared photo album (coop/photo/album_sync): the numbering step every peer's own photographs follow, and
     // the numbers of the pictures a player deleted. The pictures themselves cross on the bulk transfer's Album type. Not
     // relayed; not pre-world. Late join: the step, and what changed since the joiner's save was cut. BlobChunkPayload:
@@ -2045,7 +2051,7 @@ inline uint32_t NowStateTimeMs24() {
 //                   the fall between the edges, coop/player/peer_ragdoll), bit 2 burning (the source's burningTime
 //                   runs; the receiver shows the flame and nothing else), bit 3 crouched (ACharacter::bIsCrouched; the
 //                   puppet's stride doubles), bit 4 away (the source's pause menu is up or its game window is not
-//                   in front, for 3 s; the receiver draws a mark by the name), bits 5..7 reserved.
+//                   in front, for 3 s; the receiver draws a mark by the name), bit 5 seated (the source sits on a chair, coop/player/chair_seat), bits 6..7 reserved.
 struct PoseSnapshot {
     float   x, y, z;
     float   yaw;
@@ -2083,6 +2089,7 @@ inline constexpr uint8_t kStateBitRagdoll = 0x02;  // the source is ragdolled (f
 inline constexpr uint8_t kStateBitBurning = 0x04;  // the source's body is on fire (its burningTime runs), display only
 inline constexpr uint8_t kStateBitCrouched = 0x08; // the source is crouched (ACharacter::bIsCrouched): its steps come twice as often
 inline constexpr uint8_t kStateBitAway     = 0x10; // the source's screen is away from the game (coop/player/away_state), display only
+inline constexpr uint8_t kStateBitSeated   = 0x20; // the source sits on a seat that is not an ATV (mainPlayer_C::sittingOn)
 
 // The game's vital scalars (food, sleep, the default max health) top out at 100. health is
 // normalised by the peer's own max health before quantisation; food and sleep by this.
@@ -2957,6 +2964,16 @@ struct RoombaPayload {
     uint8_t  pad[3];  // zero
 };
 static_assert(sizeof(RoombaPayload) == 8, "RoombaPayload must be 8 bytes");
+
+// A chair seat (ChairSeatState, ChairSeatIntent).
+inline constexpr uint8_t kChairSeatSit = 0, kChairSeatStand = 1, kChairSeatGetUp = 2;
+struct ChairSeatPayload {
+    uint32_t eid;     // 4 -- the chair prop's element id (ops 0 and 1)
+    uint8_t  op;      // 1 -- kChairSeat*
+    uint8_t  slot;    // 1 -- the sitter (the host's ops; an intent's is the sender's own, unread)
+    uint8_t  _pad[2]; // 2 -- zero
+};
+static_assert(sizeof(ChairSeatPayload) == 8, "ChairSeatPayload must be 8 bytes");
 
 // A craft a client's player picked (CraftAsk): the workbench by host element id, and the crafting menu's pick, a
 // list_craftrecipes row name and a 0 or 1, in ASCII, zero-terminated.

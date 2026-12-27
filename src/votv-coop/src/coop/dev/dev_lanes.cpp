@@ -223,6 +223,7 @@
 #include "coop/dev/add_component_probe.h"   // [dev] whether the native-function seam sees a gun's AddComponent
 #include "coop/dev/opening_drill.h"   // [dev] a guest's opening of an order box and a burger is the host's
 #include "coop/dev/native_spawn_probe.h"  // [dev] every allowlisted creature a Blueprint graph spawns here
+#include "coop/dev/sit_probe.h"   // the chair sit probe
 #include "coop/dev/hand_record_drill.h"  // [dev] a held item's record on the other players' mirrors of that hand, judged by the host
 #include "coop/dev/miner_drill.h"  // [dev] the mining rig drill: use, claim, record and join, judged by the host
 #include "coop/dev/desk_dial_drill.h"  // [dev] the desk's polarity dial turned by the clients, judged by the host
@@ -595,6 +596,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::save_kit_selftest::Tick(&session);  // [dev] the save kit's preview read and texture import, once (latched read when off)
     coop::dev::save_backups_selftest::Tick(&session);  // [dev] the save browser's backups grouping, once (latched read when off)
     coop::dev::pi3_drill::Tick(&session);  // [dev] the puppet-identity verb drill (a latched read when off)
+    coop::dev::sit_probe::Tick(&session);  // a client sits on a chair; the host looks
     coop::dev::deskaudio_probe::Tick(&session);  // [dev] the desk's sound components (a latched read when off)
     coop::dev::dingus_drill::Tick(&session);  // [dev] the dingus drill (a latched enum read when off)
     coop::dev::sleep_speedup_drill::Tick(&session);  // [dev] whose sleep speeds the world up (a latched read when off)

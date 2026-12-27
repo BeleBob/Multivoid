@@ -39,6 +39,7 @@
 #include "ue_wrap/core/cached_obj_ref.h"
 #include "ue_wrap/engine/engine.h"
 #include "ue_wrap/engine/engine_attach.h"   // IsActorRootBodyAtRest: a released swinger stops coasting
+#include "ue_wrap/engine/engine_mainplayer.h"  // ReadMainPlayerSittingOn: the seated state bit
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/actors/prop.h"
 #include "ue_wrap/actors/puppet.h"
@@ -120,6 +121,15 @@ bool ReadLocalPose(void* local, void* controller, coop::net::PoseSnapshot& out) 
     out.stateBits = 0;
     if (ue_wrap::puppet::ReadCharacterIsFalling(local)) {
         out.stateBits |= coop::net::kStateBitInAir;
+    }
+    // The seat bit: a chair's sit (mainPlayer_C::sit) puts the player at the seat and the puppet shows the seat pose. An
+    // ATV's passenger spot is the host's seat table's, which every peer applies itself (coop/player/puppet_seat).
+    // [dev red] chair_seat_off: the bit is never set, so the body stands.
+    static const bool seatBitOff = coop::config::ResolveFlag(coop::config_registry::rows::chair_seat_off);
+    if (!seatBitOff) {
+        void* on = nullptr;
+        if (ue_wrap::engine::ReadMainPlayerSittingOn(local, on) && on && !ue_wrap::atv::IsAtv(on))
+            out.stateBits |= coop::net::kStateBitSeated;
     }
     // The crouch bit: a crouched player's own steps come at twice the rate (its graph's x2.0), so a puppet's do too.
     // [dev red] crouch_bit_off: the bit is never set, so the puppet steps at the standing stride.
