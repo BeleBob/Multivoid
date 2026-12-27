@@ -2120,6 +2120,13 @@ enum class ReliableKind : uint16_t {
     // play the address as typed. The last address wins. Late join: the host sends each playing set's address and
     // position at the joiner's world-ready. TvLinkPayload.
     TvLink = 696,
+    // HOST->ALL: a custom-colour Kerfur Omega's or Kerfus's colour, its `hsv` (coop/creatures/kerfur_color_sync). An
+    // actor's colour when the host's picker applied one, when a kerfur changed form, and every one to a joiner; a client
+    // writes it and repaints. Not pre-world. KerfurColorPayload. CLIENT->HOST: this client's player picked a colour for
+    // one (the picker's colour, as the game's intComs_applyColor takes it); the host judges the reach and applies it on
+    // its own copy, and its KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
+    KerfurColorState = 697,
+    KerfurColorIntent = 698,
 };
 
 #pragma pack(push, 1)
@@ -3170,6 +3177,18 @@ struct CaveRockPayload {
     uint8_t _pad[3];   // 3 -- zero
 };
 static_assert(sizeof(CaveRockPayload) == 36, "CaveRockPayload must be 36 bytes");
+// KerfurColorState. An actor by host element id and its `hsv` (H in degrees, S, V), as the game's RGBToHSV left it.
+struct KerfurColorPayload {
+    uint32_t eid;     // 4
+    float    hsv[3];  // 12
+};
+static_assert(sizeof(KerfurColorPayload) == 16, "KerfurColorPayload must be 16 bytes");
+// KerfurColorIntent. A prop by host element id and the picker's linear colour (R, G, B, A).
+struct KerfurColorIntentPayload {
+    uint32_t eid;       // 4
+    float    color[4];  // 16
+};
+static_assert(sizeof(KerfurColorIntentPayload) == 20, "KerfurColorIntentPayload must be 20 bytes");
 
 // A craft a client's player picked (CraftAsk): the workbench by host element id, and the crafting menu's pick, a
 // list_craftrecipes row name and a 0 or 1, in ASCII, zero-terminated.

@@ -435,3 +435,5 @@
 #include "coop/config/config_registry_rows_dev_argy.inc"
 // The television link lane's drill, the media player probe and the drill's red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_tv_link.inc"
+// The gamer/custom-colour kerfur probe's rows: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_kgamer.inc"

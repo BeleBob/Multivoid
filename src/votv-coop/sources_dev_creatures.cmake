@@ -84,4 +84,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/furfur_drill_client.cpp
     src/coop/dev/furfur_drill_host.cpp
     src/coop/dev/argy_drill.cpp
+    src/coop/dev/kgamer_probe.cpp
 )
