@@ -306,3 +306,5 @@
 #include "coop/config/config_registry_rows_dev_sat_box.inc"
 // The drill of a name changed during a session, and its red: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rename.inc"
+// The Thunder Wisp's zap drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_wisp_zap.inc"

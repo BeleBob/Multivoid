@@ -277,6 +277,7 @@ set(VOTVCOOP_SOURCES
     src/coop/creatures/creature_show_table.cpp
     src/coop/creatures/creature_show_wire.cpp
     src/coop/creatures/creature_hit.cpp
+    src/coop/creatures/wisp_zap_sync.cpp
     src/coop/creatures/hit_target_creature.cpp
     src/coop/creatures/creature_class.cpp
     src/coop/creatures/npc_pose_drive.cpp
