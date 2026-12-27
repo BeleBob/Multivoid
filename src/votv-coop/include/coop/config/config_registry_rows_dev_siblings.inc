@@ -368,3 +368,5 @@
 #include "coop/config/config_registry_rows_dev_walkie.inc"
 // The shared photo album's drill and its red: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_photo.inc"
+// The arir crate's press sparks red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_prop_act_crate.inc"
