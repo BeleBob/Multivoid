@@ -85,7 +85,6 @@ float Dist(const Vec& a, const Vec& b) {
     const float dx = a.X - b.X, dy = a.Y - b.Y, dz = a.Z - b.Z;
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
-
 // ---- the shooter ----
 
 enum class SP : uint8_t { Setup, WaitHost, Take, Held, Target, Stage, Aim, Fire, Forge, Watch, Done };
@@ -153,7 +152,6 @@ const char* ComputeAim(const Spec& sp, void* player, Vec& out) {
     }
     return nullptr;
 }
-
 // The camera turned toward `at`: the control rotation set, true once the camera has followed within the tolerance.
 bool AimAt(void* player, const Vec& at) {
     const ue_wrap::FRotator want = coop::director::LookAt(E::GetCameraLocation(), at);
@@ -161,7 +159,6 @@ bool AimAt(void* player, const Vec& at) {
     const ue_wrap::FRotator got = E::GetCameraRotation();
     return AngDiff(got.Yaw, want.Yaw) < kAimTolDeg && AngDiff(got.Pitch, want.Pitch) < kAimTolDeg;
 }
-
 // A hit arm's target: the mirror of the zombie the host spawned (the only one the drill makes), found by a bounded scan of the
 // NPC mirrors while the step waits. Its element id and its place become the arm's, true once both are read.
 bool FindTarget(Shooter& s) {
@@ -179,7 +176,6 @@ bool FindTarget(Shooter& s) {
     }
     return false;
 }
-
 // The shooter's own lane after its first press: a message dropped unsent or a fire body that never ended is the lane's fault.
 bool LaneBroken(const Spec& sp) {
     const SH::LaneCounters c = SH::GetCounters();
@@ -207,7 +203,6 @@ bool LaneBroken(const Spec& sp) {
     }
     return false;
 }
-
 // One use of an item that is no fun gun (the sonic gun's left use, the Erie hold's hit): it makes one body.
 void UseOnce(const Spec& sp, void* player, void* held) {
     Shooter& s = g_s;
@@ -225,7 +220,6 @@ void UseOnce(const Spec& sp, void* player, void* held) {
     }
     if (Past(s.stepAt, kStepBound)) ShooterInvalid(sp, "%d use(s) made no fire body within the bound", s.presses);
 }
-
 // One press (and its release) when the gun is ready for it, the first one setting the gun's ammo as the game's reload does.
 void Fire(const Spec& sp, void* player) {
     Shooter& s = g_s;
@@ -307,7 +301,6 @@ bool SayLocalDone(const Spec& sp) {
     Info("shooter done arm=%s the shot played here, nothing was reported", sp.name);
     return false;
 }
-
 // The last report of a row arm is sent when the lane has sent as many as the arm fires and its outbox holds none: said once
 // in the lobby chat, so the host decides at the last shot. More reports than shots is a FAIL at once. True when this tick
 // ended the run.
@@ -326,7 +319,6 @@ bool SayDone(const Spec& sp) {
     Info("shooter done arm=%s shots=%d sent=%llu", sp.name, sp.shots, U(sent));
     return false;
 }
-
 // A forged arm's one message: the report goes out on the session's own send, from the camera to the aim spot when the shooter
 // holds a gun (the report's shot is then a real trace's), else from the shooter's own place.
 void Forge(coop::net::Session& net, const Spec& sp, void* player) {
@@ -491,7 +483,6 @@ void ShooterReset() {
     if (g_s.phase != SP::Done) XD::Unguard();
     g_s = Shooter{};
 }
-
 // ---- the watcher ----
 
 namespace {
@@ -539,7 +530,6 @@ void WatcherInvalid(const Spec& sp, const char* fmt, ...) {
     Invalid("watcher", sp, "%s", why);
     WatcherEnd();
 }
-
 // The show's verdict is PASS: said once the host's DONE has been read, so this line is the run's last.
 void Pending(const char* fmt, ...) {
     va_list ap;

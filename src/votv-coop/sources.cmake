@@ -35,6 +35,7 @@ set(VOTVCOOP_SOURCES
     src/coop/player/peer_ragdoll.cpp
     src/coop/player/peer_ragdoll_follow.cpp
     src/coop/player/remote_player_ragdoll_seams.cpp
+    src/coop/player/remote_player_tail.cpp
     src/coop/player/peer_ragdoll_asset.cpp
     src/coop/player/puppet_passenger.cpp
     src/coop/player/local_death_edge.cpp
@@ -115,26 +116,6 @@ set(VOTVCOOP_SOURCES
     src/coop/notice/hint_queue_selftest.cpp
     src/coop/mod_environment/mod_environment.cpp
     src/coop/mod_environment/mods_notice.cpp
-    src/coop/dispatch/event_feed.cpp
-    src/coop/dispatch/event_dispatch_container_act.cpp
-    src/coop/dispatch/event_dispatch_cremator.cpp
-    src/coop/dispatch/event_dispatch_cargo_lift.cpp
-    src/coop/dispatch/event_dispatch_economy.cpp
-    src/coop/dispatch/event_dispatch_entity.cpp
-    src/coop/dispatch/event_dispatch_intent.cpp
-    src/coop/dispatch/event_dispatch_device_intent.cpp
-    src/coop/dispatch/event_dispatch_prop_drive.cpp
-    src/coop/dispatch/event_dispatch_prop_device.cpp
-    src/coop/dispatch/event_dispatch_food.cpp
-    src/coop/dispatch/event_dispatch_ambient.cpp
-    src/coop/dispatch/event_dispatch_dev.cpp
-    src/coop/dispatch/event_dispatch_requester_feedback.cpp
-    src/coop/dispatch/event_dispatch_atv_part.cpp
-    src/coop/dispatch/event_dispatch_wisp.cpp
-    src/coop/dispatch/event_dispatch_kerfur_command.cpp
-    src/coop/dispatch/event_dispatch_signal.cpp
-    src/coop/dispatch/event_dispatch_state.cpp
-    src/coop/dispatch/event_dispatch_world.cpp
     src/coop/comms/chat_sync.cpp
     src/coop/comms/chat_sync_selftest.cpp
     src/coop/comms/mute_notice.cpp
@@ -441,6 +422,7 @@ set(VOTVCOOP_SOURCES
     src/coop/session/connect_replay.cpp
     src/coop/session/session_gate_hold.cpp
     src/coop/session/subsystems.cpp
+    src/coop/session/subsystems_edges.cpp
     src/coop/session/subsystems_teardown.cpp
     src/coop/session/desk_subsystems.cpp
     src/coop/session/devices_subsystems.cpp
@@ -773,6 +755,8 @@ set(VOTVCOOP_SOURCES
     src/coop/props/printer_sync.cpp
     src/coop/creatures/kerfur_color_sync.cpp
 )
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dispatch.cmake)
+list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_DISPATCH_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_ui.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_UI_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev.cmake)
