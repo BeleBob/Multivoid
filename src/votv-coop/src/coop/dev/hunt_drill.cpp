@@ -16,6 +16,7 @@
 #include "coop/config/config_registry.h"
 #include "coop/creatures/hunt_target.h"
 #include "coop/creatures/hunt_target_rule.h"
+#include "coop/creatures/npc_world_enum.h"  // DrainPendingExSpawns: the element, in the spawn's call
 #include "coop/creatures/owner_entity_sync.h"
 #include "coop/creatures/served_player.h"
 #include "coop/dev/restore_vitals.h"
@@ -165,7 +166,11 @@ bool PlaceAt(void* puppet, ue_wrap::FVector& at, float& dHost, float& dPup) {
 
 void* LoadClassAndSpawn(const wchar_t* cls, const wchar_t* path, const ue_wrap::FVector& at) {
     if (!ue_wrap::object_index::ClassByName(cls)) ue_wrap::asset_load::LoadObjectByPath(path);
-    return coop::dev::spawn_npc::SpawnAt(cls, at);
+    void* actor = coop::dev::spawn_npc::SpawnAt(cls, at);
+    // The spawn catch queues a shared birth for the pump's drain, and SpawnAt returns before it: the element this
+    // drill checks below exists only after the drain (as the other spawn drills do).
+    coop::npc_world_enum::DrainPendingExSpawns();
+    return actor;
 }
 
 void* LiveInstanceOf(const wchar_t* cls) {
