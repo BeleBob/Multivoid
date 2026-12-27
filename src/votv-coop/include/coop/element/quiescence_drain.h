@@ -121,6 +121,11 @@ bool RetireMatches(const coop::net::PropDestroyPayload& pending, const coop::net
 // something to reconcile. Game thread only.
 bool HasPendingWork();
 
+// True while any join-window position correction is armed and not yet applied or dropped: a reader
+// that judges a prop's copy after a host move in the window must wait for these to drain, since a
+// read taken mid-flight sees a prop before its snap, or its container's. Game thread only.
+bool HasPendingPosCorrections();
+
 // The ghost-sweep arm: an event stranded (or may have stranded) an identity-less native chip
 // pile on this client (a rebind displaced a live native, or a use press landed on an unbound
 // native post-quiescence). Arming makes the next reconcile pass run, whose re-bind step's

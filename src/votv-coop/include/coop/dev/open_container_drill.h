@@ -2,7 +2,8 @@
 // (coop/interactables/garbage_bin_sync). open_container_drill=run|join on BOTH peers. The host lays one of each open
 // container the drill can lay -- the three fridge shelves, which carry no collision loose and fall out of the world, are
 // left out -- and drops a raw patty into each; once its containers glued them it moves every container by 1 m and says
-// their element ids. Slot 1 says, per container, whether a patty hangs on its copy and stands over it. run: the containers
+// their element ids. Slot 1 says, per container, whether a patty hangs on its copy and stands over it, once the join's
+// position corrections have drained and the same answer has stood a second. run: the containers
 // are laid before slot 1. join: they are laid and their patties glued before slot 1 is in. PASS: each patty glued on the
 // host is glued to the client's copy too and moved with it, and none is glued on the client alone. The host says
 // `rig: VERDICT open_container PASS|FAIL|INVALID`; a bound says INVALID only. Red: open_container_off. Dev layer.
