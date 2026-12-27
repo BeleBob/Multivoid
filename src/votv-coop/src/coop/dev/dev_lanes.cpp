@@ -50,6 +50,7 @@
 #include "coop/dev/atv_spawn_drill.h"  // [dev] a runtime ATV reaches each client once
 #include "coop/dev/throw_drill.h"  // [dev] a thrown container keeps its contents on the host
 #include "coop/dev/garbage_rejoin_drill.h"  // [dev] a second join still cancels the garbage container's body
+#include "coop/dev/garbage_gun_drill.h"  // [dev] a client's garbage gun clump is made by the host
 #include "coop/dev/fall_drill.h"  // [dev] a falling host birth lands on the client where it lands on the host
 #include "coop/dev/remover_drill.h"  // [dev] the tool gun's remover pressed by a client
 #include "coop/dev/prop_act_drill.h"  // [dev] a client's take or use of a shared prop asks the host first
@@ -474,6 +475,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::radar_mods_drill::Tick(&session);  // [dev] the radar module drill (a latched flag read when off)
     coop::dev::throw_drill::Tick(&session);  // [dev] the throw drill (latched string compares when off)
     coop::dev::garbage_rejoin_drill::Tick(&session);  // [dev] the garbage rejoin drill (a latched bool read when off)
+    coop::dev::garbage_gun_drill::Tick(&session);  // [dev] the garbage gun drill (a latched enum read when off)
     coop::dev::atv_spawn_drill::Tick(&session);  // [dev] the ATV spawn drill (latched string compares when off)
     coop::dev::atv_health_drill::Tick(&session);  // [dev] the ATV health drill (a latched enum read when off)
     coop::dev::atv_eject_drill::Tick(&session);  // [dev] the ATV eject drill (a latched enum read when off)
