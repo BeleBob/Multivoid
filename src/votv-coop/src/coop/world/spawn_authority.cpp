@@ -122,6 +122,9 @@ UE_FACT_FN(kRowBeginPlayLaser, "spawn_authority", L"doohickeyLazer_C", L"Receive
 UE_FACT_FN(kRowBeginPlayFireball, "spawn_authority", L"fireball_C", L"ReceiveBeginPlay", Declared);
 UE_FACT_FN(kRowSpawnTotemWendussy, "spawn_authority", L"wendussy_C", L"spawnTotem", Declared);
 UE_FACT_FN(kRowDisappearWendussy, "spawn_authority", L"wendussy_C", L"disappear", Declared);
+// The shrimp ritual's spawner checks its shrimp against player 0 and spawns prop_argy, destroying them: a client's
+// tick spawned its own (coop/world/argy_spawner serves the host's the nearest player).
+UE_FACT_FN(kRowTickArgySpawner, "spawn_authority", L"NewBlueprint11_C", L"ReceiveTick", Declared);
 UE_FACT_FN(kRowRunCookier, "spawn_authority", L"cookier_C", L"Run", Declared);
 UE_FACT_FN(kRowRunTriggerCookier, "spawn_authority", L"cookier_C", L"runTrigger", Declared);
 // The Kerfus haunting: kerfusPossessor_C's 1800-2000 s timer calls possssss, which possesses every Kerfus and may dig a
@@ -284,6 +287,7 @@ constexpr Row kRows[] = {
     {&kRowBeginPlayFireball,              "fireball.ReceiveBeginPlay"},
     {&kRowSpawnTotemWendussy,             "wendussy.spawnTotem"},
     {&kRowDisappearWendussy,              "wendussy.disappear", /*mirrorsOnly=*/true},
+    {&kRowTickArgySpawner,                "argySpawner.ReceiveTick"},
     // A save taken in the Cookier's walk runs it on at its load: a joiner's own Cookier would walk beside the host's copy
     // (coop/world/cookier_sync).
     {&kRowRunCookier,                     "cookier.run"},
@@ -388,6 +392,8 @@ bool LeftOutByRedArm(const char* tag) {
     if (strikeArm && std::strcmp(tag, "outsideChurch.fireLightningAtPlayer") == 0) return true;
     static const bool erieArm = coop::config::ResolveFlag(::coop::config_registry::rows::erie_rows_off);
     if (erieArm && std::strncmp(tag, "erie", 4) == 0) return true;
+    static const bool argyArm = coop::config::ResolveEnum(::coop::config_registry::rows::argy_drill) == "no_row";
+    if (argyArm && std::strcmp(tag, "argySpawner.ReceiveTick") == 0) return true;
     return (creatureArm && (creatureRow || fixtureRow)) || (fieldArm && fixtureRow) || (mannequinArm && mannequinRow) ||
            (mushroomArm == "no_spawner_row" && mushroomSpawnerRow) || (mushroomArm == "no_spore_row" && mushroomSporeRow) ||
            (tardisArm && tardisRow);
