@@ -206,6 +206,9 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::AtvPartIntent:
     case ReliableKind::AtvSpawnAsk:
     case ReliableKind::PryAsk:
+    case ReliableKind::WireAsk:
+    case ReliableKind::WireCut:  // a client's own cut; the host's are its own
+    case ReliableKind::WirePulse:
     case ReliableKind::VelocityStickAsk:
     case ReliableKind::ChildPropHitAsk:
     case ReliableKind::PumpkinTakeAsk:
@@ -319,6 +322,9 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PrinterModelRow: // the file the host made of its printer model: no client authors a row
     case ReliableKind::SkinRow:       // the skin file the host gives out: no client authors a row
     case ReliableKind::WorldSpeed:    // the host's world speed, a time clock's
+    case ReliableKind::WireBorn:
+    case ReliableKind::WirePower:
+    case ReliableKind::WireSwitchState:
     case ReliableKind::WindowDraw:    // the host's numbered draw of its window: no client authors one
     case ReliableKind::LakeGlowState: // the host's lake glow
     case ReliableKind::Ping:          // the host's mark for everybody: a client's copy is a forged ping

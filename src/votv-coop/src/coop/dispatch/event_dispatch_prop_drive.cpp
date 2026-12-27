@@ -38,6 +38,7 @@
 #include "coop/props/container_break.h"
 #include "coop/world/ground_hose_sync.h"
 #include "coop/world/spill_sync.h"
+#include "coop/props/wire_sync.h"  // a wire, its circuit and its parts, the host's
 #include "coop/props/craft_sync.h"
 #include "coop/props/chip_scrap_sync.h"
 #include "coop/world/spawner_roll_intent.h"
@@ -576,6 +577,54 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         coop::prop_pry_host::OnAsk(session, p, static_cast<uint8_t>(msg.senderPeerSlot));
+        break;
+    }
+    case net::ReliableKind::WireAsk: {
+        // CLIENT->HOST a wire its player drew (coop/props/wire_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WireAskPayload)) break;
+        net::WireAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireBorn: {
+        // HOST->ALL a wire the host's world has (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireBornPayload)) break;
+        net::WireBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnBorn(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireCut: {
+        // CLIENT->HOST a cut, HOST->ALL a wire lost (coop/props/wire_sync).
+        if (msg.payloadLen != sizeof(net::WireCutPayload)) break;
+        net::WireCutPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnCut(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WirePulse: {
+        // CLIENT->HOST a spark, a held spark, a button press or a switch flip (coop/props/wire_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WirePulsePayload)) break;
+        net::WirePulsePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnPulse(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WirePower: {
+        // HOST->ALL wire parts on or off (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WirePowerPayload)) break;
+        net::WirePowerPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnPower(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireSwitchState: {
+        // HOST->ALL a wire switch's `active` (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchStatePayload)) break;
+        net::WireSwitchStatePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnSwitchState(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::DoorDentState: {

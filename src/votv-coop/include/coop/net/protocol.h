@@ -1955,6 +1955,26 @@ enum class ReliableKind : uint16_t {
     // totals. Never relayed: the host judges each row, applies it to its own and its PhotoProgressState answers. Late join:
     // none. BlobChunkPayload, the rows of coop/photo/photo_progress_wire.
     PhotoProgressAsk = 653,
+    // CLIENT->HOST a wire this client's player drew (coop/props/wire_sync): its two ends, which the host makes it from.
+    // Never relayed; not pre-world. WireAskPayload.
+    WireAsk = 657,
+    // HOST->ALL a wire the host's world has, its save key and its two ends (coop/props/wire_sync): every peer makes its
+    // copy, a joiner every wire made this session. Not pre-world. WireBornPayload.
+    WireBorn = 658,
+    // CLIENT->HOST a wire this client's player cut, HOST->ALL a wire the host's world lost (coop/props/wire_sync), by its
+    // save key. Not pre-world. WireCutPayload.
+    WireCut = 659,
+    // CLIENT->HOST this client's player's spark on a wire or a wire part, its spark held there or let go, or its press
+    // of a wire button (coop/props/wire_sync): the host runs it in its circuit. Never relayed; not pre-world.
+    // WirePulsePayload.
+    WirePulse = 660,
+    // HOST->ALL the wire parts its circuits turned on or off (coop/props/wire_sync): every client shows their light,
+    // sound and effects. Not pre-world. WirePowerPayload.
+    WirePower = 661,
+    // HOST->ALL a wire switch's `active` (coop/props/wire_sync), where its own action menu ends on the host, a refused
+    // ask's answer to its asker alone, and every switch to a joiner: each copy flips by its own action. Not pre-world.
+    // WireSwitchStatePayload.
+    WireSwitchState = 662,
     // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
@@ -6843,6 +6863,84 @@ struct FileDenyPayload {
     uint8_t why;   // a FileDenyWhy, 0..kFileDenyWhyMax
 };
 static_assert(sizeof(FileDenyPayload) == 34, "FileDenyPayload must be 34 bytes");
+
+// One end of a wire (coop/props/wire_sync): what it is on (kind 1 a prop, 2 a building piece, by eid; 3 another wire,
+// by save key), which of that wire's ends (comp 1 its first, 2 its second; 0 for a prop's or piece's body), and where,
+// in the actor's own frame.
+inline constexpr uint8_t kWireEndProp = 1, kWireEndBuilding = 2, kWireEndWire = 3;
+inline constexpr int kWireKeyChars = 32;
+struct WireEnd {
+    uint8_t kind;
+    uint8_t comp;
+    uint8_t _pad[2];
+    uint32_t eid;
+    float rel[3];
+    char key[kWireKeyChars];
+};
+static_assert(sizeof(WireEnd) == 52, "WireEnd must be 52 bytes");
+
+// A wire a client's player drew (WireAsk): its ends, and the client's number for its own copy.
+struct WireAskPayload {
+    uint16_t nonce;
+    uint8_t _pad[2];
+    WireEnd a;
+    WireEnd b;
+};
+static_assert(sizeof(WireAskPayload) == 108, "WireAskPayload must be 108 bytes");
+
+// A wire the host's world has (WireBorn): its save key and ends, the slot whose ask made it (0xFF for none) with that
+// ask's number, and whether it goes to a joiner.
+struct WireBornPayload {
+    uint8_t asker;
+    uint8_t join;
+    uint16_t nonce;
+    char key[kWireKeyChars];
+    WireEnd a;
+    WireEnd b;
+};
+static_assert(sizeof(WireBornPayload) == 140, "WireBornPayload must be 140 bytes");
+
+// A wire cut or lost (WireCut), by its save key.
+struct WireCutPayload {
+    char key[kWireKeyChars];
+};
+static_assert(sizeof(WireCutPayload) == 32, "WireCutPayload must be 32 bytes");
+
+// A client's spark or press (WirePulse): mode 0 a spark on a wire (by key), 1 a spark on a wire part (by eid), 2 a
+// spark held on a wire or part (by key or eid), 3 that spark let go, 4 a press of a wire button (by eid), 5 a flip of
+// a wire switch (by eid) to `on`, the state the press would make. A receiver refuses a mode past kWirePulseLast, an
+// `on` past 1 or a pad that is not zero.
+inline constexpr uint8_t kWirePulseWire = 0, kWirePulsePart = 1, kWirePulseHold = 2, kWirePulseLetGo = 3,
+                         kWirePulseButton = 4, kWirePulseSwitch = 5, kWirePulseLast = 5;
+struct WirePulsePayload {
+    uint8_t mode;
+    uint8_t on;
+    uint8_t _pad[2];
+    uint32_t eid;
+    char key[kWireKeyChars];
+};
+static_assert(sizeof(WirePulsePayload) == 40, "WirePulsePayload must be 40 bytes");
+
+// The wire parts the host's circuits turned on or off (WirePower), up to kWirePowerMax a message.
+inline constexpr int kWirePowerMax = 32;
+struct WirePowerPayload {
+    uint8_t n;
+    uint8_t _pad[3];
+    uint32_t eid[kWirePowerMax];
+    uint8_t on[kWirePowerMax];
+};
+static_assert(sizeof(WirePowerPayload) == 164, "WirePowerPayload must be 164 bytes");
+
+// A wire switch's `active` (WireSwitchState): the switch's element id, and the state it holds.
+struct WireSwitchStatePayload {
+    uint32_t eid;
+    uint8_t on;
+    uint8_t _pad[3];
+};
+static_assert(sizeof(WireSwitchStatePayload) == 8, "WireSwitchStatePayload must be 8 bytes");
+
+static_assert(sizeof(WireBornPayload) <= 256 - 20 - 8 && sizeof(WirePowerPayload) <= 256 - 20 - 8,
+              "the wire payloads must fit in one reliable datagram (kMaxReliablePayload)");
 
 #pragma pack(pop)
 

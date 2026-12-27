@@ -32,6 +32,7 @@
 #include "coop/props/roomba_sync.h"  // OnBound: a cleaner copy bound after the host sent its state takes the state here
 #include "coop/props/miner_sync.h"  // OnBound: a mining rig copy bound after the host sent its state takes the state here
 #include "coop/props/bucket_sync.h"  // OnBound: a bucket or bag copy bound after the host sent its row takes the row here
+#include "coop/props/wire_sync.h"  // OnBound: a wire, switch or part held for a copy not bound yet
 #include "coop/props/dingus_sync.h"  // OnBound: a dingus copy bound under a found key is marked found
 #include "coop/world/bury/bury_client.h"  // OnPropBound: a grab mound waits for its prop's copy
 #include "coop/props/prop_drive_host.h"    // OverrideClientSyncer: a release that writes the copy ends a client's row on it
@@ -559,6 +560,7 @@ void RegisterPropMirror(coop::element::ElementId eid,
         coop::roll_bound::OnBound(static_cast<uint32_t>(eid), actor);  // a guest's lay under way learns its dropped roll's id
         coop::drive_payload_sync::OnBound(static_cast<uint32_t>(eid), actor, senderSlot);  // a data drive's row, by its author
         coop::walker_state_client::OnBound(actor, key);  // a walker copy takes the host's held pose and hunt
+        coop::wire_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a wire switch's held state, a part's look, a wire's end
         coop::prop_act_state::Retry(actor, static_cast<uint32_t>(eid));  // a state family copy takes the state held for it
         coop::roomba_sync::OnBound(static_cast<uint32_t>(eid), actor, cls.c_str());  // a cleaner copy joins the brush list and takes its held state
         coop::miner_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a mining rig copy takes the state the host sent before it was here

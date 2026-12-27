@@ -206,6 +206,9 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"grime_oil_C",                // the oil prank's stains, minted by its spawners (oilStainSpawn_C)
     L"halloweenPumpkin_C",         // the Halloween mode's pumpkins, minted by its master at a world's start: enrolled after
                                    // the mint (coop/world/halloween_sync)
+    L"arirGun_shoot_C",            // a wire gun's shots, minted by its wirePass (prop_wireComponent_rozgun_C); a held
+    L"tentacleBallShot_C",         //   arir gun's own shot is a bytecode spawn no source row names, which this list
+    L"kavotiaShot_C",              //   never reaches
 };
 inline constexpr size_t kWorldActorAllowlistSize =
     sizeof(kWorldActorAllowlist) / sizeof(kWorldActorAllowlist[0]);
