@@ -86,6 +86,7 @@
 #include "coop/dev/pc_parts_drill.h"  // [dev] the drill of the computer's loose parts on two players
 #include "coop/dev/laptop_tab_drill.h"  // [dev] everyone sees the tab the PC's user is on, judged on the viewing peer
 #include "coop/dev/explosion_drill.h"  // [dev] the explosion lane's drill: dissolve, apply, coast, malformed spawns
+#include "coop/dev/prop_blast_drill.h"  // [dev] a shared prop's own blast on a client is asked of the host
 #include "coop/dev/octa_drill.h"  // [dev] the Geom Octa lane's drill: the host's births and the Octa's measured liveness
 #include "coop/dev/fire_ignite_drill.h"  // [dev] a client's light on a salt rocket is performed by the host and flown
 #include "coop/dev/cord_drill.h"  // [dev] cords plugged on both peers, judged by the host's word
@@ -491,6 +492,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::pc_parts_drill::Tick(&session);  // [dev] the loose parts' drill (a latched enum read when off)
     coop::dev::laptop_tab_drill::Tick(&session);  // [dev] the PC tab drill (a latched string compare when off)
     coop::dev::explosion_drill::Tick(&session);  // [dev] the explosion lane's drill: dissolve's world half, the other arms' ticks (a latched string compare when off)
+    coop::dev::prop_blast_drill::Tick(&session);  // [dev] the shared prop blast drill (a latched read when off)
     coop::dev::octa_drill::Tick(&session);  // [dev] the Geom Octa drill (a latched string compare when off)
     coop::dev::fire_ignite_drill::Tick();  // [dev] the salt rocket ignite drill (a latched enum read when off)
     coop::dev::cord_drill::Tick();  // [dev] the cord drill (a latched read when off)
