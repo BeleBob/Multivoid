@@ -193,7 +193,7 @@ same folder inside the manager's profile):
 - `multivoid.ini`, your settings, with `multivoid.ini.example` beside it;
 - `multivoid_identity.key`, your [player key](#your-player-key);
 - `multivoid_servers`, your hosted servers, each with its bans, mutes, rights and action log;
-- `coop_players`, what the players you hosted carried, one folder per save;
+- `coop_players`, what the players you hosted carried and each save's paid awards, one folder per save;
 - `multivoid-players.txt`, the players you have seen, and `content_servers.txt`, your answers about
   what servers offer to download;
 - downloaded custom content (`content`), skin pictures (`skin_thumbs`) and `multivoid_thanks.txt`.

@@ -306,3 +306,5 @@
 #include "coop/config/config_registry_rows_dev_sat_box.inc"
 // The drill of a name changed during a session, and its red: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rename.inc"
+// The ATM and award drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_atm.inc"

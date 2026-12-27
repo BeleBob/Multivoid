@@ -110,8 +110,12 @@ sets::Slots Stored() {
     return at;
 }
 
-// The folder of one slot's set, empty if a piece is missing.
-fs::path SlotDir(const std::wstring& slot) { return sets::Dir(Stored(), slot); }
+}  // namespace
+
+// <mod data dir>/coop_players/<slot>: the folder of a save slot's host-side files, empty if a piece is missing. Any thread.
+std::filesystem::path SlotDir(const std::wstring& slot) { return sets::Dir(Stored(), slot); }
+
+namespace {
 
 // <the slot's folder>/<guid>.json, empty if any piece is missing.
 fs::path PlayerFilePath(const std::string& guid) {
