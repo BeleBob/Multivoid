@@ -202,6 +202,7 @@
 #include "coop/dev/open_container_drill.h"  // [dev] what an open container holds rides it on every machine
 #include "coop/dev/fake_trigger_drill.h"  // [dev] a client's fakeGrays trigger breaks the host's server
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain rains on every player
+#include "coop/dev/shrimp_drill.h"  // [dev] the Arirals' shrimp eater leaves a shrimp a client is near or watching
 #include "coop/dev/join_pose_drill.h"  // [dev] a joiner is seen while the host streams births
 #include "coop/dev/look_drill.h"  // [dev] a Gray and a scout ball look and sound on a client
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
@@ -440,6 +441,7 @@ void EndSession() {
     coop::dev::open_container_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::fake_trigger_drill::OnDisconnect();  // [dev] back to the first step, the walk ended
     coop::dev::flesh_rain_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::shrimp_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::join_pose_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::look_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::wisp_zap_drill::OnDisconnect();  // [dev] back to the first step

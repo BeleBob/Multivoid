@@ -482,6 +482,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/chamber_drill.cpp
     src/coop/dev/fake_trigger_drill.cpp
     src/coop/dev/flesh_rain_drill.cpp
+    src/coop/dev/shrimp_drill.cpp
     src/coop/dev/salt_drill.cpp
     src/coop/dev/cookier_drill.cpp
     src/coop/dev/open_container_drill.cpp
