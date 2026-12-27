@@ -109,7 +109,7 @@ sg::Verdict OnBornPre(const sg::Call& c) {
         g_known.push_back({c.object, R::InternalIndexOf(c.object), 0, false, false, false});
     }
     if (!Is(N::Role::Client)) return sg::Verdict::Run;
-    if (!WA::IsMaterializingMirror()) g_look = true;
+    if (WA::MaterializingEid() == 0) g_look = true;
     return sg::Verdict::Cancel;
 }
 
@@ -181,7 +181,7 @@ void Settle() {
         if (!WA::IsInstalled() || !coop::host_world_settle::Settled()) return;
         for (void* d : D::Droppers()) {
             KnownOf(d);
-            WA::HostEnrollExSpawn(d);
+            WA::HostEnroll(d);
         }
     } else if (Is(N::Role::Client)) {
         for (void* d : D::Droppers())
