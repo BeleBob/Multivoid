@@ -61,7 +61,8 @@ enum class Tag : uint16_t {
     kDeadBody = 44,      // the dead body drill: the step words, the word in the low byte and the sender's slot above it
     kEnds = 45,          // the end drill: each step's word in the low byte, its value (an id, a number or flags) above it
     kServerAlert = 46,  // the server alert drill: the host's word behind its cue, each client's word on its console's alarm
-    kCount = 47,
+    kRadarMods = 47,    // the radar module drill: the host's plug and pull words, the clients' judgements of their copies
+    kCount = 48,
 };
 
 // kGrime's tokens: the client's last stroke is made and every ask it sent is ahead of this marker on the ordered stream
