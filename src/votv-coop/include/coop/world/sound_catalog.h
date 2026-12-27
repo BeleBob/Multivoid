@@ -4,7 +4,7 @@
 // An entry is every distinct sound the game's `list_physSound` table names in its impact column (what a melee hit plays
 // for the struck material), plus the vent knocker's knock, the church's bell, a lightning analyzer's spark, a scrubbed
 // grime decal's squelch and the sounds a hand item plays to its own player alone (a mop's or a sponge's dip, a
-// bucket's scoop, its water thrown out, its fuel poured, the effect items' fire sound), and the sounds a player's body
+// bucket's scoop, its water thrown out, its fuel poured, the effect items' fire sound, a tool's use), and the sounds a player's body
 // plays to that player alone (a fall, a hurt, drowning, burning). The entries are sorted by
 // path, so the order is the same on every peer whatever order the game's table stores its rows in, and a peer's table
 // is identified by a digest of the paths (FNV-1a over the sorted paths joined by newlines): a receiver whose own digest
@@ -28,7 +28,7 @@ enum Caller : uint8_t {
     kKnock  = 2,   // kocker_C::knock: the vent knocker, an actor of the host's world
     kBell   = 4,   // church_C's bell, an actor of the host's world
     kGrime  = 8,   // grime_C's clean: a scrubbed decal's squelch, from the machine whose player cleaned it
-    kHand   = 16,  // a held item's PlaySound2D (cleaning, an effect item's fire), sent placed at its player, from its machine
+    kHand   = 16,  // a held item's PlaySound2D (cleaning, an effect item's fire, a tool's use), sent placed at its player, from its machine
     kSpark  = 32,  // lightningHeightAnalyzer_C's sparks, an actor of the host's world
     kBody   = 64,  // the player's own body's PlaySound2D (kBodySounds), sent placed at the player, from its machine
 };
@@ -52,7 +52,7 @@ bool Ready();
 uint32_t Digest();
 size_t   Size();
 
-// The 1-based index of the sound at `path`, or 0 when the table holds none (or is not built).
+// The 1-based index of the sound at `path`, in any case, or 0 when the table holds none (or is not built).
 uint16_t IndexOf(const std::wstring& path);
 
 // The entry at the 1-based `index`; nullptr for 0, past the table, or while it is not built.

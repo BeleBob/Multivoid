@@ -312,3 +312,5 @@
 #include "coop/config/config_registry_rows_dev_dropper.inc"
 // The sound relay's body-sound red arm: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_sound_body.inc"
+// The held tools' sounds' red arm: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_sound_tools.inc"
