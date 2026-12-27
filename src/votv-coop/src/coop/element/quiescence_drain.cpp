@@ -23,6 +23,7 @@
 #include "coop/config/config.h"           // ResolveFlag
 #include "coop/dev/pile_defer_drill.h"     // [dev] the pile deferral drill's give-up count
 #include "ue_wrap/engine/engine.h"
+#include "ue_wrap/engine/engine_attach.h"  // GetAttachParentActor: a correction's container goes first
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/actors/prop.h"
 #include "ue_wrap/core/reflection.h"
@@ -412,94 +413,115 @@ void SupersedePosCorrection(coop::element::ElementId eid, const char* by) {
     g_pendingPosCorrection.erase(it);
 }
 
+// One armed correction, by eid: applied or dropped (true), or left for a later pass (false). A prop glued inside a
+// container rides it, so the container's own correction goes first: snapping the prop and then its container would
+// move it a second time (the sender puts a container ahead of its contents; the map's unordered walk here can put
+// them the other way round). `depth` bounds the attach chain.
+bool ApplyPosCorrection(uint32_t eid, void* localPlayer, int depth) {
+    const auto it = g_pendingPosCorrection.find(eid);
+    if (it == g_pendingPosCorrection.end()) return true;
+    PendingPosCorrection& c = it->second;
+    coop::element::Element* el = coop::element::Registry::Get().Get(eid);
+    void* actor = el ? el->GetActor() : nullptr;
+    // IsLiveByIndex, never raw IsLive: a purge frees the bound actor's memory while the row
+    // lingers, and raw IsLive on the freed pointer can read true and snap freed memory.
+    if (!actor || !el || !R::IsLiveByIndex(actor, el->GetInternalIdx())) {
+        // Not bound yet: retry next drain, bounded. An eid that never becomes bindable must not
+        // pin HasPendingWork; the identity re-bind is the primary fix, this the backstop,
+        // dropped with a warning so a recurrence is visible.
+        if (++c.unresolvedPasses >= kMaxPosCorrectionPasses) {
+            UE_LOGW("[PILE-B3] CLIENT dropping pos-correction eid=%u host=(%.1f,%.1f,%.1f) after %d "
+                    "post-quiescence passes -- eid never bound a live native (re-bind found no candidate); "
+                    "accepting the divergence rather than pinning the 4 Hz drain (FPS-pin guard)",
+                    eid, c.x, c.y, c.z, c.unresolvedPasses);
+            g_pendingPosCorrection.erase(eid);
+            return true;
+        }
+        return false;
+    }
+    // A drive end newer than the context this correction was read under landed here after the arm:
+    // the end's pose is the newer one, so this is dropped, ahead of the held/driven deferral below.
+    if (c.hasCtx && coop::prop_drive_stream::IsCorrectionStale(eid, c.driveGen, c.driveOpen)) {
+        UE_LOGI("[PILE-B3] CLIENT pos-correction eid=%u gen=%u open=%u superseded -- a drive end newer than "
+                "it landed after the arm; not applied",
+                eid, static_cast<unsigned>(c.driveGen), static_cast<unsigned>(c.driveOpen));
+        g_pendingPosCorrection.erase(eid);
+        return true;
+    }
+    // Settled re-validation: the actor is live, but a grab or convert may have landed between
+    // the arm and this apply, in which case the eid now renders as a carried clump or a held
+    // prop, and SetActorLocation would fling the carried body to a ghost position. A picked-up
+    // rock is already destroyed, so the liveness check drops it; this is the pile and clump
+    // guard. Deferred under the shared bound, so a transient grab still gets its correction
+    // after release; dropped with a warning if it stays held past the cap.
+    if ((localPlayer && ue_wrap::engine::IsMainPlayerGrabbing(localPlayer, actor)) ||
+        coop::remote_prop::IsActorUnderAnyDrive(actor) || coop::prop_drive_stream::IsParked(actor)) {
+        if (++c.unresolvedPasses >= kMaxPosCorrectionPasses) {
+            UE_LOGW("[PILE-B3] CLIENT dropping pos-correction eid=%u -- actor stayed HELD/driven for %d "
+                    "passes (a grab/convert owns its position now); accepting the divergence over fighting "
+                    "the carry (snapping a carried clump would fling it to a ghost pos)",
+                    eid, c.unresolvedPasses);
+            g_pendingPosCorrection.erase(eid);
+            return true;
+        }
+        return false;
+    }
+    // The container's own correction goes first; `c` stands (erasing another entry invalidates no reference), and the
+    // snap of the container carries the glued actor with it, so the actor's own snap below lands it where the host has it.
+    constexpr int kMaxAttachChain = 8;
+    void* parent = nullptr;
+    if (depth < kMaxAttachChain && ue_wrap::engine::GetAttachParentActor(actor, parent) && parent) {
+        const uint32_t peid = static_cast<uint32_t>(coop::element::Registry::Get().EidForActor(parent));
+        if (peid && peid != eid && g_pendingPosCorrection.count(peid) > 0) {
+            if (!ApplyPosCorrection(peid, localPlayer, depth + 1)) return false;
+        }
+    }
+    const ue_wrap::FVector  loc{c.x, c.y, c.z};
+    const ue_wrap::FRotator rot{c.pitch, c.yaw, c.roll};
+    // A save-loaded chipPile native rests at Static mobility, where SetActorLocation silently
+    // does nothing (the call returns true and the actor never moves), so the root is forced
+    // Movable first. Kerfurs never needed this, since an NPC is Movable.
+    coop::prop_wire_parity::NoteCorrection(actor, loc, "snap-pos");
+    ue_wrap::engine::SetActorRootMovable(actor);
+    ue_wrap::engine::SetActorLocation(actor, loc);
+    if (c.hasRot) ue_wrap::engine::SetActorRotation(actor, rot);
+    // Then the host's stuck state, static, frozen and sleep, where it moved a keyed prop through a verb
+    // that changed them: the extinguisher it took off a mount is not frozen at its new place, and
+    // a sign it pried off its wall is not stuck there.
+    // A prop the host pried in the join window moves and takes this path too, but it also has its prop row (every keyed
+    // prop does), which carries the pry bit and the joints to its copy (prop_pry_sync::ConvergePried, in OnSpawn), so
+    // this correction, whose message has no field for them, converges none.
+    coop::prop_stick_sync::ConvergeStuck(actor, c.physFlags);
+    coop::prop_wire_parity::ConvergeStatic(actor, c.physFlags);
+    coop::prop_wire_parity::ConvergeFrozenSleep(actor, c.physFlags);
+    coop::copy_lock::HoldAtRest(actor);   // the correction took a lock off: a client's part of the computer is held again
+    ue_wrap::FVector got{};
+    if (!ue_wrap::engine::TryGetActorLocation(actor, got)) {
+        UE_LOGW("[PILE-B3] CLIENT pos-correction APPLIED eid=%u host=(%.1f,%.1f,%.1f) -- the location "
+                "read-back failed, so the drift is unknown", static_cast<unsigned>(eid), c.x, c.y, c.z);
+        g_pendingPosCorrection.erase(eid);
+        return true;
+    }
+    const float dx = got.X - c.x, dy = got.Y - c.y, dz = got.Z - c.z;
+    UE_LOGI("[PILE-B3] CLIENT pos-correction APPLIED eid=%u applied=(%.1f,%.1f,%.1f) host=(%.1f,%.1f,%.1f) "
+            "drift=%.2fcm -- join-window moved pile snapped to host pos (forced-Movable then teleport; "
+            "drift~0 confirms the snap took -- no interaction needed)",
+            static_cast<unsigned>(eid), got.X, got.Y, got.Z, c.x, c.y, c.z,
+            std::sqrt(dx * dx + dy * dy + dz * dz));
+    g_pendingPosCorrection.erase(eid);
+    return true;
+}
+
 void ApplyPendingPosCorrections() {
     if (g_pendingPosCorrection.empty()) return;  // game-thread only (the event_feed drain / the sweep), by contract
     // The local player, resolved once for the settled-skip below. A cold path.
     void* localPlayer = coop::players::Registry::Get().Local();
-    for (auto it = g_pendingPosCorrection.begin(); it != g_pendingPosCorrection.end(); ) {
-        const uint32_t eid = it->first;
-        PendingPosCorrection& c = it->second;
-        coop::element::Element* el = coop::element::Registry::Get().Get(eid);
-        void* actor = el ? el->GetActor() : nullptr;
-        // IsLiveByIndex, never raw IsLive: a purge frees the bound actor's memory while the row
-        // lingers, and raw IsLive on the freed pointer can read true and snap freed memory.
-        if (!actor || !el || !R::IsLiveByIndex(actor, el->GetInternalIdx())) {
-            // Not bound yet: retry next drain, bounded. An eid that never becomes bindable must not
-            // pin HasPendingWork; the identity re-bind is the primary fix, this the backstop,
-            // dropped with a warning so a recurrence is visible.
-            if (++c.unresolvedPasses >= kMaxPosCorrectionPasses) {
-                UE_LOGW("[PILE-B3] CLIENT dropping pos-correction eid=%u host=(%.1f,%.1f,%.1f) after %d "
-                        "post-quiescence passes -- eid never bound a live native (re-bind found no candidate); "
-                        "accepting the divergence rather than pinning the 4 Hz drain (FPS-pin guard)",
-                        eid, c.x, c.y, c.z, c.unresolvedPasses);
-                it = g_pendingPosCorrection.erase(it);
-                continue;
-            }
-            ++it;
-            continue;
-        }
-        // A drive end newer than the context this correction was read under landed here after the arm:
-        // the end's pose is the newer one, so this is dropped, ahead of the held/driven deferral below.
-        if (c.hasCtx && coop::prop_drive_stream::IsCorrectionStale(eid, c.driveGen, c.driveOpen)) {
-            UE_LOGI("[PILE-B3] CLIENT pos-correction eid=%u gen=%u open=%u superseded -- a drive end newer than "
-                    "it landed after the arm; not applied",
-                    eid, static_cast<unsigned>(c.driveGen), static_cast<unsigned>(c.driveOpen));
-            it = g_pendingPosCorrection.erase(it);
-            continue;
-        }
-        // Settled re-validation: the actor is live, but a grab or convert may have landed between
-        // the arm and this apply, in which case the eid now renders as a carried clump or a held
-        // prop, and SetActorLocation would fling the carried body to a ghost position. A picked-up
-        // rock is already destroyed, so the liveness check drops it; this is the pile and clump
-        // guard. Deferred under the shared bound, so a transient grab still gets its correction
-        // after release; dropped with a warning if it stays held past the cap.
-        if ((localPlayer && ue_wrap::engine::IsMainPlayerGrabbing(localPlayer, actor)) ||
-            coop::remote_prop::IsActorUnderAnyDrive(actor) || coop::prop_drive_stream::IsParked(actor)) {
-            if (++c.unresolvedPasses >= kMaxPosCorrectionPasses) {
-                UE_LOGW("[PILE-B3] CLIENT dropping pos-correction eid=%u -- actor stayed HELD/driven for %d "
-                        "passes (a grab/convert owns its position now); accepting the divergence over fighting "
-                        "the carry (snapping a carried clump would fling it to a ghost pos)",
-                        eid, c.unresolvedPasses);
-                it = g_pendingPosCorrection.erase(it);
-                continue;
-            }
-            ++it;
-            continue;
-        }
-        const ue_wrap::FVector  loc{c.x, c.y, c.z};
-        const ue_wrap::FRotator rot{c.pitch, c.yaw, c.roll};
-        // A save-loaded chipPile native rests at Static mobility, where SetActorLocation silently
-        // does nothing (the call returns true and the actor never moves), so the root is forced
-        // Movable first. Kerfurs never needed this, since an NPC is Movable.
-        coop::prop_wire_parity::NoteCorrection(actor, loc, "snap-pos");
-        ue_wrap::engine::SetActorRootMovable(actor);
-        ue_wrap::engine::SetActorLocation(actor, loc);
-        if (c.hasRot) ue_wrap::engine::SetActorRotation(actor, rot);
-        // Then the host's stuck state, static, frozen and sleep, where it moved a keyed prop through a verb
-        // that changed them: the extinguisher it took off a mount is not frozen at its new place, and
-        // a sign it pried off its wall is not stuck there.
-        // A prop the host pried in the join window moves and takes this path too, but it also has its prop row (every keyed
-        // prop does), which carries the pry bit and the joints to its copy (prop_pry_sync::ConvergePried, in OnSpawn), so
-        // this correction, whose message has no field for them, converges none.
-        coop::prop_stick_sync::ConvergeStuck(actor, c.physFlags);
-        coop::prop_wire_parity::ConvergeStatic(actor, c.physFlags);
-        coop::prop_wire_parity::ConvergeFrozenSleep(actor, c.physFlags);
-        coop::copy_lock::HoldAtRest(actor);   // the correction took a lock off: a client's part of the computer is held again
-        ue_wrap::FVector got{};
-        if (!ue_wrap::engine::TryGetActorLocation(actor, got)) {
-            UE_LOGW("[PILE-B3] CLIENT pos-correction APPLIED eid=%u host=(%.1f,%.1f,%.1f) -- the location "
-                    "read-back failed, so the drift is unknown", static_cast<unsigned>(eid), c.x, c.y, c.z);
-            it = g_pendingPosCorrection.erase(it);
-            continue;
-        }
-        const float dx = got.X - c.x, dy = got.Y - c.y, dz = got.Z - c.z;
-        UE_LOGI("[PILE-B3] CLIENT pos-correction APPLIED eid=%u applied=(%.1f,%.1f,%.1f) host=(%.1f,%.1f,%.1f) "
-                "drift=%.2fcm -- join-window moved pile snapped to host pos (forced-Movable then teleport; "
-                "drift~0 confirms the snap took -- no interaction needed)",
-                static_cast<unsigned>(eid), got.X, got.Y, got.Z, c.x, c.y, c.z,
-                std::sqrt(dx * dx + dy * dy + dz * dz));
-        it = g_pendingPosCorrection.erase(it);
-    }
+    // A snapshot of the eids: applying a container's correction from inside its prop's call erases another entry,
+    // which an iterator over the map would not survive.
+    std::vector<uint32_t> eids;
+    eids.reserve(g_pendingPosCorrection.size());
+    for (const auto& kv : g_pendingPosCorrection) eids.push_back(kv.first);
+    for (const uint32_t eid : eids) ApplyPosCorrection(eid, localPlayer, 0);
 }
 
 void EnsurePosCorrection(coop::element::ElementId eid, const ue_wrap::FVector& loc) {
