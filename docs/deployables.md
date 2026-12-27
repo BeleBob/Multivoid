@@ -99,6 +99,15 @@ answered, its copy the host's again) with red_judge (the host's judge off); join
 its ready edge, takes up the hose the save carries and lays a new one; the rejoined client must be laid the new hose, tied,
 and told the first gone) with red_join (the set is withheld).
 
+A garbage gun's clump (`prop_garbageClump_C`) has no key, so a client's shot landed on its own machine alone: the host
+never saw it and no other peer had it. The gun's left use (`prop_garbageGun_C.playerHandUse_LMB`) is watched on a client
+at the script gate: the clump that use made in front of its player is read for its start and speed, sent to the host as
+`GarbageShot` (`coop/props/garbage_gun_sync`), and removed on that client. The host takes the shot when its start lies
+within 6 m of the sender's body, and one shot a sender is at least 150 ms after the last; it makes the clump as the
+game's own would, and its birth crosses to every peer as any clump's does (`coop/props/clump_birth`). The host's own use
+stays the game's. A joiner sees the clump with the host's world `[RD]`. The drill (`coop/dev/garbage_gun_drill`) runs on
+the host and slot 1 with the red `garbage_gun_off`: `[?]` until its rig run.
+
 ## Who owns what
 
 | State | Owner | Shape |
@@ -109,6 +118,7 @@ and told the first gone) with red_join (the set is withheld).
 | an anchored hook taken back with the use key | the host | a client's pickup is asked of the host by the hook's save key; the taker's copy runs the game's pickup once the host has taken its hook away |
 | a garden hose being laid | the peer whose player lays it | not sent until it is finished |
 | a finished garden hose, its points and its two ends | the host | the hose's own save record; a client's change is a route the host checks |
+| a garbage gun's clump | the host | a client's left use sends its clump's start and speed; the host makes the clump within 6 m of the shooter's body and its birth crosses as any clump's; the host's own use runs here |
 
 ## Wire messages
 
@@ -121,6 +131,7 @@ and told the first gone) with red_join (the set is withheld).
 | `HookRetrieve` | a client to the host (op 0); the host to all (op 1) | an anchored hook's save key: a client's pickup of it; or that it is gone, however it ended, and whose pickup it was |
 | `GroundHoseState` | the host to all | a finished hose's own record, or its key when it went; chunked |
 | `GroundHoseIntent` | a client to the host | a hose its player finished or changed, as its record, or took up; chunked |
+| `GarbageShot` | a client to the host | a clump its garbage gun fired: its start and its speed |
 
 ## Late join
 
@@ -138,6 +149,7 @@ built reach a joiner only through the save.
 | A hook whose save key the wire cannot carry (over 31 characters), or that has none, is not taken on a client: the press is refused there. The lane's hooks carry 23; the game's own keys and the level's hook were not measured | `[?]` `coop/items/hook_retrieve` |
 | A garden hose reaches the others only once it is finished: while one player lays it, the others see the faucet without it. A sprinkler a hose ties is made static by the coil on the laying peer only | `[V]` `coop/world/ground_hose_sync` sends no laying hose; `prop_sprinkler_C`'s `connectHose` calls `setPropProps`, which the lane does not replay |
 | The drill lays hoses by their records and runs the cut by the hose's own `detachSprinkler`; a hose walked out with a coil, and a cut by grabbing the sprinkler, are not driven on the rig | `[?]` `harness/autotest/autotest_ground_hose.cpp` |
+| A garbage gun's shot beyond 6 m of the sender's body, or inside its 150 ms gap, is refused and makes nothing; the client's own clump has already gone, since the client removes it before the host's answer | `[RD]` `coop/props/garbage_gun_sync` |
 | A client's hook into the ATV ties the host's ATV against the client's puppet; whether the ATV lane's corrector carries that pull back to the client's copy is not measured | `[?]` `coop/items/hook_constraint` ties any keyed actor the bite resolves; `coop/interactables/atv_sync` corrects rather than parks |
 
 ## Code map
@@ -150,3 +162,4 @@ built reach a joiner only through the save.
 | the props a tie claims for the driven-prop channel | `coop/items/hook_prop_claim` |
 | an anchored hook taken back with the use key | `coop/items/hook_retrieve` |
 | the garden hose lane | `coop/world/ground_hose_sync`; the hose, its faucet and sprinkler `ue_wrap/actors/ground_hose` |
+| a garbage gun's clump | `coop/props/garbage_gun_sync`; `coop/dev/garbage_gun_drill` |

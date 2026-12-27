@@ -23,6 +23,7 @@
 #include "coop/creatures/kerfus_intent.h"  // CLIENT->HOST a Kerfus verb (on/off, fix the servers, pat)
 #include "coop/element/element.h"  // kInvalidId
 #include "coop/props/pack_trash_intent.h"  // CLIENT->HOST bagging of a pile or clump
+#include "coop/props/garbage_gun_sync.h"  // CLIENT->HOST a garbage gun's clump
 #include "coop/props/prop_act_host.h"  // CLIENT->HOST a take or use of a shared prop, and its commit
 #include "coop/props/prop_act_request.h"  // HOST->CLIENT its answer
 #include "coop/props/prop_drop_intent.h"  // CLIENT->HOST client-placed keyed prop
@@ -483,6 +484,25 @@ bool HandleIntentEvent(net::Session& session,
         coop::trash_channel::OnThrowIntent(session, p.eid, p.mode,
                                            ue_wrap::FVector{p.dirX, p.dirY, p.dirZ},
                                            static_cast<uint8_t>(msg.senderPeerSlot));
+        break;
+    }
+    case net::ReliableKind::GarbageShot: {  // CLIENT->HOST a clump its player's garbage gun fired
+        if (session.role() != net::Role::Host) {
+            UE_LOGW("event_feed: GarbageShot received on a client -- dropping");
+            break;
+        }
+        if (msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers) {
+            UE_LOGW("event_feed: GarbageShot from invalid senderPeerSlot=%d -- dropping", msg.senderPeerSlot);
+            break;
+        }
+        if (msg.payloadLen != sizeof(net::GarbageShotPayload)) {
+            UE_LOGW("event_feed: GarbageShot payload size %zu != %zu", static_cast<size_t>(msg.payloadLen),
+                    sizeof(net::GarbageShotPayload));
+            break;
+        }
+        net::GarbageShotPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        coop::garbage_gun_sync::OnGarbageShot(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::PileResyncRequest:  // STAGED -- ID reserved, no sender or handler yet; the
