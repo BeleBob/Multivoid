@@ -9,4 +9,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/hill_roller_drill.cpp
     src/coop/dev/dreambase_drill.cpp
     src/coop/dev/halloween_drill.cpp
+    src/coop/dev/world_speed_drill.cpp
 )

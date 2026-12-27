@@ -1927,6 +1927,10 @@ enum class ReliableKind : uint16_t {
     // cancelled. The host judges the sender's body, reach and pace and runs the pumpkin's own take
     // (coop/world/halloween_sync). Never relayed; not pre-world. Late join: none, an ask is an act. PumpkinTakeAskPayload.
     PumpkinTakeAsk = 646,
+    // HOST->CLIENTS: the world's speed a time clock's timeline set on the host, or its wake put back
+    // (coop/world/world_speed_sync). Host authored: a client's copy is refused at the host's receive edge; never relayed;
+    // not pre-world. Late join: sent at the joiner's world-ready while the clock's speed stands. WorldSpeedPayload.
+    WorldSpeed = 647,
 };
 
 #pragma pack(push, 1)
@@ -4676,6 +4680,13 @@ struct WindowDrawPayload {
 };
 static_assert(sizeof(WindowDrawPayload) == 44, "WindowDrawPayload must be 44 bytes");
 static_assert(sizeof(WindowDrawPayload) <= 256 - 20 - 8, "WindowDrawPayload must fit in one reliable datagram");
+
+// The host's world speed (WorldSpeed): its global time dilation. The engine clamps one to at most 20.
+struct WorldSpeedPayload {
+    float speed;  // 4 -- the dilation, 1 the world's own
+};
+static_assert(sizeof(WorldSpeedPayload) == 4, "WorldSpeedPayload must be 4 bytes");
+inline constexpr float kWorldSpeedMax = 20.f;
 
 // A client's ask for the window's picture (WindowWant): the window's key, the same hash WindowDraw carries.
 struct WindowWantPayload {
