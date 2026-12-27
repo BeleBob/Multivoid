@@ -332,3 +332,5 @@
 #include "coop/config/config_registry_rows_dev_wisp_zap.inc"
 // The hill roller drill: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_hill_roller.inc"
+// The blade stick drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_velocity_stick.inc"
