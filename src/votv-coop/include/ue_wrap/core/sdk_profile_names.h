@@ -155,6 +155,9 @@ inline constexpr size_t kNpcAllowlistSize = sizeof(kNpcAllowlist) / sizeof(kNpcA
 // judged with the creatures' (coop/world/shared_births), and the list is disjoint from
 // kNpcAllowlist. Verified AActor/APawn in the CXX header dump; matched by name and kept curated.
 inline constexpr const wchar_t* kWorldActorAllowlist[] = {
+    L"ominousBunny_C",             // the Easter event's bunny (coop/world/easter_sync),
+    L"superHolyShitAngryBunny_C",  // the angry one,
+    L"doohickeyLazer_red_C",       // and its lasers
     L"ufoDropper_body_C",          // ufoDropper delivery saucer body (the gray "drop pod")
     L"ufoDropper_car_C",           // ufoDropper car variant
     L"ufoDropper_tank_C",          // ufoDropper tank variant (the graystank event's saucer)

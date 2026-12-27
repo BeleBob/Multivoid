@@ -288,6 +288,7 @@
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/walk_timer.h"  // per-sync [WALK-TIME] attribution (diagnostic)
 #include "coop/items/hotbar_icon_edge.h"
+#include "coop/world/easter_sync.h"  // the Easter event, the host's
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/prank_sync.h"         // the eventer's jumping alien, the host's show
 #include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins and their count, the host's
@@ -521,6 +522,7 @@ void Install(coop::net::Session& session) {
     // Grey out the client pause menu's Save button; a no-op on the host.
     coop::save_button_disable::Install(&session);
     coop::save_notice::Install(&session);  // the host's world saves: a chat line on every peer, the save animation on a client
+    coop::easter_sync::Install(&session);  // the Easter event: the rocket, the bunny and its eggs, the host's
     coop::fridge_knock_sync::Install(&session);  // the basement fridge's knocks are the host's
     coop::prank_sync::Install(&session);  // the jumping alien: its box, begin play and throw send its flag
     coop::halloween_sync::Install(&session);  // the Halloween mode's pumpkins and their count, the host's

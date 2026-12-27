@@ -261,6 +261,7 @@
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
 #include "coop/dev/salt_drill.h"  // [dev] the salt event's piles and dropped heart on every peer
 #include "coop/dev/possessor_drill.h"  // [dev] a client's kerfus possessor digs and possesses nothing
+#include "coop/dev/easter_drill.h"  // [dev] the Easter event, one event
 #include "coop/dev/screen_visit_drill.h"  // [dev] the main desk's visitors on every machine
 #include "coop/dev/child_prop_drill.h"  // [dev] a bunkhouse door breaks on every machine
 #include "coop/dev/jointed_damage_drill.h"  // [dev] a client's swing breaks the secret wall for everyone
@@ -439,6 +440,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::wisp_zap_drill::Tick(&session);  // [dev] the wisp zap drill (a single read when off)
     coop::dev::salt_drill::Tick(&session);  // [dev] the salt drill (a latched enum read when off)
     coop::dev::possessor_drill::Tick(&session);  // [dev] the possessor drill (a single read when off)
+    coop::dev::easter_drill::Tick(&session);  // [dev] the Easter drill (a latched read when off)
     coop::dev::screen_visit_drill::Tick(&session);  // [dev] the visitors drill (a latched read when off)
     coop::dev::child_prop_drill::Tick(&session);  // [dev] the bunkhouse door drill (a latched read when off)
     coop::dev::jointed_damage_drill::Tick(&session);  // [dev] the jointed damage drill (a latched read when off)

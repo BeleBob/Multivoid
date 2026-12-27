@@ -196,6 +196,7 @@
 #include "coop/world/ground_hose_sync.h"
 #include "coop/world/spill_sync.h"
 #include "coop/world/weather_sync.h"
+#include "coop/world/easter_sync.h"  // the Easter event, the host's
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/prank_sync.h"         // the jumping alien
 #include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins, the host's
@@ -412,6 +413,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::content_policy::offer::OnDisconnect();  // what the host offered, and the window about it
     coop::content_policy::host_list::OnDisconnect();  // the joiners owed the end of the list
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
+    coop::easter_sync::OnDisconnect();
     coop::fridge_knock_sync::OnDisconnect();
     coop::prank_sync::OnDisconnect();
     coop::halloween_sync::OnDisconnect();

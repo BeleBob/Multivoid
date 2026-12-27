@@ -207,6 +207,7 @@
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
 #include "coop/dev/salt_drill.h"  // [dev] the salt event's piles and dropped heart on every peer
 #include "coop/dev/possessor_drill.h"  // [dev] a client's kerfus possessor digs and possesses nothing
+#include "coop/dev/easter_drill.h"  // [dev] the Easter event, one event
 #include "coop/dev/screen_visit_drill.h"  // [dev] the main desk's visitors on every machine
 #include "coop/dev/child_prop_drill.h"  // [dev] a bunkhouse door breaks on every machine
 #include "coop/dev/jointed_damage_drill.h"  // [dev] a client's swing breaks the secret wall for everyone
@@ -445,6 +446,7 @@ void EndSession() {
     coop::dev::wisp_zap_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::salt_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::possessor_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::easter_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::screen_visit_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::child_prop_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::jointed_damage_drill::OnDisconnect();  // [dev] back to the first step

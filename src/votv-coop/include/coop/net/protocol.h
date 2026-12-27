@@ -1874,6 +1874,10 @@ enum class ReliableKind : uint16_t {
     // coop/player/hit_judge as any swing, and run through the prop's own addDamage. Never relayed; not pre-world.
     // ChildPropHitAskPayload.
     ChildPropHitAsk = 544,
+    // CLIENT->HOST: this client's player heard out a talk of the ominous bunny or gave it an egg; its own copy did nothing.
+    // The host judges the sender's body, reach and pace and runs the bunny's own body for it (coop/world/easter_sync).
+    // Never relayed; not pre-world. Late join: none, an ask is an act. EasterAskPayload.
+    EasterAsk = 555,
     // CLIENT->HOST: this player changed its name during the session: [u8 slot][u8 len][UTF-8 name]. The host checks it, gives
     // the name out as at the Join (coop/player/nickname_arbiter) at the pace of a skin change, and answers on the RosterRow,
     // which every client reads. A refused one is answered with the sender's own row. Never relayed; pre-world sendable. Late
@@ -2415,6 +2419,15 @@ struct PumpkinTakeAskPayload {
     uint32_t elementId;
 };
 static_assert(sizeof(PumpkinTakeAskPayload) == 4, "PumpkinTakeAskPayload must be 4 bytes");
+// A client's act on the ominous bunny (EasterAsk): the bunny's world-actor id, the egg's prop id for a give (else
+// element::kInvalidId) and easter_sync::Act.
+struct EasterAskPayload {
+    uint32_t bunny;
+    uint32_t egg;
+    uint8_t  act;
+    uint8_t  _pad[3];
+};
+static_assert(sizeof(EasterAskPayload) == 12, "EasterAskPayload must be 12 bytes");
 
 // A client's scoop of a trash pile (ChipScrapAsk): the pile's element id (element::kInvalidId, 0xFFFFFFFF, for a pile with
 // none) and its place. An id the host cannot resolve to a live pile is refused; only an ask with no id is found by place.
