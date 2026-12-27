@@ -191,6 +191,7 @@
 #include "coop/props/glowstick_sync.h"   // a glowstick stuck to a surface, on every peer
 #include "coop/interactables/generator_sync.h"   // a portable generator's fuel and on/off, the host's
 #include "coop/interactables/woodchipper_sync.h"
+#include "coop/player/chair_seat.h"      // a player sitting on a chair
 #include "coop/interactables/atv_gate.h"
 #include "coop/interactables/atv_host_sync.h"
 #include "coop/interactables/keypad_sync.h"
@@ -407,6 +408,7 @@ void Install(coop::net::Session& session) {
     coop::nick_color::Install(&session);  // nick-color announce path + local-slot mirror refresh
     coop::turbine_sync::Install(&session);  // wind-turbine facing/spin mirror (host-auth ~1 Hz)
     coop::woodchipper_sync::Install(&session);  // the host's woodchippers
+    coop::chair_seat::Install(&session);  // a player sitting on a chair
     coop::flood_sync::Install(&session);        // the basement's burst pipes and flood
     coop::atv_spawn_ask::Install(&session);     // a client's spawn-menu ATV, asked of the host
     coop::soltomia_sync::Install(&session);  // the garage Soltomia on every machine
@@ -634,6 +636,7 @@ void DisconnectSlot(coop::net::Session& session, int slot) {
     coop::bury_host::OnPeerLeft(slot);  // and the mound rows it was sent
     coop::voice_chat::OnDisconnectSlot(slot);  // drop the leaver's voice channel + icon state
     coop::puppet_hide::Forget(static_cast<uint8_t>(slot));  // the reasons its copy was hidden for end with it
+    coop::chair_seat::OnPeerLeft(slot);  // the chair it sat on is free
     coop::puppet_seat::Forget(static_cast<uint8_t>(slot));  // and the seat its body was held on
     coop::level_visit::OnPeerLeft(static_cast<uint8_t>(slot));  // and what its poses said of a visited map
     coop::sleep_sync::OnDisconnectForSlot(slot);  // the leaver's rest state back to awake, told to every client
@@ -676,7 +679,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:atv"}; coop::atv_passenger_judge::Tick(); coop::atv_passenger::Tick(); coop::atv_sync::Tick(); }  // ATV: the passenger seats first, so the stamps carry a freed one; the host judges its own seat and grab, a client asks the host; the syncer streams its pose (host+client)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:drone"}; coop::drone_sync::Tick(); }  // delivery drone: host streams transform / client suppresses tick + mirrors
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:turbine"}; coop::turbine_sync::Tick(); }  // wind turbines: host ~1 Hz driver-float poll / client deferred-apply retry
-    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:woodchipper"}; coop::woodchipper_sync::Tick(); coop::soltomia_sync::Tick(); coop::kerfur_dress_sync::Tick(); }  // woodchippers: the host's intents and its changed chippers, the burn read once a second / the client's held states; the Omega outfit lane flushes its refusal log
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:woodchipper"}; coop::woodchipper_sync::Tick(); coop::chair_seat::Tick(); coop::soltomia_sync::Tick(); coop::kerfur_dress_sync::Tick(); }  // woodchippers: the host's intents and its changed chippers, the burn read once a second / the client's held states; the chair seat lane; the Omega outfit lane flushes its refusal log
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:generator"}; coop::generator_sync::Tick(); }  // portable generators: the host serves its senders' intents and sends the changes its watches announced / the client retries the states it holds
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:chip_scrap"}; coop::chip_scrap_sync::Tick(); coop::erie_sync::Tick(); }  // a shovel's or rake's scoop: the host judges one queued ask a sender; the Erie family's standing world actors are enrolled once
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:glowstick"}; coop::glowstick_sync::Tick(); }  // a glowstick's stick: the sticks a player ended published, the waits for a struck prop retried

@@ -304,10 +304,10 @@ private:
     // own step every native stride, since the puppet's BP tick (where the game's accumulator lives)
     // is suppressed.
     coop::puppet_footsteps::Stride footsteps_{};
-    // The state bits (in air, ragdolled, burning), snapped on every SetTargetPose, never
-    // interpolated. ApplyToEngine drives the movement mode from bit 0: set is falling, clear is
-    // walking; the AnimBP reads no MovementMode (its foot IK lives in normalState's cached pose).
+    // The state bits (in air, ragdolled, burning), snapped on every SetTargetPose, never interpolated. ApplyToEngine
+    // drives the movement mode from bit 0: set is falling, clear is walking; the AnimBP reads no MovementMode.
     uint8_t          curStateBits_ = 0;
+    bool             chairPose_ = false;  // the AnimBP's seat pose as ApplyToEngine last set it for the seat bit (kStateBitSeated)
     // The ragdoll display. Its whole lifecycle (the wire-bit edge arming a rise, the first pose
     // packet completing it as the puppet's own body or the plush, the pose stream, the drive, the
     // teardown) lives in coop/player/peer_ragdoll.h; the glue here keys off its returns

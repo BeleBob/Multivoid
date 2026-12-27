@@ -140,6 +140,7 @@
 #include "coop/interactables/atv_spawn_ask.h"  // a client's spawn-menu ATV: the asks end with the session
 #include "coop/props/printer_sync.h"            // a 3D print and its printed object
 #include "coop/interactables/woodchipper_sync.h"
+#include "coop/player/chair_seat.h"
 #include "coop/interactables/atv_host_sync.h"
 #include "coop/interactables/keypad_sync.h"
 #include "coop/world/sky_sync.h"
@@ -347,6 +348,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::turbine_sync::OnDisconnect();
     coop::woodchipper_sync::OnDisconnect();
     coop::atv_host_sync::OnDisconnect();
+    coop::chair_seat::OnDisconnect();
     coop::flood_sync::OnDisconnect();
     coop::generator_sync::OnDisconnect();
     coop::atv_spawn_ask::OnDisconnect();  // the asks' pace and tally
