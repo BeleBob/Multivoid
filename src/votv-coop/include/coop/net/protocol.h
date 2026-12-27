@@ -1989,8 +1989,9 @@ enum class ReliableKind : uint16_t {
     PhotoProgressAsk = 653,
     // CLIENT->HOST: this client's own game ran an Anomalous entity's act that is the host's to run (its own copy is
     // cancelled): op 1, its dirt hole dug up the basalt pillar's buried stone at `x, y, z`; op 2, its player woke with
-    // the Christmas tree up (the Nisse). The host judges the sender's reach and runs the act on its own copy. Never
-    // relayed; not pre-world. Late join: none, an ask is an act. AnomalyAskPayload.
+    // the Christmas tree up (the Nisse); op 3, its Christmas tree's spawnGifts ran at a slept-through midnight, at the
+    // tree's place. The host judges the sender and runs the act on its own copy. Never relayed; not pre-world. Late
+    // join: none, an ask is an act. AnomalyAskPayload.
     AnomalyAsk = 658,
     // CLIENT->HOST its flamethrower's flame on or off, HOST->ALL a player's (coop/props/flame_sync): every other peer
     // shows it on its copy of that player's hand item; the fires are prop_act_fire_ask's. Not pre-world. FlameStatePayload.
@@ -6309,6 +6310,7 @@ static_assert(sizeof(FireflySpawnPayload) == 12, "FireflySpawnPayload must be 12
 // An Anomalous entity's act a client asks of the host (AnomalyAsk): which, and where.
 inline constexpr uint8_t kAnomalyAskDigPillar = 1;   // the basalt pillar's stone, dug up at the place
 inline constexpr uint8_t kAnomalyAskNisseWoken = 2;  // the sender woke with the Christmas tree up; the place is its body
+inline constexpr uint8_t kAnomalyAskXmasGifts = 3;   // the sender's tree was to spawn its gifts; the place is the tree's
 struct AnomalyAskPayload {
     uint8_t op;          // kAnomalyAsk*
     uint8_t pad[3];
