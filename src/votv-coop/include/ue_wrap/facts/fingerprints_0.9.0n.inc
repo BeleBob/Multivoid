@@ -677,6 +677,8 @@ inline constexpr RefFn kRefFns[] = {
     {L"prop_flag_c", L"intcoms_texturepickerapply", L"prop_flag_c.intcoms_texturepickerapply", 0x9cae09fff7d3c9f8ull, 0x70ddd6bfbaba49adull},
     {L"prop_flag_c", L"settex", L"prop_flag_c.settex", 0x6a2d5d90ab51fa2dull, 0x4428369c32bbfe7aull},
     {L"prop_flamethrower_c", L"fireray", L"prop_flamethrower_c.fireray", 0x6a2d5d90ab51fa2dull, 0x33a798791c80ed39ull},
+    {L"prop_flamethrower_c", L"playerhandrelease_lmb", L"prop_flamethrower_c.playerhandrelease_lmb", 0x5de5f12d89a97b5eull, 0x90019868584ec518ull},
+    {L"prop_flamethrower_c", L"playerhanduse_lmb", L"prop_flamethrower_c.playerhanduse_lmb", 0x5de5f12d89a97b5eull, 0x422d56b252a49a87ull},
     {L"prop_flare_c", L"bndevt__prop_flare_fire_k2node_componentboundevent_0_componentbeginoverlapsignature__delegatesignature", L"prop_flare_c.bndevt__prop_flare_fire_k2node_componentboundevent_0_componentbeginoverlapsignature__delegatesignature", 0x068571522f5f0453ull, 0x88513b305c40ed3dull},
     {L"prop_floorlamp_c", L"playerhanduse_rmb", L"prop_floorlamp_c.playerhanduse_rmb", 0x5de5f12d89a97b5eull, 0x6aa7809eea36eff2ull},
     {L"prop_floorlamp_c", L"upd", L"prop_floorlamp_c.upd", 0x6a2d5d90ab51fa2dull, 0xac1966877a02ed41ull},
