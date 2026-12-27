@@ -1168,6 +1168,11 @@ enum class ReliableKind : uint16_t {
     // AtvExplodeRequestPayload.
     AtvExplodeRequest = 191,
 
+    // CLIENT->HOST an explosion a shared prop's own graph made on this client (a barrel's or mine's break, a lithium's or
+    // a dingus's blast): the prop by its eid and the explosion as the host would send it (coop/world/explosion_sync). The
+    // host makes it if its own copy of the prop still stands. Never relayed; not pre-world. PropExplosionRequestPayload.
+    PropExplosionRequest = 646,
+
     // Host to a joining client: where an OPEN swinger lid rests on the host. The game saves nothing for a
     // swinger and the container lane's connect snapshot carries only open or closed, so a joiner's open lid
     // would sit at its hinge default; the host sends each open lid's place right after that snapshot, under the
@@ -6418,6 +6423,15 @@ struct ExplosionSpawnPayload {
 static_assert(sizeof(ExplosionSpawnPayload) == 72, "ExplosionSpawnPayload must be 72 bytes");
 static_assert(sizeof(ExplosionSpawnPayload) <= 256 - 20 - 8,
               "ExplosionSpawnPayload must fit in one reliable datagram");
+
+// A shared prop's explosion made on a client (PropExplosionRequest): the prop's eid and the explosion, as ExplosionSpawn.
+struct PropExplosionRequestPayload {
+    uint32_t eid;
+    ExplosionSpawnPayload blast;
+};
+static_assert(sizeof(PropExplosionRequestPayload) == 76, "PropExplosionRequestPayload must be 76 bytes");
+static_assert(sizeof(PropExplosionRequestPayload) <= 256 - 20 - 8,
+              "PropExplosionRequestPayload must fit in one reliable datagram");
 
 // An explosion a client's own player caused (ExplosionRequest), which the host performs.
 struct ExplosionRequestPayload {

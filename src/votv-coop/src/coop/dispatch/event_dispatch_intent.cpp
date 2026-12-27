@@ -31,6 +31,7 @@
 #include "coop/items/broom_stroke.h"
 #include "coop/comms/ping.h"  // CLIENT->HOST mark a spot; HOST->CLIENTS the mark
 #include "coop/world/explosion_request.h"  // CLIENT->HOST a shot and an explosion request, strictly checked and queued
+#include "coop/world/explosion_sync.h"  // CLIENT->HOST a shared prop's explosion, judged and made natively
 #include "coop/props/prop_act_fire_ask.h"  // CLIENT->HOST a light on a salt rocket, judged and performed on the host
 #include "coop/props/trash_channel.h"
 
@@ -265,6 +266,19 @@ bool HandleIntentEvent(net::Session& session,
             break;
         }
         coop::explosion_request::OnRequestReceived(static_cast<int>(msg.senderPeerSlot), msg.payload, msg.payloadLen);
+        break;
+    }
+    case net::ReliableKind::PropExplosionRequest: {
+        // CLIENT->HOST: a shared prop's explosion its graph made on that client (coop::explosion_sync). Never relayed.
+        if (session.role() != net::Role::Host) {
+            UE_LOGW("event_feed: PropExplosionRequest received on a client -- dropping");
+            break;
+        }
+        if (msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers) {
+            UE_LOGW("event_feed: PropExplosionRequest from invalid senderPeerSlot=%d -- dropping", msg.senderPeerSlot);
+            break;
+        }
+        coop::explosion_sync::OnPropRequest(static_cast<int>(msg.senderPeerSlot), msg.payload, msg.payloadLen);
         break;
     }
     case net::ReliableKind::AtvExplodeRequest: {

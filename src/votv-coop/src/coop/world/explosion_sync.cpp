@@ -10,6 +10,8 @@
 #include "coop/net/net_clock.h"
 #include "coop/net/protocol.h"
 #include "coop/net/session.h"
+#include "coop/player/players_registry.h"
+#include "coop/player/remote_player.h"
 #include "coop/shots/shot_cue.h"
 #include "coop/shots/shot_fire_body.h"
 #include "coop/world/explosion_parking.h"
@@ -18,6 +20,7 @@
 #include "coop/world/salt_rocket_ignite.h"
 #include "coop/world/spawn_authority.h"
 
+#include "ue_wrap/actors/prop.h"
 #include "ue_wrap/core/class_ready.h"
 #include "ue_wrap/core/game_thread.h"
 #include "ue_wrap/core/log.h"
@@ -38,6 +41,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <unordered_map>
 #include <vector>
 
 namespace coop::explosion_sync {
@@ -146,6 +150,28 @@ void DissolveShot(void* result) {
     });
 }
 
+// CLIENT: the explosions a shared prop's own graph made here, each held to its begin play.
+struct PropBlast {
+    void* actor;
+    int32_t index;
+    uint32_t eid;
+    uint64_t atMs;
+};
+std::vector<PropBlast> g_propBlasts;
+std::unordered_map<uint32_t, uint64_t> g_propAskAt;   // HOST: each prop's last request made
+uint64_t g_slotAskAt[coop::net::kMaxPeers] = {};   // HOST: each sender's
+
+// A mirror of the host's prop element (a shared prop), by its eid; 0 for anything else.
+uint32_t SharedPropEid(void* o) {
+    if (!o || !R::IsLive(o) || !ue_wrap::prop::IsDescendantOfProp(o)) return 0;
+    const coop::element::ElementId eid = coop::element::Registry::Get().EidForActor(o);
+    const coop::element::Element* const el =
+        eid != coop::element::kInvalidId ? coop::element::Registry::Get().Get(eid) : nullptr;
+    return el && el->IsMirror() && el->GetType() == coop::element::ElementType::Prop ? static_cast<uint32_t>(eid) : 0u;
+}
+
+bool BuildSpawn(void* actor, int classId, coop::net::ExplosionSpawnPayload& p);
+
 // Every Blueprint deferred spawn passes here: a null test, the shot lane's birth note (two flag tests while no gun's
 // fire body runs) and one client-session test. A host or single player stops there, or, while a rocket of its own gun is
 // cued and unspent, or when the host's birth line is on (one plain flag), tests the class (up to three pointer or name
@@ -165,6 +191,25 @@ void OnBirth(void* /*context*/, void* sourceObject, void* result) {
     // Both roles: a shot actor born inside this peer's own gun body is the shot's, on a host as on a client.
     if (coop::shots::OnBirth(sourceObject, result)) return DissolveShot(result);
     if (!coop::spawn_authority::IsActiveClientSession()) {
+        // HOST: a prop whose blast a client's request just made here goes off once: its own copy, set off by that blast's
+        // push a moment later, makes none of its own.
+        if (sourceObject && !g_propAskAt.empty()) {
+            const coop::element::ElementId eid = coop::element::Registry::Get().EidForActor(sourceObject);
+            const auto it = eid != coop::element::kInvalidId ? g_propAskAt.find(static_cast<uint32_t>(eid))
+                                                            : g_propAskAt.end();
+            bool byName = false;
+            if (it != g_propAskAt.end() && coop::net::NowMs() < it->second + 1500 &&
+                X::ClassIdOf(R::ClassOf(result), byName) >= 0) {
+                if (void** r = static_cast<void**>(UH::CurrentResult())) *r = nullptr;
+                const int32_t index = R::InternalIndexOf(result);
+                GT::Post([result, index] {
+                    if (R::IsLiveByIndex(result, index)) E::DestroyActor(result);
+                });
+                UE_LOGI("[EXPLOSION] HOST: prop eid=%u's own second blast dissolved (its requested one was made)",
+                        static_cast<unsigned>(eid));
+                return;
+            }
+        }
         // A blast born of a rocket or sticky bomb this host's own gun body fired ends that rocket's show copies and spends
         // the shot's entry. The class test is paid only while such a shot is cued and unspent.
         if (coop::shots::cue::WatchingOwnBlasts()) {
@@ -186,6 +231,19 @@ void OnBirth(void* /*context*/, void* sourceObject, void* result) {
     if (classId < 0) return;
     if (InLaneSpawnScope()) return;
     if (classId == static_cast<int>(X::Cls::Explosion)) coop::explosion_request::OnClientBirth(sourceObject, result);
+    // A shared prop's own explosion, no source kind of the request lane's: kept to its begin play, whose capture reads it
+    // and asks the host for it (OnCapturePre); the explosion itself never runs here.
+    static const bool s_propOff = coop::config::ResolveFlag(::coop::config_registry::rows::prop_blast_off);
+    if (!s_propOff) {
+        if (const uint32_t eid = SharedPropEid(sourceObject);
+            eid && ue_wrap::explosion_source::KindOfClass(R::ClassOf(sourceObject)) ==
+                       ue_wrap::explosion_source::Kind::None) {
+            g_propBlasts.push_back(PropBlast{result, R::InternalIndexOf(result), eid, coop::net::NowMs()});
+            UE_LOGI("[EXPLOSION] a shared prop's explosion here (src=%ls eid=%u): asked of the host at its begin play",
+                    R::ClassNameOf(sourceObject).c_str(), eid);
+            return;
+        }
+    }
     const int32_t index = R::InternalIndexOf(result);
     if (void** r = static_cast<void**>(UH::CurrentResult())) *r = nullptr;
     GT::Post([result, index] {
@@ -202,24 +260,11 @@ void OnBirth(void* /*context*/, void* sourceObject, void* result) {
             sourceObject ? R::ClassNameOf(sourceObject).c_str() : L"?", byName ? "name" : "class", where);
 }
 
-// The host's capture: at an explosion's begin-play, where the Blueprint's own writes are done, its class, transform
-// and parameters are built into an ExplosionSpawn. Always Run: the host's explosion is the game's own.
-SG::Verdict OnCapturePre(const SG::Call& c) {
-    auto* s = g_session.load(std::memory_order_acquire);
-    if (!c.object || !s || !s->connected() || s->role() != coop::net::Role::Host || !s->AnyWorldReadyPeer())
-        return SG::Verdict::Run;
-    bool byName = false;
-    const int classId = X::ClassIdOf(R::ClassOf(c.object), byName);
-    if (classId < 0) return SG::Verdict::Run;
-    coop::net::ExplosionSpawnPayload p{};
+// An explosion's class, transform and parameters, as an ExplosionSpawn carries them. False when the parameters or the
+// transform did not read.
+bool BuildSpawn(void* actor, int classId, coop::net::ExplosionSpawnPayload& p) {
     X::Params params{};
-    if (!X::ReadParams(c.object, params) || !X::ReadTransform(c.object, p.loc, p.rot, p.scale)) {
-        if (!g_captureReadLogged) {
-            g_captureReadLogged = true;
-            UE_LOGE("[EXPLOSION] host capture could not read an explosion's parameters or transform; it is not sent");
-        }
-        return SG::Verdict::Run;
-    }
+    if (!X::ReadParams(actor, params) || !X::ReadTransform(actor, p.loc, p.rot, p.scale)) return false;
     p.classId = static_cast<uint8_t>(classId);
     p.flags = static_cast<uint8_t>((params.ignoreWalls ? 1u : 0u) | (params.skipSetting ? 2u : 0u));
     p.objType = static_cast<uint8_t>(params.objType < 0 ? 0 : (params.objType > 255 ? 255 : params.objType));
@@ -231,7 +276,7 @@ SG::Verdict OnCapturePre(const SG::Call& c) {
     p.innerShake = params.innerShake;
     p.outerShake = params.outerShake;
     // The actor the blast must not hurt: an element by its id, else a server box by its own.
-    if (void* ignore = X::FirstIgnore(c.object)) {
+    if (void* ignore = X::FirstIgnore(actor)) {
         const coop::element::ElementId eid = coop::element::Registry::Get().EidForActor(ignore);
         if (eid != coop::element::kInvalidId) {
             p.ignoreKind = 1;
@@ -240,6 +285,56 @@ SG::Verdict OnCapturePre(const SG::Call& c) {
             p.ignoreKind = 2;
             p.ignoreId = box;
         }
+    }
+    return true;
+}
+
+// CLIENT: a held shared prop's explosion at its begin play: read, asked of the host, and never run here.
+SG::Verdict ClientPropBlastPre(coop::net::Session& s, void* actor) {
+    const uint64_t now = coop::net::NowMs();
+    for (size_t i = 0; i < g_propBlasts.size();) {
+        const PropBlast b = g_propBlasts[i];
+        const bool stale = now > b.atMs + 5000;
+        if (b.actor != actor && !stale) {
+            ++i;
+            continue;
+        }
+        g_propBlasts[i] = g_propBlasts.back();
+        g_propBlasts.pop_back();
+        if (b.actor != actor) continue;
+        bool byName = false;
+        coop::net::PropExplosionRequestPayload p{};
+        p.eid = b.eid;
+        const int classId = X::ClassIdOf(R::ClassOf(actor), byName);
+        if (classId >= 0 && BuildSpawn(actor, classId, p.blast))
+            s.SendReliable(coop::net::ReliableKind::PropExplosionRequest, &p, sizeof(p));
+        UE_LOGI("[EXPLOSION] a shared prop's explosion (eid=%u class=%d) asked of the host", b.eid, classId);
+        GT::Post([actor, index = b.index] {
+            if (R::IsLiveByIndex(actor, index)) E::DestroyActor(actor);
+        });
+        return SG::Verdict::Cancel;
+    }
+    return SG::Verdict::Run;
+}
+
+// The host's capture: at an explosion's begin-play, where the Blueprint's own writes are done, its class, transform
+// and parameters are built into an ExplosionSpawn. Always Run: the host's explosion is the game's own.
+SG::Verdict OnCapturePre(const SG::Call& c) {
+    auto* s = g_session.load(std::memory_order_acquire);
+    if (c.object && s && s->connected() && s->role() == coop::net::Role::Client && !g_propBlasts.empty())
+        return ClientPropBlastPre(*s, c.object);
+    if (!c.object || !s || !s->connected() || s->role() != coop::net::Role::Host || !s->AnyWorldReadyPeer())
+        return SG::Verdict::Run;
+    bool byName = false;
+    const int classId = X::ClassIdOf(R::ClassOf(c.object), byName);
+    if (classId < 0) return SG::Verdict::Run;
+    coop::net::ExplosionSpawnPayload p{};
+    if (!BuildSpawn(c.object, classId, p)) {
+        if (!g_captureReadLogged) {
+            g_captureReadLogged = true;
+            UE_LOGE("[EXPLOSION] host capture could not read an explosion's parameters or transform; it is not sent");
+        }
+        return SG::Verdict::Run;
     }
     ++g_counters.captured;
     // Declared divergence from MTA, which relays an explosion only to the players within MAX_EXPLOSION_SYNC_DISTANCE
@@ -327,6 +422,9 @@ void OnDisconnect() {
     X::Reset();
     g_lastWorld = nullptr;
     g_counters  = Counters{};
+    g_propBlasts.clear();
+    g_propAskAt.clear();
+    for (uint64_t& t : g_slotAskAt) t = 0;
     std::memset(g_dropLogged, 0, sizeof(g_dropLogged));
     g_captureReadLogged = false;
     g_sendFailLogged = false;
@@ -339,13 +437,8 @@ bool InLaneSpawnScope() { return t_laneScopeDepth > 0; }
 
 Counters GetCounters() { return g_counters; }
 
-bool OnSpawnReceived(const uint8_t* data, size_t len) {
-    coop::net::ExplosionSpawnPayload p{};
-    if (!data || len != sizeof(p)) {
-        Drop(DropReason::Length, "receive");
-        return false;
-    }
-    std::memcpy(&p, data, sizeof(p));
+// The checks every received explosion passes, a host's or a client's request alike.
+bool SpawnSane(const coop::net::ExplosionSpawnPayload& p) {
     if (p.classId >= static_cast<uint8_t>(X::Cls::Count)) {
         Drop(DropReason::Class, "receive");
         return false;
@@ -384,8 +477,64 @@ bool OnSpawnReceived(const uint8_t* data, size_t len) {
         Drop(DropReason::Range, "receive");
         return false;
     }
+    return true;
+}
+
+bool OnSpawnReceived(const uint8_t* data, size_t len) {
+    coop::net::ExplosionSpawnPayload p{};
+    if (!data || len != sizeof(p)) {
+        Drop(DropReason::Length, "receive");
+        return false;
+    }
+    std::memcpy(&p, data, sizeof(p));
+    if (!SpawnSane(p)) return false;
     GT::Post([p] { Apply(p); });
     return true;
+}
+
+// HOST: a client's shared prop's explosion. Its prop must stand here near the place (a prop already gone took its own
+// blast, the host's, with it), the sender's body within reach, and neither the prop nor the sender asked a moment ago.
+void OnPropRequest(int senderSlot, const uint8_t* data, size_t len) {
+    coop::net::PropExplosionRequestPayload p{};
+    if (!data || len != sizeof(p) || senderSlot < 1 || senderSlot >= static_cast<int>(coop::net::kMaxPeers)) return;
+    std::memcpy(&p, data, sizeof(p));
+    if (!SpawnSane(p.blast)) return;
+    const uint64_t now = coop::net::NowMs();
+    void* const src = coop::element::LivePropActor(static_cast<coop::element::ElementId>(p.eid));
+    coop::RemotePlayer* const rp = coop::players::Registry::Get().Puppet(static_cast<uint8_t>(senderSlot));
+    ue_wrap::FVector at{}, body{};
+    const auto dist2 = [&](const ue_wrap::FVector& a) {
+        const float dx = a.X - p.blast.loc[0], dy = a.Y - p.blast.loc[1], dz = a.Z - p.blast.loc[2];
+        return dx * dx + dy * dy + dz * dz;
+    };
+    const auto it = g_propAskAt.find(p.eid);
+    const char* why = !src ? "its prop is gone here"
+                      : !E::TryGetActorLocation(src, at) || dist2(at) > 600.f * 600.f
+                          ? "not at its prop"
+                      : !rp || !rp->valid() || !rp->GetActor() || !E::TryGetActorLocation(rp->GetActor(), body) ||
+                              dist2(body) > 8000.f * 8000.f
+                          ? "the sender is far"
+                      : it != g_propAskAt.end() && now < it->second + 2000 ? "its prop asked a moment ago"
+                      : g_slotAskAt[senderSlot] && now < g_slotAskAt[senderSlot] + 150 ? "too soon"
+                                                                                        : nullptr;
+    if (why) {
+        UE_LOGI("[EXPLOSION] HOST refused slot %d's prop explosion (eid=%u): %s", senderSlot, p.eid, why);
+        return;
+    }
+    g_propAskAt[p.eid] = now;
+    g_slotAskAt[senderSlot] = now;
+    const X::Cls cls = static_cast<X::Cls>(p.blast.classId);
+    if (!X::ResolveNow(cls)) return;
+    const X::Params params{p.blast.damage, p.blast.radius, p.blast.force, p.blast.fireStrength, p.blast.fireFuel,
+                           p.blast.innerShake, p.blast.outerShake, static_cast<int32_t>(p.blast.objType),
+                           (p.blast.flags & 1u) != 0, (p.blast.flags & 2u) != 0};
+    // The host's own: its capture sends it to every peer, the sender too. It spares its own prop (that copy's end is the
+    // sender's destroy), and a blast that copy makes of its own in the next moment is dissolved (OnBirth).
+    p.blast.ignoreKind = 1;
+    p.blast.ignoreId = p.eid;
+    void* const actor = X::SpawnDeferred(cls, p.blast.loc, p.blast.rot, p.blast.scale, params, IgnoreActorOf(p.blast));
+    UE_LOGI("[EXPLOSION] HOST made slot %d's prop explosion (eid=%u class=%u ok=%d)", senderSlot, p.eid,
+            static_cast<unsigned>(p.blast.classId), actor ? 1 : 0);
 }
 
 // MTA resolves the position against the client's copy of the origin and warps the victim back by the latency when
