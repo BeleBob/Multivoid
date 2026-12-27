@@ -178,8 +178,8 @@ bool HandleDevEvent(net::Session& session,
 // payload to the device's own module. A placed radio or TV (MediaDeviceState) is one kind both ways, so the module reads
 // the role and this checks the slot and the fields. A player's metal detector check (DetectorPulse) is also one kind both
 // ways, a client's to the host and the host's to the others: the module reads the role and the slot. A level building's own
-// prop (ChildPropBreak, ChildPropHitAsk), a client's take of a Halloween pumpkin (PumpkinTakeAsk) and its act on the ominous
-// bunny (EasterAsk) are checked here in full.
+// prop (ChildPropBreak, ChildPropHitAsk), a client's take of a Halloween pumpkin (PumpkinTakeAsk), its act on the ominous
+// bunny (EasterAsk) and the Antibreather cave's entrance rock (CaveRockState) are checked here in full.
 bool HandlePropDeviceEvent(net::Session& session,
                            const net::Session::ReliableMessage& msg);
 

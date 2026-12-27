@@ -272,6 +272,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::ChargerState:
     case ReliableKind::ChargerGive:
     case ReliableKind::AgravState:
+    case ReliableKind::CaveRockState:
     case ReliableKind::KerfurDressState:
     case ReliableKind::GeneratorState:
     case ReliableKind::PrintReply:

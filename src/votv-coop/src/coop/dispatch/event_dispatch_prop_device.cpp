@@ -7,8 +7,9 @@
 // placed radio or TV (MediaDeviceState, one
 // kind both ways), a player's metal detector check (DetectorPulse, one kind both ways: a client's to the host, the host's
 // to the others), a level building's own prop (ChildPropBreak, ChildPropHitAsk), a client's take of a Halloween pumpkin
-// (PumpkinTakeAsk) and its act on the ominous bunny (EasterAsk). Each case
-// validates at the trust boundary and hands off to its module. The switch below is the family's membership declaration; nothing re-lists it.
+// (PumpkinTakeAsk), its act on the ominous bunny (EasterAsk) and the Antibreather cave's entrance rock (CaveRockState).
+// Each case validates at the trust boundary and hands off to its module. The switch below is the family's membership
+// declaration; nothing re-lists it.
 // Family contract per coop/dispatch/event_dispatch.h: returns true iff msg.kind is in this family.
 
 #include "event_dispatch.h"  // co-located private header (src tree, not include/)
@@ -27,6 +28,7 @@
 #include "coop/props/fireext_sync.h"  // an extinguisher's thrust and a player's spray
 #include "coop/world/halloween_sync.h"  // a client's take of a Halloween pumpkin
 #include "coop/world/easter_sync.h"  // a client's act on the ominous bunny
+#include "coop/world/cave_rock_sync.h"  // the Antibreather cave's entrance rock, the host's
 #include "coop/world/media_device_sync.h"  // a placed radio's or TV's track and play state
 
 #include "ue_wrap/core/log.h"
@@ -260,6 +262,18 @@ bool HandlePropDeviceEvent(net::Session& session,
         }
         if (intent) ::coop::roomba_sync::OnIntent(msg.senderPeerSlot, p);
         else ::coop::roomba_sync::OnState(p);
+        break;
+    }
+    case net::ReliableKind::CaveRockState: {
+        // HOST->ALL: the Antibreather cave's entrance rock shut or open (coop/world/cave_rock_sync).
+        if (session.role() == net::Role::Host || msg.payloadLen < sizeof(net::CaveRockPayload)) {
+            UE_LOGW("event_feed: a cave rock state the wrong way or too short from slot %d -- dropping", msg.senderPeerSlot);
+            break;
+        }
+        net::CaveRockPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        if (p.closed > 1) break;
+        ::coop::cave_rock_sync::OnState(p);
         break;
     }
     case net::ReliableKind::GeneratorState:
