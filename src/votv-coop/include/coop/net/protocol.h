@@ -2119,28 +2119,28 @@ enum class ReliableKind : uint16_t {
     // (coop/interactables/tv_link_sync): the set by key, what was done, the play position it was done at, and for a
     // play the address as typed. The last address wins. Late join: the host sends each playing set's address and
     // position at the joiner's world-ready. TvLinkPayload.
-    TvLink = 696,
+    TvLink = 698,
     // HOST->ALL: a custom-colour Kerfur Omega's or Kerfus's colour, its `hsv` (coop/creatures/kerfur_color_sync). An
     // actor's colour when the host's picker applied one, when a kerfur changed form, and every one to a joiner; a client
     // writes it and repaints. Not pre-world. KerfurColorPayload. CLIENT->HOST: this client's player picked a colour for
     // one (the picker's colour, as the game's intComs_applyColor takes it); the host judges the reach and applies it on
     // its own copy, and its KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
-    KerfurColorState = 697,
-    KerfurColorIntent = 698,
+    KerfurColorState = 699,
+    KerfurColorIntent = 700,
     // CLIENT->HOST: a soap bar this client's player used on its sponge, one taken on its copy (coop/props/soap_sync).
     // Never relayed; not pre-world. SoapCountPayload, the count its copy has left.
-    SoapUseAsk = 699,
+    SoapUseAsk = 701,
     // HOST->ALL: a soap bar's count after a use, the host's or a client's it judged, or the host's count back to a refused
     // asker. Never relayed; not pre-world; a joiner reads it in the bar's record. SoapCountPayload.
-    SoapCount = 700,
+    SoapCount = 702,
     // CLIENT->HOST: the pour blobs this client's tipped bucket spawned in its world, their place and velocity, which the
     // host spawns itself (coop/props/bucket_pour). Never relayed; not pre-world. BucketPourAskPayload.
-    BucketPourAsk = 701,
+    BucketPourAsk = 696,
     // CLIENT->HOST: water a client's bucket took on its own -- the game's own fill while the bucket is carried, where the
     // host's rows pin the copy and the client's change would otherwise be overwritten within a tick (coop/props/bucket_sync,
     // from the pin). The host judges the sender (its body within reach of its copy) and writes the level on its own bucket,
     // which goes out as a BucketState row. Never relayed; not pre-world. BucketFillAskPayload.
-    BucketFillAsk = 702,
+    BucketFillAsk = 697,
 };
 
 #pragma pack(push, 1)
