@@ -362,3 +362,5 @@
 #include "coop/config/config_registry_rows_dev_alien_prank.inc"
 // The world speed drill and its reds: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_world_speed.inc"
+// The walkie-talkies' drills and the signal module's drill: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_walkie.inc"
