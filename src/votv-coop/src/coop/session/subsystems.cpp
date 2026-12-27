@@ -192,6 +192,8 @@
 #include "coop/creatures/gray_sync.h"   // the Grays' touch and ATV lockout on every machine
 #include "coop/props/shrimp_eater_authority.h"   // the Arirals eat a shrimp no player is near or watching
 #include "coop/world/agrav_sync.h"   // the Ariral's float, the host's
+#include "coop/props/wire_sync.h"
+#include "coop/props/joint_sync.h"
 #include "coop/interactables/atv_spawn_ask.h"  // a client's spawn-menu ATV, the host's to make
 #include "coop/world/soltomia_sync.h"   // the garage Soltomia on every machine
 #include "coop/creatures/kerfur_dress_sync.h"   // an Omega's outfit and its pat
@@ -443,6 +445,8 @@ void Install(coop::net::Session& session) {
     coop::gray_sync::Install(&session);  // the Grays' touch and ATV lockout on every machine
     coop::shrimp_eater_authority::Install(&session);  // the Arirals' shrimp eating
     coop::agrav_sync::Install(&session);        // the Ariral's float, the props it lifts on every peer
+    coop::wire_sync::Install(&session);
+    coop::joint_sync::Install(&session);
     coop::atv_spawn_ask::Install(&session);     // a client's spawn-menu ATV, asked of the host
     coop::soltomia_sync::Install(&session);  // the garage Soltomia on every machine
     coop::glowstick_sync::Install(&session);    // a glowstick's stick, through its record
@@ -728,6 +732,9 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:drone"}; coop::drone_sync::Tick(); }  // delivery drone: host streams transform / client suppresses tick + mirrors
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:turbine"}; coop::turbine_sync::Tick(); }  // wind turbines: host ~1 Hz driver-float poll / client deferred-apply retry
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:woodchipper"}; coop::woodchipper_sync::Tick(); coop::chair_seat::Tick(); coop::soltomia_sync::Tick(); coop::kerfur_dress_sync::Tick(); coop::firetank_sync::Tick(); coop::gray_sync::Tick(); coop::hexpillar_sync::Tick(); coop::nisse_sync::Tick(); coop::wolfgang_sync::Tick(); coop::birch_sync::Tick(); coop::shrimp_eater_authority::Tick(); }  // woodchippers: the host's intents and its changed chippers, the burn read once a second / the client's held states; the chair seat lane; the Omega outfit lane flushes its refusal log; the Arirals' shrimp eating
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:woodchipper"}; coop::woodchipper_sync::Tick(); coop::soltomia_sync::Tick(); coop::kerfur_dress_sync::Tick(); }  // woodchippers: the host's intents and its changed chippers, the burn read once a second / the client's held states; the Omega outfit lane flushes its refusal log
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:joint_sync"}; coop::joint_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:wire_sync"}; coop::wire_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:generator"}; coop::generator_sync::Tick(); }  // portable generators: the host serves its senders' intents and sends the changes its watches announced / the client retries the states it holds
     coop::agrav_sync::Tick();  // the host's watch of the float's bodies
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:chip_scrap"}; coop::chip_scrap_sync::Tick(); coop::erie_sync::Tick(); }  // a shovel's or rake's scoop: the host judges one queued ask a sender; the Erie family's standing world actors are enrolled once

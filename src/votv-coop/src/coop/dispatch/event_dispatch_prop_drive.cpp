@@ -14,6 +14,8 @@
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's
 #include "coop/props/doll_sync.h"  // a bunny doll: the host's, by its save key, on every peer
 #include "coop/props/flame_sync.h"        // a flamethrower's flame and a crank flashlight's crank, every player's
+#include "coop/props/wire_sync.h"  // a wire, its circuit and its parts, the host's
+#include "coop/props/joint_sync.h"  // a weld, a strut and a glue point, the host's
 #include "coop/items/item_contents.h"      // the host's count of a held item, set on its holder
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
 #include "coop/props/rdrone_sync.h"  // a remote drone's flight, switch and energy, the host's
@@ -531,6 +533,102 @@ bool HandlePropDriveEvent(net::Session& session,
             if (p.key.len > sizeof(p.key.data)) break;
             ::coop::camera_watch_sync::OnAsk(msg.senderPeerSlot, p);
         }
+        break;
+    }
+    case net::ReliableKind::WireAsk: {
+        // CLIENT->HOST a wire its player drew (coop/props/wire_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WireAskPayload)) break;
+        net::WireAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireBorn: {
+        // HOST->ALL a wire the host's world has (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireBornPayload)) break;
+        net::WireBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnBorn(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireCut: {
+        // CLIENT->HOST a cut, HOST->ALL a wire lost (coop/props/wire_sync).
+        if (msg.payloadLen != sizeof(net::WireCutPayload)) break;
+        net::WireCutPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnCut(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WirePulse: {
+        // CLIENT->HOST a spark, a held spark, a button press or a switch flip (coop/props/wire_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WirePulsePayload)) break;
+        net::WirePulsePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnPulse(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WirePower: {
+        // HOST->ALL wire parts on or off (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WirePowerPayload)) break;
+        net::WirePowerPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnPower(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WireSwitchState: {
+        // HOST->ALL a wire switch's `active` (coop/props/wire_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchPayload)) break;
+        net::WireSwitchPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::wire_sync::OnSwitchState(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WeldAsk: {
+        // CLIENT->HOST a weld its player made (coop/props/joint_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WeldAskPayload)) break;
+        net::WeldAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnWeldAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WeldBorn: {
+        // HOST->ALL a weld the host's world made (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WeldBornPayload)) break;
+        net::WeldBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnWeldBorn(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GstAsk: {
+        // CLIENT->HOST a strut its player set (coop/props/joint_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GstAskPayload)) break;
+        net::GstAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGstAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GstTie: {
+        // HOST->ALL a strut's ends (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GstTiePayload)) break;
+        net::GstTiePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGstTie(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GlueAsk: {
+        // CLIENT->HOST a glue point its player's bottle left on a prop (coop/props/joint_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GlueBornPayload)) break;
+        net::GlueBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGlueAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GlueBorn: {
+        // HOST->ALL a glue point on a prop (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GlueBornPayload)) break;
+        net::GlueBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGlueBorn(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::FloodState:

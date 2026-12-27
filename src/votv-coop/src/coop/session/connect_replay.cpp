@@ -64,6 +64,8 @@
 #include "coop/creatures/gray_sync.h"
 #include "coop/world/hexpillar_sync.h"
 #include "coop/world/agrav_sync.h"
+#include "coop/props/wire_sync.h"
+#include "coop/props/joint_sync.h"
 #include "coop/world/soltomia_sync.h"
 #include "coop/world/host_event_presence.h"
 #include "coop/world/flyover_sync.h"
@@ -210,6 +212,8 @@ void ConnectReplayForSlot(int slot) {
     coop::woodchipper_chip_sync::SendJoin(slot);  // and each one that is chipping: the cue is an edge, the state above carries none
     coop::flood_sync::SendJoin(slot);                            // and the basement's pipes and flood
     coop::gray_sync::SendJoin(slot);                             // and a zapped ATV
+    coop::wire_sync::SendJoinSnapshotForSlot(slot);
+    coop::joint_sync::SendJoinSnapshotForSlot(slot);
     coop::generator_sync::SendJoin(slot);                        // and every portable generator
     coop::hexpillar_sync::SendJoin(slot);                        // and every basalt pillar's rise
     coop::soltomia_sync::SendJoin(slot);                         // and the garage Soltomia, read as it stands

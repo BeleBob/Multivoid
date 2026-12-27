@@ -63,6 +63,8 @@ enum class Tag : uint16_t {
     kServerAlert = 46,  // the server alert drill: the host's word behind its cue, each client's word on its console's alarm
     kRadarMods = 47,    // the radar module drill: the host's plug and pull words, the clients' judgements of their copies
     kLakeGlow = 48,    // the lake glow drill: the host's on and ready words, slot 1's read and roll words
+    kWire = 50,        // the wire drill: a client's verb sent, the host's words behind its own
+    kJoint = 51,       // the joint drill: a client's weld or strut sent, the host's words behind its own
     kAgrav = 52,         // the Ariral float drill: the host's staged prop eid and the clients' judgements
     kCount = 54,
 };

@@ -136,6 +136,8 @@
 #include "coop/creatures/gray_sync.h"
 #include "coop/props/shrimp_eater_authority.h"   // the Arirals eat a shrimp no player is near or watching
 #include "coop/world/agrav_sync.h"   // the Ariral's float, the host's
+#include "coop/props/wire_sync.h"
+#include "coop/props/joint_sync.h"
 #include "coop/world/soltomia_sync.h"   // the garage Soltomia on every machine
 #include "coop/creatures/kerfur_dress_sync.h"   // an Omega's outfit and its pat
 #include "coop/creatures/creature_show_copy.h"  // the states held for unbound mirrors
@@ -375,6 +377,8 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::gray_sync::OnDisconnect();
     coop::shrimp_eater_authority::OnDisconnect();
     coop::agrav_sync::OnDisconnect();  // the props told lifted
+    coop::wire_sync::OnDisconnect();
+    coop::joint_sync::OnDisconnect();
     coop::generator_sync::OnDisconnect();
     coop::atv_spawn_ask::OnDisconnect();  // the asks' pace and tally
     coop::soltomia_sync::OnDisconnect();

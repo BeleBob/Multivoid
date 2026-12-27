@@ -31,6 +31,8 @@
 #include "coop/props/prop_act_state.h"  // Retry: a state family copy bound after the host sent its state
 #include "coop/props/rdrone_sync.h"  // OnBound: a remote drone copy bound after the host sent its state takes it here
 #include "coop/props/roomba_sync.h"  // OnBound: a cleaner copy bound after the host sent its state takes the state here
+#include "coop/props/wire_sync.h"  // OnBound: a wire or switch copy bound after the host's words takes them here
+#include "coop/props/joint_sync.h"  // OnBound: a weld, tie or glue copy bound after the host's words takes them here
 #include "coop/props/miner_sync.h"  // OnBound: a mining rig copy bound after the host sent its state takes the state here
 #include "coop/props/bucket_sync.h"  // OnBound: a bucket or bag copy bound after the host sent its row takes the row here
 #include "coop/props/dingus_sync.h"  // OnBound: a dingus copy bound under a found key is marked found
@@ -563,6 +565,8 @@ void RegisterPropMirror(coop::element::ElementId eid,
         coop::prop_act_state::Retry(actor, static_cast<uint32_t>(eid));  // a state family copy takes the state held for it
         coop::rdrone_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a drone copy takes its held state
         coop::roomba_sync::OnBound(static_cast<uint32_t>(eid), actor, cls.c_str());  // a cleaner copy joins the brush list and takes its held state
+        coop::wire_sync::OnBound(static_cast<uint32_t>(eid), actor);
+        coop::joint_sync::OnBound(static_cast<uint32_t>(eid), actor);
         coop::miner_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a mining rig copy takes the state the host sent before it was here
         coop::bucket_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a bucket or bag copy takes the row the host sent before it was here
         coop::dingus_sync::OnBound(actor, key);  // a dingus copy under a found key goes quiet at its bind, on every role

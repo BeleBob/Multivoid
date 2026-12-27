@@ -417,3 +417,7 @@
 #include "coop/config/config_registry_rows_dev_fishing_rod.inc"
 // The hunters' switch and drill: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_hunt.inc"
+// The wire lane's drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_wire.inc"
+// The joint lane's drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_joint.inc"
