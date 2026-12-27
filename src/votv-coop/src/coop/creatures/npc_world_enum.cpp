@@ -150,18 +150,20 @@ coop::element::ElementId EnrollUntrackedNpcActor(void* obj, const std::wstring& 
     return eid;
 }
 
-// Two drills' red arms leave one creature class out of the enrolment: [dev] octa_red=no_source the Geom Octa,
-// [dev] prop_act_ariral_off the Arir Slapper. A third, [dev] births_red=host, leaves out every shared birth of a
-// drill step's body. A fourth, [dev] erie_birth_unlisted, the living Erie.
+// Developer red arms leave one class out of the enrolment: [dev] octa_red=no_source the Geom Octa,
+// [dev] prop_act_ariral_off the Arir Slapper, [dev] erie_birth_unlisted the living Erie and [dev] falling_body_off the body
+// saucer's falling body. [dev] births_red=host leaves out every shared birth of a drill step's body.
 bool LeftOutByRed(void* cls) {
     if (coop::dev::births_red::HostLeavesOut()) return true;
     static const bool s_noOcta = coop::config::ResolveEnum(::coop::config_registry::rows::octa_red) == "no_source";
     static const bool s_noAriral = coop::config::ResolveFlag(::coop::config_registry::rows::prop_act_ariral_off);
     static const bool s_noErie = coop::config::ResolveFlag(::coop::config_registry::rows::erie_birth_unlisted);
+    static const bool s_noBody = coop::config::ResolveFlag(::coop::config_registry::rows::falling_body_off);
     const R::FName& name = R::NameOf(cls);
     return (s_noErie && R::NameEquals(name, L"eriePlushLive_C")) ||
            (s_noOcta && R::NameEquals(name, P::name::NpcClass_GeomOcta)) ||
-           (s_noAriral && R::NameEquals(name, L"arirSlapper_C"));
+           (s_noAriral && R::NameEquals(name, L"arirSlapper_C")) ||
+           (s_noBody && R::NameEquals(name, L"fallingBody_C"));
 }
 
 // Queue entries carry the internal index captured at catch time, so the drain validates with
