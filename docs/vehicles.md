@@ -224,7 +224,9 @@ this client holds no copy of yet is kept, the newest of 8 ATVs, and applied at t
 
 The host publishes an ATV's state at one point: when a write to its copy changed the fuel, health, modules, `empty` or
 `brokenn`, the ATV's state sequence is bumped and the state goes to every client, with no timer; a joiner is sent every
-ATV's state at its ready edge. The ATV's radio is a placed radio's lane ([radio-and-tv.md](radio-and-tv.md)), named by the ATV's key.
+ATV's state at its ready edge. The ATV's radio (`prop_radio_atv_C`) is a placed radio's lane ([radio-and-tv.md](radio-and-tv.md)),
+named by the ATV's key (`atv:<key>`): the host's track, time, play state and mode stand, and a client's interface edit is asked of
+the host (`media_device_drill=atv`; red `media_device_edit_off` on the client, `media_device_send_off` on the host) `[V]`.
 The map is a display of the ATV's own place, and its module is a module. The padlock and the crowbar have no body on the
 ATV. `[?]` built to the design, not yet run.
 
@@ -467,7 +469,6 @@ join window is not queued.
 | The spare a client takes is born as a prop beside it, not into its hotbar; an unbolt the host runs for a client plays the game's 2D sounds on the host | `[?]` `coop/interactables/atv_part_intent` |
 | The pose stream rides the reliable lane; a sequenced unreliable stream is the intended shape | `[V]` `coop/interactables/atv_sync` sends it reliable |
 | A rider's own capsule is made query-only for the seat and the camera height at a seat is not measured; a teleport by a game Blueprint (not the mod's) does not unsit the player and is not caught | `[?]` `coop/interactables/atv_passenger`, `[RD]` for the teleport |
-| Not synced: the radio | `[V]` nothing under `coop/interactables/atv_*` carries them |
 | A client's refuel or repair is the rise its copy shows, which the host takes as is within the 100 ceiling and the reach; the gas can's own fuel after a pour is not carried. A refused take-off of a module the host does not have leaves its author's module in the world | `[V]` `coop/interactables/atv_host_sync` |
 | A seated driver's head does not follow its look, and its flashlight and steps are still; a riding kerfur and the driver's body share the ATV, the driver ahead of the ATV's `Camera` and the kerfur at its `sitarrow`. A client's mirror rides the ATV the stamp names, not the nearest one | `[?]` `coop/player/puppet_seat`, `coop/creatures/npc_ride` |
 

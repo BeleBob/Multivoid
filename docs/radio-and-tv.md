@@ -9,8 +9,10 @@ A placed radio or TV (`coop/world/media_device_sync`) plays through each peer's 
 next track, so the host's state stands: a client's copy is moved to its track, time and play state, and a client with
 the device's interface open sends what its player changed. A track crosses as a hash of its catalog link and opens only
 from the peer's own catalog. A TV also carries its channel, volume, brightness and squeeze, and its track waits for its
-cord. The ATV's radio is one of them, a child actor named by the ATV's key (`atv:<key>`). Run on two peers
-(`harness/autotest/autotest_media.cpp`, the `media_device_drill` row: radio, tv, atv and join).
+cord. The ATV's radio (`prop_radio_atv_C`) is one of them: a child actor of the ATV with no key of its own, named by its ATV's
+key (`atv:<key>`) and found through the ATV's table and its `radio` component (`coop/interactables/atv_sync`,
+`ue_wrap/devices/atv`). `[V]` Run on two peers (`harness/autotest/autotest_media.cpp`, the `media_device_drill` row: radio, tv,
+atv and join).
 
 `[V]` Run on two peers (the same row's `missing` arm). An edit naming a track the host cannot open is answered to that
 client alone with the host's own state, marked by the payload's `refused` field: the client's copy goes back, to the host's
@@ -35,11 +37,11 @@ after the copy has played or when the reason changes. A silent TV's channel and 
 
 | Limit | Evidence |
 |---|---|
-| A radio or TV plays only on a peer whose own catalog holds the track and whose Custom Content rule is on, and is silent elsewhere; a TV showing a security camera is not this lane's | `[V]` `coop/world/media_device_sync`: a track is a hash, so no peer can make another open an address |
+| A radio, a TV or the ATV's radio plays only on a peer whose own catalog holds the track and whose Custom Content rule is on, and is silent elsewhere; a TV showing a security camera is not this lane's | `[V]` `coop/world/media_device_sync`: a track is a hash, so no peer can make another open an address |
 | A file track is matched by its file name under `radio/` or `tv/`, not by its content: two different files of one name count as one track | `[V]` `ue_wrap/world/media_device`, `TrackId` |
 
 ## Code map
 
 | Concept | Files |
 |---|---|
-| a placed radio or TV | `coop/world/media_device_sync`, `ue_wrap/world/media_device` |
+| a placed radio or TV, and the ATV's radio | `coop/world/media_device_sync`, `ue_wrap/world/media_device`; the ATV's key and radio: `coop/interactables/atv_sync`, `ue_wrap/devices/atv` |
