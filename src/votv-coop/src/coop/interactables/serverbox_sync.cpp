@@ -20,7 +20,7 @@
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/reflection.h"
 #include "ue_wrap/core/script_gate.h"
-#include "ue_wrap/desk/dish.h"             // the fakeGrays trigger's dish calibration
+#include "ue_wrap/desk/dish.h"             // the fakeGrays trigger's dish: resolved by index, calibration zeroed
 #include "ue_wrap/devices/serverbox.h"
 #include "ue_wrap/facts/function_row.h"
 #include "ue_wrap/world/economy.h"           // AddPoints and the saveSlot: the repair reward, paid on the host
@@ -257,23 +257,28 @@ int32_t TriggerDishIndex(void* trigger) {
     return index;
 }
 
-struct TriggerLookup {
-    int32_t dish = -1;
-    void*   trigger = nullptr;
-};
-
-void TriggerOfDishVisit(void* ctx, void* obj) {
-    auto* const l = static_cast<TriggerLookup*>(ctx);
-    if (l->trigger || !obj || !R::IsLive(obj) || TriggerDishIndex(obj) != l->dish) return;
-    l->trigger = obj;
+// The dish whose authored index is `index`, or null: the gamemode's dish list is index-sorted by that field, and the
+// field is read back to tell a stale array position from the dish the ask names.
+void* DishOfIndex(int32_t index) {
+    if (index < 0 || !ue_wrap::dish::EnsureResolved() || !ue_wrap::dish::EnsureServerResolved()) return nullptr;
+    void* const byPos = ue_wrap::dish::DishByIndex(index);
+    if (byPos && R::IsLive(byPos) && ue_wrap::dish::ReadIndex(byPos) == index) return byPos;
+    const int32_t n = ue_wrap::dish::Count();
+    for (int32_t i = 0; i < n; ++i) {
+        void* const d = ue_wrap::dish::DishByIndex(i);
+        if (d && R::IsLive(d) && ue_wrap::dish::ReadIndex(d) == index) return d;
+    }
+    return nullptr;
 }
 
-// The fakeGrays trigger whose dish is `index`, or null. Every instance is walked: a world holds more than one
-// trigger_fakeLmaos_C, and the capped Find's arbitrary eight missed the dish a client's ask named.
-void* TriggerOfDish(int32_t index) {
-    TriggerLookup l{index, nullptr};
-    ue_wrap::world_instances::ForEach(kFakeTrigger, &TriggerOfDishVisit, &l);
-    return l.trigger;
+struct TriggerProbe {
+    void*   list[8];
+    int32_t n = 0;
+};
+
+void TriggerProbeVisit(void* ctx, void* obj) {
+    auto* const p = static_cast<TriggerProbe*>(ctx);
+    if (p->n < 8 && obj && R::IsLive(obj)) p->list[p->n++] = obj;
 }
 
 // CLIENT: its player's fakeGrays trigger (the event is each player's own) breaks its dish's server and zeroes the
@@ -477,19 +482,30 @@ void OnReliable(const coop::net::ServerStatePayload& payload) {
     ApplyState(payload);
 }
 
-// HOST: a client's fakeGrays trigger, its player within the trigger's reach: the trigger's own two writes on the host's
-// copy -- its dish's server broken and the dish's calibration zeroed -- whose rows reach every player.
+// HOST: a client's fakeGrays trigger: its dish's server broken and the dish's calibration zeroed on the host's copy --
+// whose rows reach every player. The trigger's `dish` is the client's own: the scare is each player's own, and the
+// trigger a peer's event arms can name a dish the host's copy of that same level trigger does not (a rig run had the
+// client's at dish 0 and the host's at dish 19), so the ask carries the dish index and the host resolves the dish by
+// it. The reach is judged at a fakeGrays trigger the host holds near the player's body, or at that dish itself, where
+// the client's trigger sits.
 void RunTriggerAsk(coop::net::Session& s, uint8_t slot, uint32_t dish) {
     const char* why = nullptr;
-    void* trigger = nullptr;
+    void* dishActor = nullptr;
     void* server = nullptr;
     if (dish > kMaxDishIndex) why = "dish index past the bound";
-    else if (!(trigger = TriggerOfDish(static_cast<int32_t>(dish)))) why = "no trigger of that dish";
+    else if (!(dishActor = DishOfIndex(static_cast<int32_t>(dish)))) why = "no dish of that index";
+    else if (!(server = ObjectField(dishActor, L"server"))) why = "the dish has no server";
     else {
         const auto token = coop::element::IntentTarget::ForClientIntent(s, slot, kTriggerReachUU);
         if (!token.HasBody()) why = "the host has no body for that player";
-        else if (token.Authorize(trigger).outcome != coop::element::IntentOutcome::Ok) why = "the trigger is out of its reach";
-        else if (!(server = ObjectField(ObjectField(trigger, L"dish"), L"server"))) why = "the dish has no server";
+        else {
+            bool near = token.Authorize(dishActor).outcome == coop::element::IntentOutcome::Ok;
+            TriggerProbe tp;
+            ue_wrap::world_instances::ForEach(kFakeTrigger, &TriggerProbeVisit, &tp);
+            for (int32_t i = 0; !near && i < tp.n; ++i)
+                near = token.Authorize(tp.list[i]).outcome == coop::element::IntentOutcome::Ok;
+            if (!near) why = "the dish and every trigger are out of its reach";
+        }
     }
     if (why) {
         ++g_counts.triggersRefused;
