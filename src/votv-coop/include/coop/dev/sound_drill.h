@@ -8,11 +8,11 @@
 //   grime     The host takes a sponge and scrubs a grime decal with the game's own clean: PASS as for knock.
 //   tool      Client 1 loads every held item's sound of the table (FAIL when one does not load, or its path is not found at
 //             its place), then saws the floor with the hacksaw's sawSound: PASS as for hit (red sound_tools_off).
+//   device    Client 1 loads every device sound of the table, then strikes a crystal with a pickaxe: PASS as for hit (red sound_devices_off).
 //   far       Client 1 sends a sound far beyond its reach: PASS at the host's `reach` refusal.
 //   hostworld Client 1 sends the church's bell: PASS at the host's `caller` refusal.
 //   index     Client 1 sends an index past the table: PASS at the host's `index` refusal.
-// The raw arms FAIL at the first play of the sound on the host or client 2 (reds sound_judge_off; sound_index_check_off).
-// Not driven: a client's own church or knocker cancel, the church's bell, and a cleaning item's own sound.
+// The raw arms FAIL at the first play of the sound on the host or client 2 (reds sound_judge_off; sound_index_check_off); not driven: a client's own church or knocker cancel, the church's bell, and a cleaning item's own sound.
 #pragma once
 
 namespace coop::net { class Session; }

@@ -336,6 +336,8 @@
 #include "coop/config/config_registry_rows_dev_sound_body.inc"
 // The held tools' sounds' red arm: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_sound_tools.inc"
+// The devices' sounds' red arm: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_sound_device.inc"
 // The join pose drill and its red: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_join_pose.inc"
 // The look drill and its red arm: their own file, one concept.
