@@ -224,6 +224,37 @@ The coin is judged at the level of a prop in a player's hand (its holder's own, 
 no hand record, so the host cannot know which coin a client holds, and a client that states a false hand can have a coin counted.
 This family is not money-safe; exact coin authority is the money-authority work's. `[?]` until the vending drill has run on the rig.
 
+## Welds, struts and glue
+
+Each of these ties two props, and each was made on the machine of the player who made it, so the props stood tied
+there alone. Now (`coop/props/joint_sync`) they are the host's:
+
+- **A weld:** `weld_C.weld` (the welder's release, and the toolgun's weld tools) attaches prop A to prop B. A client's
+  weld is taken down where it ends and asked (`WeldAsk`, both props and where the weld sits on each); the host's own
+  and every asked weld go to all as `WeldBorn` with the save key, every peer welds its copies (the asker too), and a joiner
+  is sent every weld made this session.
+- **A strut:** the strut maker's release spawns a `prop_gst_C` between two ends and ties its two constraints
+  (`attach`). A client's release is refused on its copy and asked (`GstAsk`, the ghost's place, turn and scale and both
+  ends); the host makes it, the strut crosses as the host's prop, and its ends go to all (`GstTie`), a joiner every
+  strut, so each copy is tied as the host's. A client's own `attach` is refused.
+- **Glue:** a glue bottle's tick leaves a `gluePoint_C` where its nozzle touches, and two that meet tie their props. A
+  client refuses the bottle's own tick; the host's points on a prop go to all (`GlueBorn`), a joiner every one. A
+  point on the level stays the host's alone.
+
+The host judges a client's weld and strut per sender (`joint_sync_judge.cpp`, an IntentQueue per kind): the sender
+alive, the props it names here, the place it acts at (a weld's B, a strut's end B) within its reach, and for a strut the
+strut maker in its hand. It runs the verb inside the asker's feedback scope; a refusal is counted by reason, said once a
+while, and answered with the game's deny cue. None of these tools spends anything, so a refusal has nothing to give
+back. A word for a prop copy not bound yet (a weld, a tie, a point) waits for its bind.
+
+`[V]` (the joint drill, `joint_drill`, three peers, client 2 joining after slot 1): each arm said PASS -- a client's weld
+was taken down and made by the host, the client holding the host's weld; its strut maker's release was refused on its
+copy, the host made the strut and the client's copy was tied as the host's; the host's glue bottle glued a block, the
+client held that one point and its own bottle copy glued nothing; a joiner held the host's weld, its tied strut and its
+glue point; six forged asks were refused by reason and nothing was made. Each red said FAIL: the weld and strut asks
+off, the weld, tie and glue words not sent, a client's bottle copy ticking, no join snapshot, no judge. A 60 s idle of
+three peers logged no error.
+
 ## A dropped item
 
 A bucket, bag or trowel a client drops reaches the host in the drop's save record. A class gate refuses a record the sender's own

@@ -172,6 +172,8 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::StatQueryReply:
     case ReliableKind::PointSackRedeem:
     case ReliableKind::AtmAsk:
+    case ReliableKind::WeldAsk:
+    case ReliableKind::GstAsk:
     case ReliableKind::AwardClaim:
     case ReliableKind::CoffeeActionIntent:
     case ReliableKind::CrematorIntent:
@@ -352,6 +354,9 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::CheatNotice:   // the host's word on a guest's cheats: a client authors none
     case ReliableKind::PryState:
     case ReliableKind::VelocityStick:
+    case ReliableKind::WeldBorn:
+    case ReliableKind::GstTie:
+    case ReliableKind::GlueBorn:
     case ReliableKind::DingusFound:
     case ReliableKind::BucketState:
     case ReliableKind::DoorDentState:

@@ -19,6 +19,10 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/photo/photo_progress_wire.cpp
     src/coop/photo/photography_plus_sync.cpp
     src/coop/props/craft_sync.cpp
+    src/coop/props/save_key.cpp
+    src/coop/props/actor_frame.cpp
+    src/coop/props/joint_sync.cpp
+    src/coop/props/joint_sync_judge.cpp
     src/coop/props/prop_act_vending.cpp
     src/coop/props/vending_record_gate.cpp
     src/coop/props/prop_act_families.cpp

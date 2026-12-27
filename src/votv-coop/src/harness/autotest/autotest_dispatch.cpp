@@ -430,6 +430,8 @@ void SpawnEnvGatedTests(coop::net::Role role) {
     SpawnIfEnum(coop::config_registry::rows::switch_drill, "switch drill", &SwitchDrillThread, role);
     // The butter churn: the client's crank, pour and take are asked of the host, which keeps the milk and the butter.
     SpawnIfEnum(coop::config_registry::rows::churn_drill, "churn drill", &ChurnDrillThread, role);
+    // A weld, a strut and a glue point: a client's weld and strut are asked of the host, which glues alone.
+    SpawnIfEnum(coop::config_registry::rows::joint_drill, "joint drill", &JointDrillThread, role);
 }
 
 void SpawnMenuDrills() {

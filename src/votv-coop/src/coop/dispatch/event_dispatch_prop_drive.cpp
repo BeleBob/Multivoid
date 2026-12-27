@@ -27,6 +27,7 @@
 #include "coop/props/prop_pry_host.h"      // a client's pry ask, judged by the host
 #include "coop/props/prop_pry_sync.h"      // the host's pried-prop state, applied by a client
 #include "coop/props/velocity_stick.h"     // a blade's stick: the host's state, a client's ask
+#include "coop/props/joint_sync.h"  // a weld, a strut and a glue point, the host's
 #include "coop/player/hand_record_sync.h"  // a held item's own record on its hand mirrors
 #include "coop/world/cover_sync.h"  // the desk's back plates and the stations' doors
 #include "coop/props/prop_syncer.h"        // the client's answer receiver
@@ -335,6 +336,46 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         ::coop::cremator_fuel::OnCrematorFuel(p);
+        break;
+    }
+    case net::ReliableKind::WeldAsk: {
+        // CLIENT->HOST a weld its player made (coop/props/joint_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WeldAskPayload)) break;
+        net::WeldAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnWeldAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::WeldBorn: {
+        // HOST->ALL a weld the host's world made (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WeldBornPayload)) break;
+        net::WeldBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnWeldBorn(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GstAsk: {
+        // CLIENT->HOST a strut its player set (coop/props/joint_sync).
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GstAskPayload)) break;
+        net::GstAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGstAsk(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GstTie: {
+        // HOST->ALL a strut's ends (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GstTiePayload)) break;
+        net::GstTiePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGstTie(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::GlueBorn: {
+        // HOST->ALL a glue point on a prop (coop/props/joint_sync).
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GlueBornPayload)) break;
+        net::GlueBornPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::joint_sync::OnGlueBorn(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::FloodState:

@@ -127,6 +127,7 @@
 #include "coop/world/ufo_sync.h"  // the paths of the UFOs still flying, and the Midas run
 #include "coop/interactables/cremator_fuel.h"  // every cremator's fuel, valve and nozzle
 #include "coop/props/prop_act_state.h"  // every prop of the state families (a chest, a hive)
+#include "coop/props/joint_sync.h"  // every weld, strut tie and glue point on a prop
 #include "coop/props/roomba_sync.h"  // every robot cleaner's switch
 #include "coop/world/ground_hose_sync.h"
 #include "coop/interactables/grime_decal_drain.h"
@@ -289,6 +290,8 @@ void ConnectReplayForSlot(int slot) {
     coop::cremator_fuel::SendJoinSnapshotForSlot(slot);
     // Every treasure chest's and bee box's state, as a snapshot.
     coop::prop_act_state::SendJoinSnapshotForSlot(slot);
+    // Every weld, strut tie and glue point on a prop made this session.
+    coop::joint_sync::SendJoinSnapshotForSlot(slot);
     // The desk's back plates and every transformer station's door.
     coop::cover_sync::SendJoinSnapshotForSlot(slot);
     // Every spray, every thrusting extinguisher and every partly spent charge.
