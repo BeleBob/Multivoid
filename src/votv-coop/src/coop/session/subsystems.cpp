@@ -315,6 +315,7 @@
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/prank_sync.h"         // the eventer's jumping alien, the host's show
 #include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins and their count, the host's
+#include "coop/world/church_state_sync.h"  // the angry church's anger and harvests, the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/screen_visit_sync.h"  // the main desk's TARDIS and toilet Duende
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
@@ -573,6 +574,7 @@ void Install(coop::net::Session& session) {
     coop::fridge_knock_sync::Install(&session);  // the basement fridge's knocks are the host's
     coop::prank_sync::Install(&session);  // the jumping alien: its box, begin play and throw send its flag
     coop::halloween_sync::Install(&session);  // the Halloween mode's pumpkins and their count, the host's
+    coop::church_state_sync::Install(&session);  // the angry church: the host's updEyes runs send its state
     coop::flesh_rain_sync::Install(&session);    // the flesh rain is the host's roll, and rains on every player
     coop::screen_visit_sync::Install(&session);  // the main desk's visitors: the TARDIS's appear and the Duende's birth
     coop::alien_dropper_sync::Install(&session);  // the horde's saucer: its steps told, its help each player's

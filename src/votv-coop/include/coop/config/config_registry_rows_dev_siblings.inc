@@ -421,3 +421,5 @@
 #include "coop/config/config_registry_rows_dev_wire.inc"
 // The joint lane's drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_joint.inc"
+// The angry church drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_church.inc"
