@@ -107,6 +107,7 @@
 #include "coop/props/prop_act_erie.h"  // a client's unanswered feed of the Erie gives its item back
 #include "coop/props/prop_act_host.h"  // a client's take or use of a shared prop, judged and committed on the host
 #include "coop/props/prop_act_request.h"  // a client's take or use of a shared prop, asked first and replayed on a grant
+#include "coop/props/soap_sync.h"  // a soap bar's uses are the host's
 #include "coop/props/snack_act.h"  // a snack's use: the host's marked snacks published once each, the spill hook
 #include "coop/props/prop_spawn_authoring.h"  // a PLAYER's spawn verb vs the world's own spawns
 #include "coop/creatures/kerfur_convert.h"  // host-authoritative kerfur on/off conversion (the dupe fix)
@@ -496,6 +497,7 @@ void Install(coop::net::Session& session) {
     coop::props::container_act_request::Install(&session);  // the take watch (CLIENT asks the host first); CLIENT: takes its answer and replays a grant
     coop::props::pack_handover::Install(&session);  // CLIENT: takes the news of a hand-over
     coop::prop_act_request::Install(&session);  // the six take-or-use watches (CLIENT asks the host, HOST honours a reservation); CLIENT: the host's answer, and the replay of a grant
+    coop::soap_sync::Install(&session);  // a soap bar's uses are the host's
     coop::kerfur_form_assembler::Install(&session);  // script-body gate consumer: watch the two conversion verbs
     coop::prop_hold_claim::Install(&session);  // one hold per keyed prop or printed object: the host keeps the first and refuses a second
     coop::prop_tool_flags::Install(&session);  // the toolgun's prop-properties tool: tool_propProps_C's init watched

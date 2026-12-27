@@ -8,6 +8,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/prop_act_decide.cpp
     src/coop/props/prop_act_destroyed.cpp
     src/coop/props/prop_act_host.cpp
+    src/coop/props/soap_sync.cpp
     src/coop/props/prop_act_commit.cpp
     src/coop/props/saw_cut_host.cpp
     src/coop/props/prop_act_judge.cpp

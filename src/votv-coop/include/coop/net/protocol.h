@@ -1959,6 +1959,12 @@ enum class ReliableKind : uint16_t {
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
     LakeGlowState = 512,
+    // CLIENT->HOST: a soap bar this client's player used on its sponge, one taken on its copy (coop/props/soap_sync).
+    // Never relayed; not pre-world. SoapCountPayload, the count its copy has left.
+    SoapUseAsk = 669,
+    // HOST->ALL: a soap bar's count after a use, the host's or a client's it judged, or the host's count back to a refused
+    // asker. Never relayed; not pre-world; a joiner reads it in the bar's record. SoapCountPayload.
+    SoapCount = 670,
 };
 
 #pragma pack(push, 1)
@@ -2936,6 +2942,13 @@ struct RoombaPayload {
     uint8_t  pad[3];  // zero
 };
 static_assert(sizeof(RoombaPayload) == 8, "RoombaPayload must be 8 bytes");
+
+// A soap bar's count (SoapUseAsk, SoapCount): the bar by host element id, and its soapAmount.
+struct SoapCountPayload {
+    uint32_t eid;
+    int32_t amount;
+};
+static_assert(sizeof(SoapCountPayload) == 8, "SoapCountPayload must be 8 bytes");
 
 // A craft a client's player picked (CraftAsk): the workbench by host element id, and the crafting menu's pick, a
 // list_craftrecipes row name and a 0 or 1, in ASCII, zero-terminated.

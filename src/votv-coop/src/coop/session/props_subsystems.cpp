@@ -58,6 +58,7 @@
 #include "coop/props/trash_roll.h"
 #include "coop/props/dingus_sync.h"
 #include "coop/props/bucket_sync.h"
+#include "coop/props/soap_sync.h"
 
 namespace coop::subsystems::props {
 
@@ -86,6 +87,7 @@ void OnDisconnect() {
     COOP_CLEANUP_STEP("disconnect", coop::props::container_act_request::OnDisconnect());  // drop the pending container act, its expired records and unsent commits
     COOP_CLEANUP_STEP("disconnect", coop::props::pack_handover::OnDisconnect());  // a backpack held or kept goes
     COOP_CLEANUP_STEP("disconnect", coop::prop_act_request::OnDisconnect());  // drop the pending take or use, its latch and its expired records
+    COOP_CLEANUP_STEP("disconnect", coop::soap_sync::OnDisconnect());  // the soap bar tallies and the open use
     COOP_CLEANUP_STEP("disconnect", coop::prop_hold_claim::OnDisconnect());  // drop the refusal records and the notice cooldown
     COOP_CLEANUP_STEP("disconnect", coop::props::prop_food_sync::OnDisconnect());  // the food lane's tallies, latches and waiting records
     COOP_CLEANUP_STEP("disconnect", coop::fireext_sync::OnDisconnect());  // the sprays shown, the thrusts waiting for a copy, the asks and the tallies
