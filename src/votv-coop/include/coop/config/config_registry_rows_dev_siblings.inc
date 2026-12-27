@@ -374,3 +374,5 @@
 #include "coop/config/config_registry_rows_dev_prop_act_crate.inc"
 // The graystank drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_graystank.inc"
+// The Arirals' shrimp eater drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_shrimp.inc"
