@@ -1,6 +1,5 @@
 // coop/creatures/owner_entity_sync.h -- the OWNER-ENTITY mirror lane: each peer has its own, and
 // every other peer can see it.
-//
 // Some entities are designed to stalk THE player. Suppressing them on clients would delete the
 // encounter; host-rolling them would anchor them to the wrong player. So each peer KEEPS its native
 // roll -- the spawner ticker runs on every peer -- OWNS the entity it rolled, whose native AI targets
@@ -8,7 +7,8 @@
 //
 // The first member is eyer_C, from ticker_eyers: the night stalker that watches you, angers when
 // stared at and dashes to kill. Its roll is world-anchored, but its behaviour loop reads the LOCAL
-// player, so per-peer ownership is the only shape that preserves the encounter for everyone.
+// player, so per-peer ownership is the only shape that preserves the encounter for everyone. The
+// second is figura_C, the Shadow Figura, which each peer rolls and owns for its own player.
 //
 // Identity is (transport senderPeerSlot, owner-local seq). The lane is deliberately NOT the
 // host-authoritative element registry: peer-owned identity is a different axis, and npc_mirror
@@ -17,6 +17,8 @@
 #pragma once
 
 #include "coop/session/subsystems.h"  // DisconnectEdge
+
+#include <cstddef>
 
 #include <cstdint>
 
@@ -56,6 +58,9 @@ void Tick();
 void OnSpawnMsg(const coop::net::OwnerEntitySpawnPayload& p, int senderPeerSlot);
 void OnPoseMsg(const coop::net::OwnerEntityPosePayload& p, int senderPeerSlot);
 void OnDestroyMsg(const coop::net::OwnerEntityDestroyPayload& p, int senderPeerSlot);
+
+// The live mirrors of member class `classId` this peer shows (a drill's read). Game thread.
+size_t MirrorCount(uint8_t classId);
 
 // A peer left: destroy every mirror keyed to its slot (DisconnectSlot fanout).
 void OnPeerLeftSlot(int slot);

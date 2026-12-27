@@ -33,6 +33,7 @@ UE_FACT_FN(kRowGetPlayerCharacter, "served_player", L"GameplayStatics", L"GetPla
 UE_FACT_FN(kRowGetPlayerPawn, "served_player", L"GameplayStatics", L"GetPlayerPawn", Declared);
 UE_FACT_FN(kRowGetPlayerCamera, "served_player", L"GameplayStatics", L"GetPlayerCameraManager", Declared);
 constexpr int kTagMainPlayer = 0x53505001;  // 'SPP' 1
+constexpr uint8_t kMainSeams = kMainPlayer | kMainPlayerAny;  // both are answered by the one getMainPlayer watch
 
 std::atomic<coop::net::Session*> g_session{nullptr};
 
@@ -117,7 +118,8 @@ NativeSeam g_gcm{&kRowGetPlayerCamera, kPlayerCamera, &OnCameraPost};
 sg::Verdict OnMainPlayerPre(const sg::Call& c) {
     if (g_records.empty() || !c.callerObject) return sg::Verdict::Run;
     void* pawn = nullptr;
-    if (!Served(c.callerObject, kMainPlayer, pawn)) return sg::Verdict::Run;
+    if (!Served(c.callerObject, kMainSeams, pawn)) return sg::Verdict::Run;
+    const bool any = (g_records.find(c.callerObject)->second.seams & kMainPlayerAny) != 0;  // Served found it
     static void*   sFn = nullptr;
     static int32_t sOutOff = -1;
     if (c.function != sFn) {
@@ -127,6 +129,9 @@ sg::Verdict OnMainPlayerPre(const sg::Call& c) {
     uint8_t* out = sOutOff >= 0 ? sg::OutParamPtr(c, sOutOff) : nullptr;
     if (!out) return sg::Verdict::Run;
     if (ue_wrap::ambient_creature::IsWalker(c.callerObject)) {
+        if (!pawn) return sg::Verdict::Run;
+    } else if (any) {
+        // A hunter's read: every getMainPlayer call answers its target; an absent body leaves the host's.
         if (!pawn) return sg::Verdict::Run;
     } else if (!K::IsInsertPlayerRead(c.callerFunction, c.callerLocals, out)) {
         return sg::Verdict::Run;
@@ -144,7 +149,7 @@ bool MainDead() { return g_mainRefused || (g_mainWatched && !MainLive()); }
 
 uint8_t RefusedSeams() {
     return static_cast<uint8_t>((g_gpc.refused ? kPlayerCharacter : 0) | (g_gpp.refused ? kPlayerPawn : 0) |
-                                (MainDead() ? kMainPlayer : 0) | (g_gcm.refused ? kPlayerCamera : 0));
+                                (MainDead() ? kMainSeams : 0) | (g_gcm.refused ? kPlayerCamera : 0));
 }
 
 // A robot one of whose seams will not answer serves no one: answered through some reads and not others, it
@@ -160,7 +165,7 @@ void RefuseMain(const char* why) {
     g_mainRefused = true;
     UE_LOGE("served_player: the getMainPlayer seam is refused (%s) -- an Omega serves no client for the rest of "
             "this process", why);
-    DropRecordsNeeding(kMainPlayer);
+    DropRecordsNeeding(kMainSeams);
 }
 
 // Register the watch, live at the call, asked again on the next call while the gate refuses it. UpdateArm retires
@@ -207,7 +212,7 @@ void UpdateArm() {
     // every serve and every tick while a watch stands, so the records it was for drop as a refused registration drops them.
     if (g_mainWatched && !g_mainRefused && !MainLive()) RefuseMain("judged dead after registration");
     if (g_mainPrimed) {
-        const bool need = (WantedSeams() & kMainPlayer) != 0;
+        const bool need = (WantedSeams() & kMainSeams) != 0;
         if (need && !g_mainWatched) {
             g_mainWatched = sg::WatchName(kRowGetMainPlayer, kTagMainPlayer, &OnMainPlayerPre, nullptr);
             if (!g_mainWatched || !MainLive()) RefuseMain("its resolved watch did not come back live");
@@ -242,7 +247,7 @@ bool SeamsReady(uint8_t seams) {
     if ((seams & kPlayerCharacter) && !g_gpc.installed) return false;
     if ((seams & kPlayerPawn) && !g_gpp.installed) return false;
     if ((seams & kPlayerCamera) && !g_gcm.installed) return false;
-    if ((seams & kMainPlayer) && (!g_mainPrimed || MainDead())) return false;
+    if ((seams & kMainSeams) && (!g_mainPrimed || MainDead())) return false;
     return true;
 }
 
