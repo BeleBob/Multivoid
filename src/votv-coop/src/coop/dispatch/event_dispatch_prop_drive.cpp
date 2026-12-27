@@ -612,7 +612,6 @@ bool HandlePropDriveEvent(net::Session& session,
     case net::ReliableKind::SpawnerRollIntent:
         PropDrive_SpawnerRollIntent(session, msg);
         break;
-    }
     case net::ReliableKind::ScoopAsk: {
         // CLIENT->HOST. The pile, the place and the sender's reach are the lane's to judge (coop::scoop).
         if (session.role() != net::Role::Host || msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers ||
@@ -628,6 +627,7 @@ bool HandlePropDriveEvent(net::Session& session,
         }
         ::coop::scoop::OnAsk(static_cast<uint8_t>(msg.senderPeerSlot), p);
         break;
+    }
     case net::ReliableKind::GarbageBinState:
         PropDrive_GarbageBinState(session, msg);
         break;
