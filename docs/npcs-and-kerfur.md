@@ -176,8 +176,8 @@ client's own Furfur (the toilet's) keeps its own `move`, `appear` and `disappear
 
 ### The killer wisp
 
-The host's killer wisp always grabs and kills the host's own body: its verbs address the main
-player, never the target it acquired. The host lane reads each wisp's attack state and classifies
+In the game a killer wisp's grab and kill verbs address the main player, never the `Target` it acquired, so on the
+host it would always take the host's own body. The host lane reads each wisp's attack state and classifies
 the target through the player registry, picks it among the players alive in reach, and has the
 wisp's own `moveToTarg` walk to it, since a target only written is never walked to. While the
 target is a client the wisp's `canReach`, which asks about the host, is answered no, so its graph
@@ -190,7 +190,7 @@ the wisp (`coop/creatures/wisp_grab_hold`). The tear plays on every peer's wisp 
 wisp's hunt is over and it goes on every screen, when its victim leaves mid-grab too; after a kill of the host it goes
 once the host lives again, so the game's own achievement for that death is given (a host with no guest keeps it, as the
 game does). A grabbed victim is no candidate for any wisp until it has died, lives again and its revive protection has run
-out (`wisp_hunt_drill`); one whose death never took is free again 5 s after the grab `[?]`.
+out (`wisp_hunt_drill` `[V]`); one whose death never took is free again 5 s after the grab `[?]`.
 
 ### The black orb
 
