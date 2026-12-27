@@ -2,7 +2,7 @@
 //
 // The hillRoller prank places a hillRollerSpawner_C on the host. A player at its box sets it off: its Spawn makes the props
 // that roll down the hill, which the prop lane carries, and its audio component rumbles, which nothing carried.
-//   HOST   -- a Spawn that ran is sent to every client (EventCue 173, the spawner's place).
+//   HOST   -- a Spawn that ran is sent to every client (EventCue 176, the spawner's place).
 //   CLIENT -- plays the class's own rumble there, by its falloff. It has no spawner. A joiner is sent none: one sound.
 
 #pragma once
@@ -17,7 +17,7 @@ struct EventCuePayload;
 namespace coop::hill_roller_sync {
 
 // The EventCue id; the cue registry's ids are append-only.
-inline constexpr uint32_t kCueHillRumble = 173;   // the host's hill roller was set off, at x, y, z
+inline constexpr uint32_t kCueHillRumble = 176;   // the host's hill roller was set off, at x, y, z
 
 void Install(coop::net::Session* session);
 

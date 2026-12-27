@@ -104,7 +104,7 @@ const NoReplayRow kNoReplayRows[] = {
     { "vaccine", "prank special (prop lane)" }, { "oil", "prank special (prop lane)" },
     { "begos", "prank special (prop lane)" }, { "gascans", "prank special (prop lane)" },
     { "bombBox", "prank special (prop lane)" },
-    { "rockThrow", "prop lane (rockThrower_C is a pure prop_rock_C velocity spawner)" }, { "hillRoller", "prank spawner; its props ride the prop lane, its rumble hill_roller_sync (EventCue 173)" },
+    { "rockThrow", "prop lane (rockThrower_C is a pure prop_rock_C velocity spawner)" }, { "hillRoller", "prank spawner; its props ride the prop lane, its rumble hill_roller_sync (EventCue 176)" },
     { "alienJump", "prank spawner (no lane)" }, { "trashBase", "garbage_sync guards arirTrasher.trash; thrown props ride the prop lane" },
 };
 
