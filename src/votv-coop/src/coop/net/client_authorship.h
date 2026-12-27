@@ -201,6 +201,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::HitIntent:
     case ReliableKind::ExplosionRequest:
     case ReliableKind::DollPose:  // a client's drag of a doll (doll_sync::OnPose takes the host's places on a client)
+    case ReliableKind::PropExplosionRequest:
     case ReliableKind::AtvExplodeRequest:
     case ReliableKind::PropIgniteIntent:
     case ReliableKind::AtvSeat:

@@ -98,12 +98,10 @@ enrolled or tracked, and only the join sweep and the save-transfer key diff coun
   observer. A spawner-born prop fires the initialisation post observer on the host. A spawn-menu
   or toolgun birth runs its initialisation inside the Blueprint, so it is caught at the
   finish-spawning post. A container extract is caught by the host spawn watcher on the
-  finish-spawning native seam; the take verb itself dispatches locally and its observer has
-  never fired. `[V]`
+  finish-spawning native seam; the take verb itself dispatches locally and its observer has never fired. `[V]`
 - **Identity.** The Blueprint save key is the cross-peer name, minted by the game and read by
   the mod; a receiver writes the host's key into a mirror before its spawn finishes. A host id
-  rides alongside. `[V]` Keyed devices the save does not persist are named by the portable
-  identity on [architecture.md](architecture.md).
+  rides alongside. `[V]` Keyed devices the save does not persist are named by the portable identity on [architecture.md](architecture.md).
 - **Adoption by position, and what it may not take.** A birth whose key resolves to nothing falls
   back to a same-class, same-row scan within 30 cm and re-keys what it finds, which is what keeps
   the per-peer natural spawners from doubling ([props.md](props.md)). `[V]` **A player's hand item
@@ -142,8 +140,7 @@ enrolled or tracked, and only the join sweep and the save-transfer key diff coun
   A shot actor of the shots lane (the rocket, the sticky bomb, the crossbow's bolt) is excluded:
   its flight stays the shooter's, watchers see a show copy, and its blast is the host's on
   request. Its mid-join answer is that a fired prop is a prop element like any other, so the
-  join snapshot carries it; a shot actor is a seconds-long show copy that is never replayed.
-  `[?]`
+  join snapshot carries it; a shot actor is a seconds-long show copy that is never replayed. `[?]`
 - **The prop's own save record, beside its birth.** A class that keeps save state of its own --
   a reel's progress, a disc's files -- has that state serialized by the game's own `getData` and
   carried on its own message, addressed by Key and sent behind the spawn row on the same lane, so
@@ -388,12 +385,10 @@ registry recycled that id. `[V]`
   every attach key that resolves is reach-checked -- then hands it to the actor's own load verbs.
   The record does not carry the two attached flags, which the game writes only inside its attach
   verbs; the host restores them, because without them the game destroys the hook on release
-  instead of returning the player's item. A mirror deliberately keeps them clear, which is what
-  stops every peer minting that item. `[V]`
+  instead of returning the player's item. A mirror deliberately keeps them clear, which is what stops every peer minting that item. `[V]`
 - **An anchored hook needs no pose on the wire.** The load path re-resolves both attach keys in
   the receiver's own world and re-attaches, so every copy is parented to that peer's own copy of
-  whatever the hook is tied to and derives its pose from it. A hook tied to the ATV rides that
-  peer's ATV. `[V]`
+  whatever the hook is tied to and derives its pose from it. A hook tied to the ATV rides that peer's ATV. `[V]`
 - **Destroy.** While the thrower holds it, its end of play has the owner announce it `[?]`. After the
   handover the host hears its copy's end at the engine's end of play and names it gone by its
   save key (`HookRetrieve`) `[?]`. An anchor actor dying needs no word of its own: the game
@@ -402,8 +397,7 @@ registry recycled that id. `[V]`
   anchored hook is in the host's save and a joiner boots it as a real actor; the host also replays
   every hook it has adopted at the joiner's ready edge, for the window between that joiner's save
   capture and its world-ready, and the joiner skips the ones whose key the game already resolves.
-  The load path is what registers a key, so a resolvable key is exactly the set the save gave it.
-  `[V]`
+  The load path is what registers a key, so a resolvable key is exactly the set the save gave it. `[V]`
 - **A prop a hook is tied to.** The constraint exists on the HOST and nowhere else, whichever
   peer fired the hook (`coop/items/hook_constraint`): a client's game breaks every tie a hook of
   the lane's classes builds on it, in the frame that built it (a post watch on `makeAttachments`, `[V]` on the rig: `hookdrag` on `72742a09`, every role), and the host ties
@@ -429,8 +423,7 @@ registry recycled that id. `[V]`
   deferred-spawn post nulls the result of every explosion birth and destroys the actor by a posted task
   (`coop/world/explosion_sync`). `[V]`
 - **Identity: none.** No element, key or id is made for an explosion. The one name the wire carries is the
-  actor the blast must not hurt, as an element id or a server box's id, so a copy spares the same actor
-  the host's did. `[V]`
+  actor the blast must not hurt, as an element id or a server box's id, so a copy spares the same actor the host's did. `[V]`
 - **Expression: the host's spawn, fanned out.** The capture is sent as `ExplosionSpawn` to every
   world-ready client, and each spawns its own copy natively at the host's place inside the lane's own spawn
   scope, which the birth seam leaves alone. What a copy may still move is
@@ -443,6 +436,13 @@ registry recycled that id. `[V]`
   is the client's hand view, the point read from the hand item) and SELF (the client's gasoline-pilled body: no point on the
   wire, the host blasts at the sender's puppet with the pill level). A request has no identity of its own: a shot is the shots
   judge's record (its ring of 128) until its blast spends it, its life ends or the ring's cap evicts it. `[V]`
+- **A shared prop's own blast.** A prop whose own graph explodes on a client (a bomb barrel's or mine's break, a lithium's,
+  a flare grenade's or a dingus's blast) is no source kind of the request lane, so its blast was dissolved and made nowhere.
+  Its explosion is now held to its begin play, read as an `ExplosionSpawn` would be, cancelled, and sent as
+  `PropExplosionRequest` with the prop's eid (`coop/world/explosion_sync`). The host makes it natively if its own copy of the
+  prop still stands within 6 m of the place, the sender's body is within 80 m, and neither the prop (2 s) nor the sender
+  asked a moment ago; the blast spares that prop (its end is the sender's destroy), and the capture above carries it to
+  every peer. A prop the host's blast already ended refuses a client's second. `[?]` (`prop_blast_drill`; red `prop_blast_off`)
 - **An ATV a client syncs.** The ATV's own `explode` runs on its syncer's copy, which ejects the driver and
   spawns a blast that the client's birth seam dissolves; the client sends `AtvExplodeRequest` (the ATV's key and
   whether the story event's trap fell in that frame), and the host judges that the sender is the ATV's syncer

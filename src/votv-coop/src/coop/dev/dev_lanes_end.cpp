@@ -77,6 +77,7 @@
 #include "coop/dev/pc_parts_drill.h"  // [dev] the drill of the computer's loose parts on two players
 #include "coop/dev/laptop_tab_drill.h"  // [dev] everyone sees the tab the PC's user is on, judged on the viewing peer
 #include "coop/dev/explosion_drill.h"  // [dev] the explosion lane's drill: dissolve, apply, coast, malformed spawns
+#include "coop/dev/prop_blast_drill.h"  // [dev] a shared prop's own blast on a client is asked of the host
 #include "coop/dev/octa_drill.h"  // [dev] the Geom Octa lane's drill: the host's births and the Octa's measured liveness
 #include "coop/dev/fire_ignite_drill.h"  // [dev] a client's light on a salt rocket is performed by the host and flown
 #include "coop/dev/cord_drill.h"  // [dev] cords plugged on both peers, judged by the host's word
@@ -366,6 +367,7 @@ void EndSession() {
     coop::dev::pc_parts_drill::OnDisconnect();  // [dev] a client starts over; the host's run outlives the leave it asks for
     coop::dev::laptop_tab_drill::OnDisconnect();  // [dev] a rejoin's peers run their legs again
     coop::dev::explosion_drill::OnDisconnect();  // [dev] a rejoin's peers run their halves and arms again
+    coop::dev::prop_blast_drill::OnDisconnect();  // [dev] the steps start over, the host's barrel goes with its session
     coop::dev::octa_drill::OnDisconnect();  // [dev] the arm's state back to its start, the guard put back
     coop::dev::fire_ignite_drill::OnDisconnect();  // [dev] a rejoin's peers run their steps again
     coop::dev::cord_drill::OnDisconnect();  // [dev] the client's steps start over; the host keeps its cast for a rejoin after its seven arms
