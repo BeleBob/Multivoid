@@ -39,7 +39,7 @@ bool Deliver(uint8_t slot, const coop::net::PlayerHitPayload& payload);
 // hand is empty, who lies down or who is not in the world drops nothing. True as for Deliver. Game thread.
 bool DeliverForceDrop(uint8_t slot);
 
-// Client: the wire. Checks the format only, as the host is the author: a known verb, the bone under 6, a known cue, a
+// Client: the wire. Checks the format only, as the host is the author: the verb 0, 1, 2 or 3, the bone under 6, a known cue, a
 // finite non-negative damage, every vector component finite and within 1e7. A payload that passes is applied on the
 // game thread, if it names this machine's player. Any thread.
 void OnReceived(const uint8_t* data, size_t len);

@@ -388,3 +388,5 @@
 #include "coop/config/config_registry_rows_dev_tv_pencil.inc"
 // The bunny doll sync drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_doll_sync.inc"
+// The seventh week drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_seventh_week.inc"

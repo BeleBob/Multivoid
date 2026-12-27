@@ -11,7 +11,8 @@
 // (coop/player/player_hit.h), which runs the same verb on its own player; so is a cancelled `addDamage` or `ignite`
 // whose caller is a cremator, or an `ignite` whose caller is a fire's flammable component or a parked creature (the host's
 // fire reaching the body), as a CrematorHit (coop/player/cremator_hit.h), and the host does not earn the cremator
-// achievement for a puppet's burn.
+// achievement for a puppet's burn. A cancelled ignite whose caller is the Firetank's flame actor (flamethrower_C) is
+// delivered as PlayerHit's ignite verb (coop/player/player_hit.h).
 
 #pragma once
 
@@ -59,6 +60,10 @@ uint32_t HushedSounds();
 // whose caller was a creature of a parked family and that player_hit's apply did not make: a mirror
 // that still hits. A tripwire; the call runs. Any thread.
 uint32_t MirrorHitCount();
+
+// [dev], for the seventh week drill alone. Host: drive an ignite of `puppet` from `flame` (a flamethrower_C) with `fuel`,
+// as the flame actor's own call does, through the same delivery. True when the hit was handed to the session. Game thread.
+bool DebugIgnitePuppet(void* flame, void* puppet, float fuel);
 
 // Test entry (host): confirm slot `ownerSlot` has a puppet, then deliver an addDamage of `damage`
 // with no source to that peer. True if the hit was sent (player_hit::Deliver's result). Drives the relay without a

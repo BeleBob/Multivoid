@@ -85,8 +85,8 @@ const NoReplayRow kNoReplayRows[] = {
     { "tentacleBalls", "npc lane (follower EX-catch)" },
     { "morningGay", "world-actor lane (eventer EX-catch); its show and look ride flyover_sync (EventCue 113)" },
     { "borgRozital", "world-actor lane (eventer EX-catch); its alpha rides flyover_sync (EventCue 115)" },
-    { "graysforest", "npc lane (controller EX-catch)" },
-    { "graystank", "flyover_sync (ufoDropper_tank_C) + world-actor lane (firetank_C)" }, { "arirBuster", "world-actor lane (spawner EX-catch); its props ride the prop lane" },
+    { "graysforest", "npc lane (controller EX-catch); the knock-down is the toucher's and its ATV zap rides gray_sync (EventCue 203)" },
+    { "graystank", "flyover_sync (ufoDropper_tank_C) + world-actor lane (firetankDeploy_C, firetank_C); the flame rides firetank_sync (EventCue 201-202)" }, { "arirBuster", "world-actor lane (spawner EX-catch); its props ride the prop lane" },
     { "eggvasion", "npc and world-actor lanes (eventer and egger EX-catch)" },
     { "boarwar", "prop/npc/world-actor lanes (grayboar_C, grayboarPawn_C, npc_ariral_shooter_C, firetank_C); rumble in boar_war_sync" },
     { "soltoClean", "soltomiaCleaning_C's show, throw and end ride soltomia_sync (EventCue 110-112 and 131) on a copy; "

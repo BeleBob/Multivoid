@@ -327,7 +327,7 @@ at the host's deploy (114) it shows and plays its timeline, which lowers it and 
 car or body it drops is the host's: the body saucer's falling body (`fallingBody_C`) is on the world-actor allowlist, a mirror whose park stops its tick and physics on a client (drill `coop/dev/falling_body_drill`, red `falling_body_off`). A client ends a saucer it loaded from its save where the host's copy stands or the
 host has none (116: the host's saucers, sent to a joiner at its world-ready, then an end marker). `[V]` on the fork's build of the same change: before, slot 1 had none of the four;
 with the lane off, its mothership stood at alpha 0 and its saucers never showed; after, its mothership tracked the host's
-alpha, its UFO showed and flew, its saucers showed and blinked its lights, and the host's car reached it. The graystank event's tank saucer (`ufoDropper_tank_C`) deploys the same way, and the crate it drops opens on the host and mints `firetank_C` onto the world-actor lane at the host's place; the falling crate itself stays the host's alone (`coop/dev/graystank_drill`, red `graystank_off`; its rig proof is owed `[?]`).
+alpha, its UFO showed and flew, its saucers showed and blinked its lights, and the host's car reached it. The graystank event's tank saucer (`ufoDropper_tank_C`) deploys the same way, and the crate it drops opens on the host and mints `firetank_C` onto the world-actor lane at the host's place (`coop/dev/graystank_drill`, red `graystank_off`; its rig proof is owed `[?]`). The crate (`firetankDeploy_C`) is a world-actor mirror too and opens on the host; the Firetank's flame shows on every client (`coop/creatures/firetank_sync`, EventCue 201-202), its ignite of a puppet reaches the owner as the player-hit ignite verb, and the Grays' touch knocks the toucher down and its ATV zap crosses (`coop/creatures/gray_sync`, EventCue 203; drill `coop/dev/seventh_week_drill`, red `seventh_week_off`). The boar invasion's Firetanks and Ariral shooters cross as its catch.
 
 The Cookier (`cookier_C`, the eventer's `cookier` row) stands placed in the map and walks a path once, dropping
 cookies. The game hides the whole actor and never shows it, so nobody sees it walk, in single player either. The eventer runs
@@ -510,7 +510,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |
 | the warning obelisk's fall | the host | its begin play sent; a client's own copy falls and lands, its push off and its prop births ended |
 | a story box whose walk-in makes shared props | the host | the host's box sees a client's puppet; a client's own copy of a listed box refused |
-| the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent; the tank saucer's deploy and the firetank its crate mints too |
+| the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent; the tank saucer's deploy and the firetank its crate mints too; the Grays' knock-down and ATV zap, the Firetank's flame and ignite too |
 | the ambient UFOs | the host | its timers refused on a client; its UFOs on the world-actor mirror with the host's rolled path; the Midas run relayed |
 | the stolen radio tower | the host | its ticker refused on a client; the hidden state on the radio tower's fuse tower row |
 | the pyramid's brain | the host | its four bodies refused on a client at the script gate; the gather relayed |
@@ -591,7 +591,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the alarm, emails, the task | `coop/world/alarm_sync`, `coop/world/email_sync`, `coop/world/daily_task_sync`, `ue_wrap/world/email` |
 | the basement flood | `coop/world/flood_sync`; `coop/dev/flood_drill` |
 | the garage Soltomia | `coop/world/soltomia_sync` |
-| the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum`; `coop/dev/graystank_drill` |
+| the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum`, `coop/creatures/gray_sync`, `coop/creatures/firetank_sync`, `coop/dev/seventh_week_drill`; `coop/dev/graystank_drill` |
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |

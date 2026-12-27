@@ -59,6 +59,7 @@
 #include "coop/interactables/turbine_sync.h"
 #include "coop/world/arir_tower_ship_sync.h"
 #include "coop/world/flood_sync.h"
+#include "coop/creatures/gray_sync.h"
 #include "coop/world/soltomia_sync.h"
 #include "coop/world/host_event_presence.h"
 #include "coop/world/flyover_sync.h"
@@ -196,6 +197,7 @@ void ConnectReplayForSlot(int slot) {
     coop::woodchipper_sync::QueueConnectBroadcastForSlot(slot);  // every woodchipper again
     coop::woodchipper_chip_sync::SendJoin(slot);  // and each one that is chipping: the cue is an edge, the state above carries none
     coop::flood_sync::SendJoin(slot);                            // and the basement's pipes and flood
+    coop::gray_sync::SendJoin(slot);                             // and a zapped ATV
     coop::generator_sync::SendJoin(slot);                        // and every portable generator
     coop::soltomia_sync::SendJoin(slot);                         // and the garage Soltomia, read as it stands
     coop::doll_sync::SendJoin(slot);                             // and every bunny doll's place
