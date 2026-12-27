@@ -441,3 +441,5 @@
 #include "coop/config/config_registry_rows_dev_kgamer.inc"
 // The soap bar drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_soap.inc"
+// The bucket pour and fill drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_bucket_pour.inc"

@@ -233,6 +233,8 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PryAsk:
     case ReliableKind::AnomalyAsk:
     case ReliableKind::VelocityStickAsk:
+    case ReliableKind::BucketPourAsk:
+    case ReliableKind::BucketFillAsk:
     case ReliableKind::ChildPropHitAsk:
     case ReliableKind::PumpkinTakeAsk:
     case ReliableKind::RdroneAsk:      // a client's flight of a remote drone or its press of its switch

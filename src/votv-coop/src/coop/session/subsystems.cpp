@@ -127,6 +127,7 @@
 #include "coop/world/vent_crawler_sync.h"
 #include "coop/props/prop_hold_claim.h"
 #include "coop/props/bucket_sync.h"
+#include "coop/props/bucket_pour.h"
 #include "coop/props/prop_can_state.h"
 #include "coop/interactables/desk_short_sync.h"
 #include "coop/world/world_sound_sync.h"
@@ -484,6 +485,7 @@ void Install(coop::net::Session& session) {
     coop::vent_crawler_sync::Install(&session);  // the crawl's start, for a client's sounds
     coop::prop_throw::Install();  // the game's own throw, seen at throwShit
     coop::bucket_sync::Install(&session);  // a mop bucket's water and a concrete bucket's concrete: the host's rows
+    coop::bucket_pour::Install(&session);  // a client's tipped bucket pours on the host
     coop::props::prop_can_state::Install(&session);  // a canned food's lid and contents: its record on a change
     coop::sound_relay::Install(&session);       // a player's own sounds at a place (a melee hit)
     coop::desk_short_sync::Install(&session);  // the base computer's short circuit is the host's
@@ -783,6 +785,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     coop::kerfur_convert::PaintGamerCopies();  // a client's gamer Omega copy gets the rainbow its own tick paints
     coop::kerfur_color_sync::Tick();  // the picker's watches, a client's asks and the colours it parked
     coop::bucket_sync::Tick();  // the host's rows of the buckets that changed, a client's asks
+    coop::bucket_pour::Tick();  // a client's pour blobs, asked of the host and removed here
     coop::printer_sync::Tick();  // the host's printed objects and where they rest, and a client's mirrors of the host's job
     coop::props::prop_food_sync::Tick();  // the host's poll, the client's wait list
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:hand_record"}; coop::hand_record_sync::Tick(); }  // the owner's hand read and sent, the host's parked records judged, the mirrors written

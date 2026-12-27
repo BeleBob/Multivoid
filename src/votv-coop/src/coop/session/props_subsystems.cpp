@@ -65,6 +65,7 @@
 #include "coop/props/bucket_sync.h"
 #include "coop/props/garbage_gun_sync.h"
 #include "coop/props/soap_sync.h"
+#include "coop/props/bucket_pour.h"
 
 namespace coop::subsystems::props {
 
@@ -121,6 +122,7 @@ void OnDisconnect() {
     COOP_CLEANUP_STEP("disconnect", coop::fireext_thrust_sync::OnDisconnect());  // the thrusting extinguishers it held
     COOP_CLEANUP_STEP("disconnect", coop::dingus_sync::OnDisconnect());  // the found set, the births queued, the judge's budgets and tallies
     COOP_CLEANUP_STEP("disconnect", coop::bucket_sync::OnDisconnect());  // what it knew of the buckets, and its counters
+    COOP_CLEANUP_STEP("disconnect", coop::bucket_pour::OnDisconnect());  // the blobs held, the budgets
     COOP_CLEANUP_STEP("disconnect", coop::glowstick_sync::OnDisconnect());
     COOP_CLEANUP_STEP("disconnect", coop::prop_save_data::OnDisconnect());
     COOP_CLEANUP_STEP("disconnect", coop::props::record_feeder::OnDisconnect());  // every peer's feeder

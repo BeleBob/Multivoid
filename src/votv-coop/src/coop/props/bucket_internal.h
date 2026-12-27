@@ -1,5 +1,5 @@
 // coop/props/bucket_internal.h -- what the bucket lane's files share: bucket_sync (the rows), bucket_pin (the client copies'
-// tick) and bucket_record_gate (a client's drop record). Nothing outside coop/props includes it.
+// tick), bucket_record_gate (a client's drop record) and bucket_fill (a carried bucket's fill). Nothing outside coop/props includes it.
 
 #pragma once
 
@@ -7,6 +7,8 @@
 
 #include <cstdint>
 #include <string>
+
+namespace coop::net { class Session; }
 
 namespace coop::bucket_sync::detail {
 
@@ -32,6 +34,16 @@ void NoteHostTick(void* actor);
 
 // CLIENT: the last row applied to the copy of element `eid`, or null before the first.
 const coop::net::BucketRow* HostRow(uint32_t eid);
+
+// The bucket lane's session pointer and millisecond clock, shared with bucket_fill.cpp.
+coop::net::Session* Session();
+uint64_t Now();
+
+// bucket_fill.cpp: the client's fill asks of its own copy, the host's judge of one, and the row that answers a client's ask.
+bool NoteLocalFill(void* copy);
+void OnFillAsk(int senderSlot, uint32_t eid, float level);
+void FillAnswered(uint32_t eid, float level);
+void ClearFillAsks();
 
 // bucket_pin.cpp: registers the watches on the water and concrete buckets' ticks and deleteAlc, once.
 void RegisterPinWatches();

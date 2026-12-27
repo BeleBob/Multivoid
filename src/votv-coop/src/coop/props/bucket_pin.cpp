@@ -59,7 +59,8 @@ sg::Verdict OnPlainTickPre(const sg::Call& c) {
     if (red == dev::Red::Pin || !IsClient()) return sg::Verdict::Run;
     const bool timed = coop::dev::perf_probe::Armed();   // the pin body's cost, counted only under the perf probe
     const unsigned long long t0 = timed ? coop::dev::perf_probe::NowTicks() : 0;
-    PinWrite(c.object);
+    // A copy that took water on its own is asked of the host; its water stands until the host's row answers the ask.
+    if (!coop::bucket_sync::NoteLocalFill(c.object)) PinWrite(c.object);
     if (timed) NotePinCost(coop::dev::perf_probe::NowTicks() - t0);
     return sg::Verdict::Run;
 }
