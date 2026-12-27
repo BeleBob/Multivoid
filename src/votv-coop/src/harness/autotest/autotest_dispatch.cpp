@@ -23,6 +23,7 @@
 #include "coop/dev/npc_pace_drill.h"
 #include "coop/dev/quit_drill.h"
 #include "coop/dev/hill_roller_drill.h"
+#include "coop/dev/arir_gun_drill.h"
 #include "coop/dev/story_trigger_drill.h"
 #include "coop/dev/npc_rest_drill.h"
 #include "coop/dev/roll_drill.h"
@@ -335,6 +336,8 @@ void SpawnEnvGatedTests(coop::net::Role role) {
     SpawnIfEnum(coop::config_registry::rows::quit_drill, "quit drill", &coop::dev::quit_drill::Thread, role);
     // The hill roller, set off on the host and heard on a client.
     SpawnIfRow(coop::config_registry::rows::hill_roller_drill, "hill roller drill", &coop::dev::hill_roller_drill::Thread, role);
+    // An arir gun opened, fired and closed by slot 1, its copy on the host following every act.
+    SpawnIfRow(coop::config_registry::rows::arir_gun_drill, "arir gun drill", &coop::dev::arir_gun_drill::Thread, role);
     // The blood skeleton, a stepper and the Rozital ship, run on the host and shown on a client.
     SpawnIfEnum(coop::config_registry::rows::story_trigger_drill, "story trigger drill", &coop::dev::story_trigger_drill::Thread, role);
     // A creature standing still, and its one step, on the pose stream.
