@@ -415,3 +415,5 @@
 #include "coop/config/config_registry_rows_dev_repeater.inc"
 // The fishing rod drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_fishing_rod.inc"
+// The hunters' switch and drill: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_hunt.inc"

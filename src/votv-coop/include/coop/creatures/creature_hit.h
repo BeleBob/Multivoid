@@ -16,8 +16,9 @@ bool IsCreature(void* actor);
 // Is `actor` a creature of a parked family (npc_mirror_brain::IsParkedClass of its class), a walking mannequin, which
 // crosses as a prop with its copy's damage timer off, the Thunder Wisp's zap, which its parked mirror never makes, a
 // laser (the angry bunny's or a dodecahedron's), whose copy never shoots on a client, a Firetank, whose copy's flame is
-// refused, the Grays' controller, whose knock-down runs on the host alone, the Killer Birch, whose mirror never ticks
-// (coop/creatures/birch_sync), or a Rozital's shot, whose shooters fire none on a client?
+// refused, the Grays' controller, whose punch the host serves to the player a Gray reached (coop/creatures/hunt_gray)
+// and which a client's copy never makes, the Killer Birch, whose mirror never ticks (coop/creatures/birch_sync), or a
+// Rozital's shot, whose shooters fire none on a client?
 bool IsDelivered(void* actor);
 
 // Is `actor` a laser, the angry bunny's (doohickeyLazer_red_C) or a dodecahedron's (doohickeyLazer_C)?

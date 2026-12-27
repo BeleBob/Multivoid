@@ -25,6 +25,7 @@
 #include "ue_wrap/core/object_index.h"
 #include "ue_wrap/actors/puppet.h"                  // DisableCharacterTicks (the npc-mirror park)
 #include "ue_wrap/core/reflection.h"
+#include "ue_wrap/core/reflection_props.h"
 #include "ue_wrap/core/sdk_profile.h"
 #include "ue_wrap/core/types.h"
 #include "ue_wrap/core/ufunction_hook.h"             // the FinishSpawningActor hook, the owner's catch
@@ -33,6 +34,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cwchar>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -60,6 +62,10 @@ bool OwnerSide(const coop::net::Session* s) {
 // stalker-entity member; every row is per-peer-owned + cross-peer mirrored.
 constexpr const wchar_t* kOwnerEntityClasses[] = {
     P::name::NpcClass_Eyer,   // classId 0: the night "Eyes" stalker (ticker_eyers)
+    // classId 1: the Shadow Figura (mainGamemode.CustomEvent_3). Bound to ONE player: it spawns on a 200 m ring about that
+    // peer's pawn, its `target` is that peer's camera, and it walks to the camera and ends when within 1.75 m of it (its 0.1 s
+    // `CustomEvent_0` timer), so it stays per peer and the others are shown a parked copy.
+    L"figura_C",
 };
 constexpr size_t kOwnerEntityClassCount =
     sizeof(kOwnerEntityClasses) / sizeof(kOwnerEntityClasses[0]);
@@ -116,6 +122,9 @@ struct Mirror {
     void*   actor;
     int32_t idx;
     int32_t serial;  // the slot's serial when the copy was marked, for the mark's removal
+    long long bornMs = 0;
+    bool    lateCleared = false;  // the timer its begin play arms a second in was cleared too
+    uint8_t classId = 0;
 };
 std::unordered_map<uint32_t, Mirror> g_mirrors;  // key = (slot << 16) | seq
 
@@ -130,6 +139,31 @@ int SlotOfKey(uint32_t key) { return static_cast<int>(key >> 16); }
 void DestroyMirrorActor(void* actor, int32_t idx, int32_t serial) {
     if (actor && g_k2DestroyFn && R::IsLiveByIndex(actor, idx)) R::CallFunction(actor, g_k2DestroyFn, nullptr);
     coop::npc_mirror_brain::UnmarkMirror(idx, serial);
+}
+
+// A mirror ends when its owner's eyer does. The class arms its own ends on timers: `despawn` (not on screen for a
+// moment), `del` (the viewer came near, or day broke; armed a second after the begin play) and `addAnger` (the stare).
+// K2_ClearTimer(Object, FunctionName) is the inverse of the graph's K2_SetTimerDelegate; the blink is left running.
+// The Figura arms one: the 0.1 s `CustomEvent_0`, which reads the LOCAL camera and destroys the actor within 1.75 m of it.
+void ClearMirrorTimers(void* actor, uint8_t classId) {
+    static void* sCdo = nullptr;
+    static void* sFn = nullptr;
+    if (!sCdo) sCdo = R::FindClassDefaultObject(L"KismetSystemLibrary");
+    if (sCdo && !sFn) sFn = R::FindFunction(R::ClassOf(sCdo), L"K2_ClearTimer");
+    if (!sCdo || !sFn) return;
+    static const wchar_t* const kEyerTimers[] = {L"despawn", L"del", L"addAnger"};
+    static const wchar_t* const kFiguraTimers[] = {L"CustomEvent_0"};
+    const wchar_t* const* names = classId == 1 ? kFiguraTimers : kEyerTimers;
+    const size_t nameCount = classId == 1 ? sizeof(kFiguraTimers) / sizeof(kFiguraTimers[0]) : sizeof(kEyerTimers) / sizeof(kEyerTimers[0]);
+    for (size_t ni = 0; ni < nameCount; ++ni) {
+        const wchar_t* name = names[ni];
+        ue_wrap::ParamFrame f(sFn);
+        if (!f.valid()) continue;
+        f.Set<void*>(L"Object", actor);
+        const int32_t num = static_cast<int32_t>(std::wcslen(name)) + 1;
+        struct { const wchar_t* data; int32_t n; int32_t m; } fs{name, num, num};
+        if (f.SetRaw(L"FunctionName", &fs, sizeof(fs))) ue_wrap::Call(sCdo, f);
+    }
 }
 
 // A copy's radiation is a component with a tick of its own, which the actor's park leaves running: near it, it
@@ -195,6 +229,66 @@ void OnSpawnFinished(void* /*context*/, void* /*source*/, void* spawned) {
                 kOwnerEntityClasses[classId], o.seq, o.x, o.y, o.z);
     } else {
         UE_LOGW("owner_entity: announce send FAILED for seq=%u (keepalive re-announces)", o.seq);
+    }
+}
+
+// A member spawned from inside a Blueprint graph (the black fog's ghosts, the night ticker's eyer: an EX_CallMath
+// BeginDeferred, which no ProcessEvent observer sees). Caught at the native seam, where the actor is not placed yet,
+// so it waits here for the next tick to be read and announced.
+struct PendingOwn {
+    void*   actor;
+    int32_t idx;
+};
+std::vector<PendingOwn> g_pendingOwn;
+
+void OnSpawnNative(void* /*context*/, void* /*source*/, void* spawned) {
+    if (!spawned || !GT::IsGameThread()) return;
+    auto* s = g_session.load(std::memory_order_acquire);
+    if (!s || !s->connected()) return;
+    if (coop::prop_echo_suppress::InMirrorSpawnScope()) return;  // our own mirror spawn
+    if (ClassIdOf(R::ClassOf(spawned)) < 0) return;
+    if (g_pendingOwn.size() >= kMaxOwned) return;
+    g_pendingOwn.push_back({spawned, R::InternalIndexOf(spawned)});
+}
+
+// The tick's first step: each waiting member that is still alive and not owned yet (the ProcessEvent observer owns a
+// spawn that came its way) is read where its spawn finished and announced.
+void AdoptPendingOwn(coop::net::Session* s, long long now) {
+    if (g_pendingOwn.empty()) return;
+    std::vector<PendingOwn> pending;
+    pending.swap(g_pendingOwn);
+    for (const PendingOwn& pe : pending) {
+        if (!R::IsLiveByIndex(pe.actor, pe.idx)) continue;
+        bool known = false;
+        for (const Owned& o : g_owned) known = known || o.actor == pe.actor;
+        const int classId = known ? -1 : ClassIdOf(R::ClassOf(pe.actor));
+        if (classId < 0) continue;
+        if (g_owned.size() >= kMaxOwned) {
+            UE_LOGW("owner_entity: owned cap %zu hit -- NOT broadcasting this '%ls' spawn", kMaxOwned,
+                    kOwnerEntityClasses[classId]);
+            continue;
+        }
+        ue_wrap::FVector loc{};
+        ue_wrap::FRotator rot{};
+        if (!E::TryGetActorLocation(pe.actor, loc)) continue;
+        E::TryGetActorRotation(pe.actor, rot);
+        Owned o{};
+        o.seq = g_nextSeq++;
+        if (g_nextSeq == 0) g_nextSeq = 1;
+        o.classId = static_cast<uint8_t>(classId);
+        o.actor = pe.actor;
+        o.idx = pe.idx;
+        o.x = loc.X; o.y = loc.Y; o.z = loc.Z;
+        o.yaw = rot.Yaw;
+        o.lastAnnounceMs = now;
+        g_owned.push_back(o);
+        coop::net::OwnerEntitySpawnPayload p{};
+        p.seq = o.seq; p.classId = o.classId;
+        p.x = o.x; p.y = o.y; p.z = o.z; p.yaw = o.yaw;
+        const bool sent = s->SendReliable(coop::net::ReliableKind::OwnerEntitySpawn, &p, sizeof(p));
+        UE_LOGI("owner_entity: OWN '%ls' spawned from a graph seq=%u at (%.0f,%.0f,%.0f) -- %s",
+                kOwnerEntityClasses[classId], o.seq, o.x, o.y, o.z,
+                sent ? "announced" : "announce send FAILED (the keepalive re-announces)");
     }
 }
 
@@ -292,8 +386,10 @@ void Install(coop::net::Session* session) {
         return;
     }
     g_installDone = g_catchHooked = g_catchArmed = true;
-    UE_LOGI("owner_entity: armed (%zu member class(es); eyer_C classId=0) -- per-peer owned, "
-            "cross-peer mirrored", kOwnerEntityClassCount);
+    const bool native = ue_wrap::ufunction_hook::InstallPostHook(g_beginDeferredFn, &OnSpawnNative);
+    if (!native)
+        UE_LOGW("owner_entity: the native spawn seam did not install -- a member a Blueprint graph spawns (the black fog's eyes, the night's) stays on the peer that rolled it");
+    UE_LOGI("owner_entity: armed (%zu member class(es); eyer_C classId=0, figura_C classId=1) -- per-peer owned, cross-peer mirrored; graph spawns %s", kOwnerEntityClassCount, native ? "seen" : "NOT seen");
 }
 
 void Tick() {
@@ -306,6 +402,7 @@ void Tick() {
     if (now - sLastMs < kTickPeriodMs) return;
     sLastMs = now;
 
+    AdoptPendingOwn(s, now);
     // OWNER: keepalive re-announce + pose stream, and the deaths no peer has taken yet. A host alone sends nothing.
     // MTA sends a joiner every element at join (CGame.cpp:1431); here the next keepalive announces these, up to 10 s
     // later.
@@ -344,6 +441,16 @@ void Tick() {
             s->SendReliable(coop::net::ReliableKind::OwnerEntityPose, &p, sizeof(p));
         }
         ++i;
+    }
+
+    // RECEIVER: prune mirrors whose actor the engine reclaimed (world change).
+    for (auto it = g_mirrors.begin(); it != g_mirrors.end();) {
+        if (!R::IsLiveByIndex(it->second.actor, it->second.idx)) { it = g_mirrors.erase(it); continue; }
+        if (!it->second.lateCleared && now - it->second.bornMs >= 1500) {
+            it->second.lateCleared = true;
+            ClearMirrorTimers(it->second.actor, it->second.classId);
+        }
+        ++it;
     }
 }
 
@@ -438,6 +545,14 @@ void OnSpawnMsg(const coop::net::OwnerEntitySpawnPayload& p, int senderPeerSlot)
         // standing at the wire transform must not be overlap-killed by the
         // killsphere during that one frame.
         E::SetActorEnableCollision(spawned, false);
+        // A mirror lives as long as its owner's eyer does: the class's own daylight end (its `del` timer) is the
+        // owner's to run, and the black fog's eyes are born by day.
+        {
+            int32_t off = -1;
+            uint8_t mask = 0;
+            if (R::FindBoolProperty(cls, L"ignoreDaySpawn", off, mask) && off >= 0)
+                *(static_cast<uint8_t*>(spawned) + off) |= mask;
+        }
         // Marked before the Finish too: BeginPlay runs inside it, and the graph watches refuse by the mark.
         coop::npc_mirror_brain::PrepareBirth(spawned);
         idx = R::InternalIndexOf(spawned);
@@ -464,7 +579,8 @@ void OnSpawnMsg(const coop::net::OwnerEntitySpawnPayload& p, int senderPeerSlot)
         DestroyMirrorActor(spawned, idx, serial);
         return;
     }
-    g_mirrors[key] = Mirror{spawned, idx, serial};
+    ClearMirrorTimers(spawned, p.classId);
+    g_mirrors[key] = Mirror{spawned, idx, serial, NowMs(), false, p.classId};
     UE_LOGI("owner_entity: mirror '%ls' materialized for slot=%d seq=%u at (%.0f,%.0f,%.0f) "
             "(brain-parked, collision-off)",
             kOwnerEntityClasses[p.classId], senderPeerSlot, p.seq, p.x, p.y, p.z);
@@ -509,6 +625,13 @@ void OnDestroyMsg(const coop::net::OwnerEntityDestroyPayload& p, int senderPeerS
             slot, p.seq);
 }
 
+size_t MirrorCount(uint8_t classId) {
+    size_t n = 0;
+    for (const auto& kv : g_mirrors)
+        if (kv.second.classId == classId && R::IsLiveByIndex(kv.second.actor, kv.second.idx)) ++n;
+    return n;
+}
+
 void OnPeerLeftSlot(int slot) {
     if (!GT::IsGameThread()) return;
     if (slot <= 0 || slot >= static_cast<int>(coop::players::kMaxPeers)) return;
@@ -550,6 +673,7 @@ void OnDisconnect(coop::subsystems::DisconnectEdge edge) {
     g_mirrors.clear();
     if (edge == coop::subsystems::DisconnectEdge::LastPeerLeft) return;  // the host's own entities stay recorded
     g_owned.clear();
+    g_pendingOwn.clear();
     g_session.store(nullptr, std::memory_order_release);
     if (g_catchArmed) {
         ue_wrap::ufunction_hook::SetArmed(g_finishSpawnFn.Fn(), &OnSpawnFinished, false);

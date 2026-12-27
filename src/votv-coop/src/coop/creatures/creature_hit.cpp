@@ -4,6 +4,7 @@
 
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"  // laser_hit_off: the laser drill's red
+#include "coop/creatures/hunt_gray.h"
 #include "coop/creatures/npc_mirror_brain.h"
 #include "coop/element/element.h"
 #include "coop/element/registry.h"
@@ -42,8 +43,9 @@ bool IsDelivered(void* actor) {
     if (ue_wrap::ambient_creature::IsWalker(actor)) return true;  // a prop, not an Npc, and its copy's timers are off
     // A Firetank, a world-actor mirror on a client whose drive, sight and flame are refused (coop/world/spawn_authority).
     if (actor && R::ClassNameOf(actor) == L"firetank_C") return true;
-    // The Grays' controller, whose knock-down of the body that took a Gray runs on the host alone (coop/creatures/gray_sync).
-    if (actor && R::ClassNameOf(actor) == L"grayEventController_C") return true;
+    // The Grays' controller, whose punch the host serves to the player a gray reached (coop/creatures/hunt_gray): a
+    // client's copy never makes it.
+    if (coop::hunt_gray::IsController(actor)) return true;
     // The Killer Birch, a world-actor mirror on a client whose tick is parked (coop/creatures/birch_sync).
     if (actor && R::ClassNameOf(actor) == L"birch_C") return true;
     // The Thunder Wisp's zap, which its mirror on a client never makes (its tick is parked there).
