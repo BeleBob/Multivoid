@@ -189,8 +189,7 @@ the host's player or a client's puppet, starts it, and the crawl's pose, the sig
 crawler's graph plays itself does not, and it has no lane of its own: the two vent steps, the steps along the crawl, the metal break and its burst, the hanging vent's swing to where it stays
 frozen, and the signal room door's power, written as a field. The host watches the box overlap, whose first call is the one the graph acts on, and sends one EventCue (id 102); the client
 plays all of it on the crawl's own schedule, the timeline's events at the times and with the volume and pitch its own tracks give, read from the mirror's timeline, and the swing through the
-engine's own transform math, so the vent stops where the host's does (`coop/world/vent_crawler_sync`) `[V]` (`harness/autotest/autotest_vent_crawler.cpp`: a client a minute past its join
-starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the doors, keypads and vent end as the host's).
+engine's own transform math, so the vent stops where the host's does (`coop/world/vent_crawler_sync`) `[V]` (`harness/autotest/autotest_vent_crawler.cpp`: a client a minute past its join starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the doors, keypads and vent end as the host's).
 
 The Ariral ship that shows outside the signal lab on day 13 (the arirShip event) is not one of them either: `arirShipAppear_C` is placed in the level, 270 m out, and the
 arirShip event's box runs its `runTrigger` (or its `appear(true)`), which fades it in, plays its arrival timeline, light and particles, and lights its radar point; its
@@ -201,17 +200,12 @@ ship is up; a client's own un-replayed `runTrigger` is refused and the cue repla
 then fades its ship out once that copy's player has looked at it, as the game does for whoever sees it. `[V]` (`coop/dev/event_probe`, `VOTVCOOP_EVENT_PROBE=arirShip`:
 the host's forced box raised the client's ship in the same second.) A client's copy's fade end is refused, since the host's mails reach every inbox and a client's own
 emails are never sent: before, a client's inbox held the sixteen twice (63 rows where the host had 47) `[V]` on the fork's build of the same change (after, every inbox
-47). `[?]` the upstream branch's session saw a run of `trigger_eventt_arirShip_C` put the host's ship on a client at its place and turn, and the arrival cue replay
-there; the fork's rig run is pending. Drills: `coop/dev/arir_ship_cave_drill` (`ship`, `cave`, `join`; reds `arir_ship_cave_ship_off`, `arir_ship_cave_cave_off`) and
-`coop/dev/arir_ship_drill` (`run`; reds `arir_ship_send_off`, `arir_ship_birth_off`); the cave drill's `ship` and the story drill's `run` both fire
-`arirShipAppear_C::runTrigger`, and `run` adds the `arirShip_C` mirror and the replay counters.
+47). `[?]` the upstream branch's session saw a run of `trigger_eventt_arirShip_C` put the host's ship on a client at its place and turn, and the arrival cue replay there; the fork's rig run is pending. Drills: `coop/dev/arir_ship_cave_drill` (`ship`, `cave`, `join`; reds `arir_ship_cave_ship_off`, `arir_ship_cave_cave_off`) and
+`coop/dev/arir_ship_drill` (`run`; reds `arir_ship_send_off`, `arir_ship_birth_off`); the cave drill's `ship` and the story drill's `run` both fire `arirShipAppear_C::runTrigger`, and `run` adds the `arirShip_C` mirror and the replay counters.
 
-The Antibreather's cave is shut by its spawner's rock (`antibreatherSPawner_C`'s `blockRock`, shown with its collision on). The spawner's `block` timer, every 5 s, hides
-the rock while its Antibreather lives and shows it again once player 0 is past 50 m, and its BeginPlay hides it for a player starting inside; each copy ran that on its
-own player and its own spawn rolls, so the cave stood open for a client and shut for the host (Ghezra/Multivoid#39). The rock is the host's: a client's `block` is
-refused, the host sends the rock's state when it changes and to a joiner (`CaveRockState`, 654), and a client shows or hides its rock, collision with it. A host `block`
-that shuts the cave while a client's player is within 50 m of the spawner is undone, so a player near it is not shut out (`coop/world/cave_rock_sync`). `[V]`
-(`coop/dev/event_probe`: the host's own spawner opened its cave at night, and a client that joined after found its shut cave opened as the host's; the keep-open for a
+The Antibreather's cave is shut by its spawner's rock (`antibreatherSPawner_C`'s `blockRock`, shown with its collision on). The spawner's `block` timer, every 5 s, hides the rock while its Antibreather lives and shows it again once player 0 is past 50 m, and its BeginPlay hides it for a player starting inside; each copy ran that on its
+own player and its own spawn rolls, so the cave stood open for a client and shut for the host (Ghezra/Multivoid#39). The rock is the host's: a client's `block` is refused, the host sends the rock's state when it changes and to a joiner (`CaveRockState`, 654), and a client shows or hides its rock, collision with it. A host `block`
+that shuts the cave while a client's player is within 50 m of the spawner is undone, so a player near it is not shut out (`coop/world/cave_rock_sync`). `[V]` (`coop/dev/event_probe`: the host's own spawner opened its cave at night, and a client that joined after found its shut cave opened as the host's; the keep-open for a
 near client is `[?]`.) Drill: `coop/dev/arir_ship_cave_drill` (`ship`, `cave`, `join`; reds `arir_ship_cave_ship_off`, `arir_ship_cave_cave_off`).
 
 The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the buildings by the Hole; they are props, and cross as any prop. Any use of the
