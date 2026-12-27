@@ -4,6 +4,7 @@
 
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
+#include "coop/creatures/furfur_sight.h"
 #include "coop/net/protocol.h"
 #include "coop/net/session.h"
 #include "coop/player/puppet_hide.h"
@@ -122,7 +123,8 @@ void Tick() {
     UE_LOGI("nightmare_roll: the rest's roll at chance %.2f -- %s", static_cast<double>(chance),
             win ? "a nightmare" : "none");
     if (!win) return;
-    const bool began = SLP::BeginNightmare();
+    // A Furfur this player saw on screen makes the dream, as the game's wendigoDreamer test would on its machine.
+    const bool began = SLP::BeginNightmare(coop::furfur_sight::TakeDream());
     UE_LOGI("nightmare_roll: this player's nightmare at chance %.2f -- %s", static_cast<double>(chance),
             began ? "wakeup and createDream ran" : "the game's calls did not run");
 }

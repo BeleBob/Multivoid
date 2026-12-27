@@ -201,6 +201,7 @@ constexpr bool IsClientRelayableReliableKind(ReliableKind k) {
     // SkinRow likewise: the skin file the host gives out, refused at the host's receive edge.
     // WindowDraw likewise: the host's numbered draw of its window, refused at a client's receive edge as an authored kind.
     // WindowWant likewise: it is addressed to the host, which answers the sender's slot alone.
+    // FurfurSeen likewise: the host judges it; FurfurState is the host's answer to one slot.
     // PortablePcLidState is not relayable: the host applies a client's lid line and sends it on itself, the author included.
     // Nor is LaptopPowerIntent (a request to the host alone) or LaptopPowerState (the host's own). Both ride Default, and
     // the state is not pre-world: a joiner gets it at its world-ready.
