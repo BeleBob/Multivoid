@@ -223,6 +223,7 @@
 #include "coop/world/alien_prank_sync.h"  // hillRoller and alienJump cutouts
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
+#include "coop/world/boar_war_sync.h"   // the fossil boar war's rumble for every player
 #include "coop/creatures/wisp_zap_sync.h"   // the Thunder Wisp's zap for every player
 #include "coop/world/hill_roller_sync.h"   // the hill roller's rumble
 #include "coop/world/story_trigger_sync.h"
@@ -459,6 +460,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::alien_prank_sync::OnDisconnect();
     coop::flesh_rain_sync::OnDisconnect();
     coop::skele_chair_sync::OnDisconnect();
+    coop::boar_war_sync::OnDisconnect();
     coop::wisp_zap_sync::OnDisconnect();
     coop::hill_roller_sync::OnDisconnect();
     coop::story_trigger_sync::OnDisconnect();

@@ -37,6 +37,7 @@
 #include "coop/world/alien_prank_sync.h"
 #include "coop/world/easter_sync.h"
 #include "coop/world/skele_chair_sync.h"
+#include "coop/world/boar_war_sync.h"
 #include "coop/creatures/wisp_zap_sync.h"
 #include "coop/creatures/firetank_sync.h"
 #include "coop/creatures/gray_sync.h"
@@ -327,6 +328,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
     if (coop::alien_prank_sync::OnCue(payload)) return;  // hillRoller and alienJump cutouts
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
+    if (coop::boar_war_sync::OnCue(payload)) return;  // the fossil boar war's rumble
     if (coop::wisp_zap_sync::OnCue(payload)) return;  // the Thunder Wisp's zap
     if (coop::firetank_sync::OnCue(payload)) return;  // the Firetank's flame on every machine
     if (coop::gray_sync::OnCue(payload)) return;  // the Grays' ATV lockout

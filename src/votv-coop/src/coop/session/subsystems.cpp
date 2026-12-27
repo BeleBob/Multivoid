@@ -321,6 +321,7 @@
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/alien_prank_sync.h"  // hillRoller and alienJump cutouts
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
+#include "coop/world/boar_war_sync.h"   // the fossil boar war's rumble for every player
 #include "coop/creatures/wisp_zap_sync.h"   // the Thunder Wisp's zap for every player
 #include "coop/world/hill_roller_sync.h"   // the hill roller's rumble
 #include "coop/world/story_trigger_sync.h"  // the blood skeleton, the steppers and the Rozital ship
@@ -580,6 +581,7 @@ void Install(coop::net::Session& session) {
     coop::alien_dropper_sync::Install(&session);  // the horde's saucer: its steps told, its help each player's
     coop::alien_prank_sync::Install(&session);  // hillRoller and alienJump cutouts
     coop::skele_chair_sync::Install(&session);  // the skeleton in the centre chair for every player
+    coop::boar_war_sync::Install(&session);  // the fossil boar war's rumble for every player
     coop::wisp_zap_sync::Install(&session);  // the Thunder Wisp's zap for every player
     coop::hill_roller_sync::Install(&session);  // the hill roller's rumble
     coop::story_trigger_sync::Install(&session);  // the blood skeleton, the steppers and the Rozital ship
@@ -791,6 +793,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:window_draw_stream"}; coop::window_draw_stream::Tick(); }  // bay window: the host numbers and sends its draws, a client sends its own dabs and replays the host's
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:fridge_knock_sync"}; coop::fridge_knock_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:skele_chair_sync"}; coop::skele_chair_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:boar_war_sync"}; coop::boar_war_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:wisp_zap_sync"}; coop::wisp_zap_sync::Tick(); }
     coop::skullzone_sync::Tick();  // CLIENT: a ritual cue owed while the zone was not here yet
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:saltpile_sync"}; coop::saltpile_sync::Tick(); }

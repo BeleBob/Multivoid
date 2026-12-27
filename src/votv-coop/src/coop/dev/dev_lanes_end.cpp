@@ -236,6 +236,7 @@
 #include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/alien_prank_drill.h"  // [dev] the hillRoller and alienJump prank spawners on every peer
 #include "coop/dev/fishing_rod_drill.h"  // [dev] the fishing rod's line on every player
+#include "coop/dev/boar_war_drill.h"  // [dev] the boar war's rumble on the clients
 #include "coop/dev/pry_drill.h"  // [dev] a stuck pryable pried off its wall, watched on both peers
 #include "coop/dev/rollover_watch.h"  // [dev] the day rollover: its verbs, the pulses' consumers, the day numbers and the hash digest
 #include "coop/dev/spawn_match_probe.h"  // the fuzzy-match candidate set and adoption watch
@@ -488,6 +489,7 @@ void EndSession() {
     coop::dev::dreambase_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::alien_prank_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::fishing_rod_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::boar_war_drill::OnDisconnect();  // [dev] back to the first step, the event gone
     coop::dev::pried_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::velocity_stick_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::battery_charger_drill::OnDisconnect();  // [dev] back to the first step

@@ -423,3 +423,5 @@
 #include "coop/config/config_registry_rows_dev_joint.inc"
 // The angry church drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_church.inc"
+// The fossil boar war's rumble drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_boar_war.inc"
