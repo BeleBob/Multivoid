@@ -2743,7 +2743,7 @@ enum class PropSyncReason : uint8_t {
     DevDrill = 1,
     SwingerParent = 2,   // unused until the swinger-parent feeder
     BodyPush = 3,        // the client's own player walked into the prop and set it moving (coop/props/body_push)
-    Ride = 4,            // the client's own player rides the prop: a sled (coop/props/rdrone_sync)
+    Ride = 4,            // the client's own player rides the prop: a sled, a seat or a swing seat (coop/props/rdrone_sync)
     Tool = 5,            // the client's own player's held tool moves the prop: a physgun's beam (coop/props/rdrone_sync)
 };
 

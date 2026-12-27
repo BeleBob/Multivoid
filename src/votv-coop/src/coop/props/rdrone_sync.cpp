@@ -31,6 +31,7 @@
 #include "ue_wrap/core/script_gate.h"
 #include "ue_wrap/core/types.h"
 #include "ue_wrap/engine/engine.h"
+#include "ue_wrap/engine/engine_mainplayer.h"
 #include "ue_wrap/facts/function_row.h"
 #include "ue_wrap/world/world_instances.h"
 
@@ -72,6 +73,7 @@ constexpr int kCap = 64;
 
 N::Session* g_session = nullptr;
 bool g_watched = false;
+bool g_settled = false;
 void* g_applying = nullptr;  // CLIENT: the drone whose `upd` runs for the host's state
 uint32_t g_movesRun = 0;       // HOST: flight asks this host ran (for the drill)
 uint64_t g_lastAt[N::kMaxPeers] = {};
@@ -150,7 +152,7 @@ bool SendState(void* drone, int slot) {
     const bool ok = slot >= 0 ? g_session->SendReliableToSlot(static_cast<uint8_t>(slot), N::ReliableKind::RdroneState, &p,
                                                               sizeof(p))
                               : g_session->SendReliable(N::ReliableKind::RdroneState, &p, sizeof(p));
-    UE_LOGI("rdrone_sync: HOST drone eid %u is %hs, energy %.1f -- sent to %hs (ok=%d)", p.eid, active ? "on" : "off",
+    UE_LOGI("rdrone_sync: HOST drone eid %u is %s, energy %.1f -- sent to %s (ok=%d)", p.eid, active ? "on" : "off",
             p.energy, slot >= 0 ? "one slot" : "every client", ok ? 1 : 0);
     return ok;
 }
@@ -270,9 +272,10 @@ bool TakeState(const N::RdroneStatePayload& p) {
         WriteActive(drone, p.active != 0);
         void* const upd = R::FindDispatchFunctionCached(R::ClassOf(drone), L"upd");
         g_applying = drone;
-        const bool ran = upd && R::CallFunction(drone, upd, nullptr);
+        ue_wrap::ParamFrame f(upd);
+        const bool ran = upd && f.valid() && ue_wrap::Call(drone, f);
         g_applying = nullptr;
-        UE_LOGI("rdrone_sync: CLIENT drone eid %u is %hs, as the host's (upd ran=%d)", p.eid, p.active ? "on" : "off",
+        UE_LOGI("rdrone_sync: CLIENT drone eid %u is %s, as the host's (upd ran=%d)", p.eid, p.active ? "on" : "off",
                 ran ? 1 : 0);
     }
     return true;
@@ -333,6 +336,29 @@ bool ClaimGunHeld(void* gun) {
     return coop::prop_syncer::Claim(held, N::PropSyncReason::Tool);
 }
 void ClaimHeld() { ClaimGunHeld(coop::hand_item::LocalHandActor()); }
+// [dev] seat_claim_off: the seat and paddle drill's red, a client asks no claim for the prop its player sits on.
+bool SeatClaimOff() {
+    static const bool off = coop::config::ResolveFlag(coop::config_registry::rows::seat_claim_off);
+    return off;
+}
+
+// Every peer: a swivel seat or a swing seat its own player sits on, or the boat its own player paddles from, is its to sync
+// while it sits: the seat's turn, the swing's push and the paddle's stroke are that player's forces on its own copy.
+void ClaimSeat() {
+    if (SeatClaimOff()) return;
+    void* const me = coop::players::Registry::Get().Local();
+    void* seat = nullptr;
+    if (!me || !E::ReadMainPlayerSittingOn(me, seat) || !seat || !R::IsLive(seat)) return;
+    bool ours = false;
+    for (void* c = R::ClassOf(seat); c && !ours; c = R::SuperStructOf(c))
+        ours = R::NameEquals(R::NameOf(c), L"prop_seat_C") || R::NameEquals(R::NameOf(c), L"prop_sitSwingSeat_C");
+    if (!ours) {
+        // A paddle in the hand pushes whatever its player sits on (its own right use): a shared prop's drive is then its.
+        void* const hand = coop::hand_item::LocalHandActor();
+        ours = hand && R::NameEquals(R::NameOf(R::ClassOf(hand)), L"prop_paddle_C") && ue_wrap::prop::IsDescendantOfProp(seat);
+    }
+    if (ours) coop::prop_syncer::Claim(seat, N::PropSyncReason::Ride);
+}
 
 float Clamp(float v) { return std::isfinite(v) ? (v > kMaxAxis ? kMaxAxis : v < -kMaxAxis ? -kMaxAxis : v) : 0.f; }
 
@@ -350,12 +376,6 @@ void Install(N::Session* session) {
     const bool us = sg::WatchName(kRowUnsit, kTagUnsit, nullptr, &OnUnsitPost);
     if (!t || !a || !m || !u || !s || !us)
         UE_LOGE("rdrone_sync: a watch was refused (tick=%d action=%d move=%d upd=%d sit=%d unsit=%d)", t, a, m, u, s, us);
-    else if (sg::NameWatchLive(kRowTick, kTagTick) && sg::NameWatchLive(kRowAction, kTagAction) &&
-             sg::NameWatchLive(kRowMove, kTagMove) && sg::NameWatchLive(kRowUpd, kTagUpd) &&
-             sg::NameWatchLive(kRowSit, kTagSit) && sg::NameWatchLive(kRowUnsit, kTagUnsit))
-        UE_LOGI("rdrone_sync: the watches on the drone and the sled are live");
-    else
-        UE_LOGE("rdrone_sync: a watch on the drone or the sled is dead -- one runs on each machine alone");
 }
 
 void Tick() {
@@ -363,7 +383,19 @@ void Tick() {
     if (IsHost() || IsClient()) {
         ClaimRide();
         ClaimHeld();
+        ClaimSeat();
     }
+    if (!g_watched || g_settled) return;
+    g_settled = true;
+    const struct {
+        const ue_wrap::facts::Function* row;
+        int tag;
+    } rows[] = {{&kRowTick, kTagTick},   {&kRowAction, kTagAction}, {&kRowMove, kTagMove},
+                {&kRowUpd, kTagUpd},     {&kRowSit, kTagSit},       {&kRowUnsit, kTagUnsit}};
+    int live = 0;
+    for (const auto& r : rows) live += sg::NameWatchLive(*r.row, r.tag) ? 1 : 0;
+    if (live == 6) UE_LOGI("rdrone_sync: the watches on the drone and the sled are live");
+    else UE_LOGE("rdrone_sync: %d of 6 watches on the drone and the sled are live -- one runs on each machine alone", live);
 }
 
 void SendJoinSnapshotForSlot(int slot) {
@@ -379,7 +411,8 @@ void OnAsk(int senderSlot, const N::RdroneAskPayload& p) {
     if (!IsHost() || senderSlot <= 0 || senderSlot >= static_cast<int>(N::kMaxPeers) || SyncOff()) return;
     void* const drone = EL::LiveActorOfType(static_cast<EL::ElementId>(p.eid), EL::ElementType::Prop);
     if (!IsDrone(drone)) {
-        UE_LOGW("rdrone_sync: HOST slot %d asked op %u of eid %u, which is no drone here -- refused", senderSlot, p.op, p.eid);
+        UE_LOGW("rdrone_sync: HOST slot %d asked op %u of eid %u, which is no drone here -- refused", senderSlot,
+                static_cast<unsigned>(p.op), p.eid);
         return;
     }
     const uint64_t now = NowMs();

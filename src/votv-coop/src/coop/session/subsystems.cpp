@@ -69,6 +69,7 @@
 #include "coop/props/prop_act_curio.h"  // a woken furfur altar's light goes out after its flash
 #include "coop/custom_picture/custom_picture_names.h"  // a custom picture's file name is the host's
 #include "coop/props/roomba_sync.h"           // the robot cleaner: the host drives it and owns its switch
+#include "coop/props/rdrone_sync.h"           // the remote drone is the host's; a ridden sled, seat or paddle its sitter's to sync
 #include "coop/props/fireext_thrust_sync.h"  // an extinguisher in runaway thrust: the host's
 #include "coop/props/dingus_sync.h"            // the dingus found once for every player
 #include "coop/player/puppet_identity.h"  // a puppet's touch never runs this machine's player's effects
@@ -397,6 +398,7 @@ void Install(coop::net::Session& session) {
     coop::custom_picture::Install(&session);  // a custom picture's file name is the host's
     coop::content_fetch::Install(&session);  // the files asked for by hash: the File type and the host's queues
     coop::roomba_sync::Install(&session);  // the robot cleaner: a client refuses its tick and pickup, its switch is the host's
+    coop::rdrone_sync::Install(&session);  // the remote drone is the host's; a ridden sled, seat or paddle its sitter's to sync
     coop::puppet_identity::Install();  // a puppet's touch of a grunt, a trigger box or a dream box acts on no machine's player
     coop::anomaly_ask::Install(&session);    // a client asks the host to run an Anomalous act
     coop::hexpillar_sync::Install(&session); // the basalt pillars are the host's

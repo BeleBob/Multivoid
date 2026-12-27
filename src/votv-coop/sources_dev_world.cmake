@@ -13,4 +13,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/lake_glow_drill.cpp
     src/coop/dev/tv_pencil_drill.cpp
     src/coop/dev/hole_repair_drill.cpp
+    src/coop/dev/seat_sync_drill.cpp
 )

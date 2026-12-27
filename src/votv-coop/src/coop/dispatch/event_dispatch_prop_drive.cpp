@@ -35,6 +35,7 @@
 #include "coop/props/prop_syncer.h"        // the client's answer receiver
 #include "coop/props/bucket_sync.h"        // a bucket's water and concrete: the host's rows, a client's asks
 #include "coop/props/prop_syncer_host.h"   // the host's claim judge and a client's End
+#include "coop/props/rdrone_sync.h"        // a remote drone's flight, switch and energy, the host's
 
 #include "coop/interactables/garbage_bin_sync.h"
 #include "coop/interactables/door_dent_sync.h"  // a hit door's leaves, the host's

@@ -1,5 +1,6 @@
 // coop/props/rdrone_sync.h -- the remote drone is the host's: where it flies, whether it is on, and its energy; a
-// ridden sled and a physgun's held prop are their players' to sync, granted by the host.
+// ridden sled, a seat, a swing seat or a paddle is its sitter's to sync, and a physgun's held prop its holder's, granted
+// by the host.
 //
 // The drone (prop_rdrone_C) hovers by its own tick while it is `active`, its forces and torque turning it toward its
 // `look`, and drains its `energy` (charged by its cord); the laptop's drone app flies it through `move(forward, rot,
@@ -11,8 +12,10 @@
 // the drive stream, and sends its `active` and its energy in 5% steps (RdroneState), which a client writes and shows
 // through the drone's own `upd`; a joiner gets every drone at its ready edge.
 // The sled (prop_sled_C) is pushed by its own tick from its rider's keys; the rider's machine claims it through the
-// prop syncer (reason Ride) every tick it rides, so the host grants it and its pose streams to every peer. A prop a
-// physgun holds (`objectPickup`) is that player's to sync (reason Tool). Game thread.
+// prop syncer (reason Ride) every tick it rides, so the host grants it and its pose streams to every peer. A swivel seat
+// (prop_seat_C), a swing seat (prop_sitSwingSeat_C) and a prop a player paddles from (a prop_paddle_C in hand) are
+// claimed the same way while the player sits on them. A prop a physgun holds (`objectPickup`) is that player's to sync
+// (reason Tool). [dev] seat_claim_off skips the seat and paddle claim, the red of coop/dev/seat_sync_drill. Game thread.
 #pragma once
 
 #include <cstdint>
@@ -28,8 +31,8 @@ namespace coop::rdrone_sync {
 // Keep the session and register the watches on the drone and the sled. Idempotent.
 void Install(coop::net::Session* session);
 
-// Settles the watches; CLIENT: sends the summed flight asks; every peer: claims the sled its player rides and the prop
-// its physgun holds. Per frame.
+// Settles the watches; CLIENT: sends the summed flight asks; every peer: claims the sled and seat its player rides,
+// the prop its physgun holds and the prop its paddle moves. Per frame.
 void Tick();
 
 // HOST, at a joiner's world-ready edge: every drone's state, to that slot.

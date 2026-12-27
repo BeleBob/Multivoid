@@ -183,3 +183,9 @@ client that lacks that key makes the doll there.
 | the garden hose lane | `coop/world/ground_hose_sync`; the hose, its faucet and sprinkler `ue_wrap/actors/ground_hose` |
 | a garbage gun's clump | `coop/props/garbage_gun_sync`; `coop/dev/garbage_gun_drill` |
 | the bunny doll lane | `coop/props/doll_sync`; its drill `coop/dev/doll_sync_drill` |
+
+A swivel seat or a swing seat a player sits on, and the prop a player paddles from, is that player's to sync while it
+sits (`coop/props/rdrone_sync`, a `Ride` claim through `coop/props/prop_syncer` as the sled's): the seat's turn, the
+swing's push and the paddle's stroke were that player's forces on its copy the host's pose then overwrote. `[?]` Built to
+that design; the drill `coop/dev/seat_sync_drill` (row `seat_sync_drill`, red `seat_claim_off`) stages a `prop_seat_C`
+beside slot 1 and has its sitter's claim granted by the host.

@@ -396,3 +396,5 @@
 #include "coop/config/config_registry_rows_dev_chair_seat.inc"
 // The drone sync drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rdrone_sync.inc"
+// The seat claim drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_seat_sync.inc"

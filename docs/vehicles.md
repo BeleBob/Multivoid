@@ -320,6 +320,11 @@ through a physgun and the host must grant the claim. Reds: `rdrone_sync_off=1` o
 its asks are not run) and `rdrone_sync_tool_off=1` on slot 1 (the physgun's held prop is not claimed), so the drill
 FAILs.
 
+`[?]` Built to that design and read from the code; not measured on the rig here. The seat drill is
+`coop/dev/seat_sync_drill` (row `seat_sync_drill`, red `seat_claim_off`): the host spawns a `prop_seat_C` beside slot 1's
+puppet and slot 1's claim on it (reason `Ride`) must be granted by the host. The sled, the swing seat and the paddle
+follow the same claim and are not yet drilled.
+
 ## Who owns what
 
 | State | Owner | Shape |
@@ -352,6 +357,7 @@ FAILs.
 | `AtvExplodeRequest` | a client to the host | the ATV the client syncs that exploded, by key, and whether the story event's trap fell in that frame; the host blasts at the ATV's own `tp` |
 | `AtvPartIntent` | a client to the host | one piece of work on an ATV's wheels or spare: a wheel unbolted, a held wheel fitted or stowed as the spare, the spare taken; with the held wheel's scalars |
 | `AtvSpawnAsk` | a client to the host | the place and yaw of the ATV the client's spawn menu made, and whether it is the witch broom |
+| `RdroneState`, `RdroneAsk` | the host to all, a refused switch's state to its asker alone; a client to the host | a remote drone's switch and energy; a client's summed flight or its switch press |
 | `AtvSpawn`, `AtvDestroy` | the host to all | an ATV's key, class and pose; its teardown |
 | `AtvSetComplete` | the host to a joiner | the count of distinct keys its connect snapshot named |
 | `AtvHostState` | the host to all | an ATV's fuel, health, battery, modules, empty and broken with its state sequence; the answer to a request (to its sender alone: the request's id, the verdict, the copy's state) |
@@ -414,7 +420,7 @@ join window is not queued.
 
 | Concept | Files |
 |---|---|
-| the sled's ride, the remote drone and a physgun's hold | `coop/props/rdrone_sync`; the ride's and the hold's syncer, `coop/props/prop_syncer` |
+| the sled's ride, the remote drone, a seat or a swing seat, a physgun's hold | `coop/props/rdrone_sync`; the ride's and the hold's syncer, `coop/props/prop_syncer` |
 | the lane | `coop/interactables/atv_sync`, `coop/interactables/atv_sync_internal.h`; `coop/interactables/atv_body` (this machine's own seat and carry against the table) |
 | the seat and syncer table, and the host's judgements | `coop/interactables/atv_authority` |
 | the corrector, the hit guard and the damage gate | `coop/interactables/atv_corrector`, `coop/interactables/atv_hit_guard`, `coop/interactables/atv_damage_gate` |

@@ -29,7 +29,7 @@
 #include "coop/props/pile_look.h"
 #include "coop/creatures/walker_state_client.h"  // OnBound: a walker copy bound after the host sent its state takes the state here
 #include "coop/props/prop_act_state.h"  // Retry: a state family copy bound after the host sent its state
-#include "coop/props/rdrone_sync.h"  // OnBound: a drone copy bound after the host sent its state
+#include "coop/props/rdrone_sync.h"  // OnBound: a remote drone copy bound after the host sent its state takes it here
 #include "coop/props/roomba_sync.h"  // OnBound: a cleaner copy bound after the host sent its state takes the state here
 #include "coop/props/miner_sync.h"  // OnBound: a mining rig copy bound after the host sent its state takes the state here
 #include "coop/props/bucket_sync.h"  // OnBound: a bucket or bag copy bound after the host sent its row takes the row here
