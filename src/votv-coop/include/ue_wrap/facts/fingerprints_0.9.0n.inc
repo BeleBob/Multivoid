@@ -12,6 +12,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"atm_c", L"playerusedon", L"atm_c.playerusedon", 0x2c4f0c15ebdccee4ull, 0x078e348aff702f21ull},
     {L"atm_c", L"withdraw", L"atm_c.withdraw", 0x190a078f66ff4226ull, 0x537737004bf0088eull},
     {L"beacon_skeleton_animblueprint_c", L"blueprintupdateanimation", L"beacon_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xd65da5f81aa4b765ull},
+    {L"prop_partydemon_c", L"adddamage", L"prop_partydemon_c.adddamage", 0xe50b54b843ee9d53ull, 0xaa0ba090bffca487ull},
     {L"deersk_skeleton_animblueprint_c", L"blueprintupdateanimation", L"deersk_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xace20bbd0bb7f351ull},
     {L"deerzombsk_skeleton_animblueprint_c", L"blueprintupdateanimation", L"deerzombsk_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xa79fd56b6089193dull},
     {L"erielive_skeleton_animblueprint_c", L"blueprintupdateanimation", L"erielive_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x38cb1b4544d0c701ull},
