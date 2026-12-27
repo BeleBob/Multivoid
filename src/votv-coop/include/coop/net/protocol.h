@@ -2000,6 +2000,16 @@ enum class ReliableKind : uint16_t {
     // judges the reach and the batteries and sets it on its own copy, and its row answers. Never relayed; not pre-world.
     // CarChargerIntentPayload.
     CarChargerIntent = 663,
+    // The battery charger's four slots (coop/interactables/battery_charger_sync). HOST->ALL: each charger's slots,
+    // battery count and power when they change, every 2 s while one charges, and every one to a joiner. Never relayed;
+    // not pre-world. Late join: the joiner's replay. ChargerStatePayload.
+    ChargerState = 664,
+    // CLIENT->HOST: this client's player put a battery in a slot or took one; the host judges the reach and the slot,
+    // sets it on its own copy, and its row answers. Never relayed; not pre-world. ChargerIntentPayload.
+    ChargerIntent = 665,
+    // HOST->one CLIENT: a battery this player took; its charge and the pack's element id. Never relayed; not pre-world.
+    // ChargerGivePayload.
+    ChargerGive = 666,
 };
 
 #pragma pack(push, 1)
@@ -3160,6 +3170,40 @@ struct CarChargerIntentPayload {
     CarChargerRow row;  // 16 -- the charger's clips as this client's copy holds them now
 };
 static_assert(sizeof(CarChargerIntentPayload) == 16, "CarChargerIntentPayload must be 16 bytes");
+// ChargerState, ChargerIntent, ChargerGive. A battery charger (prop_batteryCharger_C) by host element id. A slot's charge
+// is its b1..b4: -1 empty, else 0..100.
+inline constexpr int kChargerSlots = 4;
+inline constexpr int kChargerRowsMax = 8;
+struct ChargerRow {
+    uint32_t eid;                   // 4
+    float    slot[kChargerSlots];   // 16
+    int8_t   plugged;               // 1 -- its plugged, the batteries in it
+    uint8_t  powered;               // 1
+    uint8_t  _pad[2];               // 2 -- zero
+};
+static_assert(sizeof(ChargerRow) == 24, "ChargerRow must be 24 bytes");
+struct ChargerStatePayload {
+    uint8_t    count;                     // 1 -- 1..kChargerRowsMax
+    uint8_t    _pad[3];                   // 3 -- zero
+    ChargerRow rows[kChargerRowsMax];     // 192
+};
+static_assert(sizeof(ChargerStatePayload) == 196, "ChargerStatePayload must be 196 bytes");
+inline constexpr uint8_t kChargerPut = 0, kChargerTake = 1;
+struct ChargerIntentPayload {
+    uint32_t eid;      // 4
+    uint8_t  op;       // 1 -- kChargerPut, kChargerTake
+    uint8_t  slot;     // 1 -- 0..kChargerSlots-1
+    uint8_t  _pad[2];  // 2 -- zero
+    float    charge;   // 4 -- a put's battery charge, 0..100; 0 for a take
+};
+static_assert(sizeof(ChargerIntentPayload) == 12, "ChargerIntentPayload must be 12 bytes");
+struct ChargerGivePayload {
+    uint32_t eid;      // 4
+    uint8_t  slot;     // 1
+    uint8_t  _pad[3];  // 3 -- zero
+    float    charge;   // 4 -- the battery's charge as the host's slot held it
+};
+static_assert(sizeof(ChargerGivePayload) == 12, "ChargerGivePayload must be 12 bytes");
 
 // AtvSpawnAsk: where the client's spawn menu put its ATV, its yaw, and which: 0 an ATV (ATV_C), 1 the witch broom
 // (car1_witch_C, an ATV's subclass).

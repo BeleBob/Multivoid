@@ -25,6 +25,7 @@
 #include "coop/interactables/console_state_sync.h"
 #include "coop/interactables/oven_progress_sync.h"  // the oven's screws and lid
 #include "coop/interactables/meadow_db_sync.h"  // meadow signal-DB mirror (multiset shadow + join seed)
+#include "coop/interactables/battery_charger_sync.h"  // the battery charger's four slots
 #include "coop/interactables/device_occupancy.h"
 #include "coop/interactables/notebook_sync.h"
 #include "coop/world/email_sync.h"
@@ -415,6 +416,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::prop_park::OnDisconnect();  // after both receivers gave their props back: the holds a park still has
     coop::rider_hold::OnDisconnect();  // last: any movement still held ticks again
     coop::balance_sync::OnDisconnect();  // drop what the balance lane owes
+    coop::battery_charger_sync::OnDisconnect();  // what it told of the chargers, and its counters
     coop::spill_sync::OnDisconnect(edge);
     coop::car_charger_sync::OnDisconnect();  // what it told of the car chargers and batteries
     coop::ground_hose_sync::OnDisconnect();

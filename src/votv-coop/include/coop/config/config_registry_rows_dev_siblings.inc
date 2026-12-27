@@ -403,3 +403,5 @@
 
 // The car battery charger drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_car_charger.inc"
+// The battery charger drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_battery_charger.inc"

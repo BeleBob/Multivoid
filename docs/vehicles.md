@@ -211,6 +211,15 @@ reach and the batteries, sets the clips and each battery's pins from its charger
 with its row. A client's own cord event is put back to the host's. `[?]` built to the design; the fork's rig run is pending
 (`car_charger_drill`, reds `car_charger_send_off`, `car_charger_intent_off`); the upstream branch measured the host's loose
 battery charge reaching both clients, slot 1's clips set on the host and a joiner's copy, and an out-of-reach move refused.
+### The battery charger
+
+The battery charger, not the ATV's but the small batteries' (`prop_batteryCharger_C`), holds four rechargeable
+batteries as charges (`b1`..`b4`, -1 empty) and raises them in its own tick while powered. Its slots are the host's
+(`coop/interactables/battery_charger_sync`): the host sends a charger's row when a slot fills or empties, its battery
+count or power changes, every 2 s while a charge moves, and to a joiner, and a client writes it and refuses its own
+tick. A client's put runs on its copy as the game's does, and is told with the battery's charge; one the host refuses
+comes back as a battery beside the sender. A client's take is cancelled and asked, and the host's answer puts the
+battery into its inventory at the host's charge.
 
 ### Who rides
 
@@ -358,6 +367,7 @@ follow the same claim and are not yet drilled.
 | a passenger's seat | the host | a judged request, answered with the seat, stamped as a row; the rider's sit box is its own machine's |
 | tyre, spare and battery presence | the host | consumed from the host's own copy only; a client's unbolt, fit, stow, insert and spare take are asked of the host |
 | a car battery charger's clips and cord, a loose ATV battery's charge | the host | a row when they change, and a charge every 2 s while it moves; a client's clip move is asked |
+| a battery charger's four slots | the host | a row when a slot fills or empties and every 2 s while a charge moves; a client's put is told, its take asked |
 | a runtime ATV's identity | the host | its game key, announced |
 
 ## Wire messages
@@ -376,6 +386,7 @@ follow the same claim and are not yet drilled.
 | `AtvSetComplete` | the host to a joiner | the count of distinct keys its connect snapshot named |
 | `AtvHostState` | the host to all | an ATV's fuel, health, battery, modules, empty and broken with its state sequence; the answer to a request (to its sender alone: the request's id, the verdict, the copy's state) |
 | `CarChargerState`, `CarChargerIntent` | the host to all; a client to the host | a car charger's clips (the battery each is on, its polarity) and cord, and a loose battery's charge and pins; a client's clips |
+| `ChargerState`, `ChargerIntent`, `ChargerGive` | the host to all; a client to the host; the host to one client | a battery charger's slots, battery count and power; a put with its charge or a take; a taken battery's charge |
 | `AtvRequest` | a client to the host | a refuel's gain, a repair, a module fitted or taken off, a battery fitted (its charge) or unscrewed (each with a request id), a copy's ask for the host's state |
 
 ## Late join

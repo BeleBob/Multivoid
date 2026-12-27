@@ -25,6 +25,7 @@
 #include "coop/interactables/download_arm_sync.h"
 #include "coop/interactables/sat_console_sync.h"  // the SAT console's shared commands run on the host
 #include "coop/world/daily_task_sync.h"
+#include "coop/interactables/battery_charger_sync.h"  // the battery charger's four slots
 #include "coop/interactables/device_occupancy.h"
 #include "coop/content_policy/content_lanes.h"
 #include "coop/content_policy/host_list.h"
@@ -338,6 +339,7 @@ void ConnectReplayForSlot(int slot) {
     coop::chat_sync::QueueConnectBroadcastForSlot(slot);
     coop::spill_sync::QueueConnectBroadcastForSlot(slot);  // every live spill again
     coop::car_charger_sync::OnPeerWorldReady(slot);  // the car chargers' clips, the loose ATV batteries
+    coop::battery_charger_sync::OnPeerWorldReady(slot);  // every battery charger's slots
     coop::grime_decal_drain::OnResetEdge(slot);  // and the slot's drain of every grime decal's bind begins, behind the words above (a re-announce is this edge again)
     coop::bury_host::OnResetEdge(slot);  // and the slot's drain of every mound the host holds begins (a re-announce is this edge again)
     coop::ground_hose_sync::QueueConnectBroadcastForSlot(slot);  // every hose again

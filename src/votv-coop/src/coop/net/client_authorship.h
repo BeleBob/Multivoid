@@ -148,6 +148,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::WoodchipperIntent:
     case ReliableKind::FloodIntent:
     case ReliableKind::CarChargerIntent:
+    case ReliableKind::ChargerIntent:
     case ReliableKind::KerfurDressIntent:
     case ReliableKind::SoundAt:
     case ReliableKind::GeneratorIntent:
@@ -254,6 +255,8 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::ChairSeatState:
     case ReliableKind::FloodState:
     case ReliableKind::CarChargerState:
+    case ReliableKind::ChargerState:
+    case ReliableKind::ChargerGive:
     case ReliableKind::KerfurDressState:
     case ReliableKind::GeneratorState:
     case ReliableKind::PrintReply:
