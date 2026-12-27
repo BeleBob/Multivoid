@@ -335,6 +335,12 @@ run is sent at the trigger's place and run once on each client unless a skeleton
 it while the host's skeleton stands. The skeleton is a plain actor the game does not save, so the cue is its only carrier `[?]`. The drill is `coop/dev/event_cue_drill` (arms `fridge`, `fridge_quiet`, `skeleton`, `join_fridge`, `join_skeleton`;
 red: the client's `event_cue_send_off`); its rig proof is owed `[?]`.
 
+The fossil boar war (`event_fossilBoarWar_C`) runs on the host; past its one-second delay its graph spawns the hounds
+and boars, then plays two 2D sounds and a 100 m world camera shake at the event. The host's resumed graph entry sends
+EventCue 182 with the event's place (`coop/world/boar_war_sync`), and each client plays the same two sounds and the
+same shake there. A rumble is a moment, so a joiner after it is sent none. Drill `boar_war_drill`, red
+`boar_war_rumble_off` `[V]`.
+
 ### The blood skeleton, the steppers and the Rozital ship
 
 Three level objects wait for one call each: the desk's save of a certain signal runs `trigger_bloodSkeleton_C`, which leaves a skeleton's blood on the floor; a level box runs a `stepper_C`, footsteps on a path; a refiner's completion runs the Rozital ship (`roz_anim_C`), which winds up and, when a player comes into its sphere, attacks and vanishes. The host runs the desk and the refiner, and its boxes see a client's puppet, so the host's run is the one (`coop/world/story_trigger_sync`): it is sent at the object's place (`EventCue` 170 the blood, 171 a stepper, 172 the ship's trigger, 173 its sphere), a client's own run is refused, and the cue runs the client's own object, unless the blood stands or the ship is gone there. A joiner is sent the blood while it stands (its save brings it, and the level places the trigger again), and the ship wound up or gone; a stepper's walk under way is not sent. When the ship shows itself after its wind-up is still each machine's own reading of the hour and of who stands in its box `[RD]`. The drill is `coop/dev/story_trigger_drill`.

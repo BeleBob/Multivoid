@@ -30,6 +30,7 @@
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/alien_dropper_sync.h"
 #include "coop/world/skele_chair_sync.h"
+#include "coop/world/boar_war_sync.h"
 #include "coop/creatures/wisp_zap_sync.h"
 #include "coop/world/hill_roller_sync.h"
 #include "coop/world/story_trigger_sync.h"
@@ -305,6 +306,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::screen_visit_sync::OnCue(payload)) return;  // the main desk's TARDIS and toilet Duende
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
+    if (coop::boar_war_sync::OnCue(payload)) return;  // the fossil boar war's rumble
     if (coop::wisp_zap_sync::OnCue(payload)) return;  // the Thunder Wisp's zap
     if (coop::hill_roller_sync::OnCue(payload)) return;  // the hill roller's rumble
     if (coop::story_trigger_sync::OnCue(payload)) return;  // the blood skeleton, a stepper, the Rozital ship
