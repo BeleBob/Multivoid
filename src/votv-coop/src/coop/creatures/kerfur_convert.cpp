@@ -5,7 +5,6 @@
 
 #include "coop/creatures/kerfur_convert.h"
 
-#include "coop/creatures/kerfur_color_sync.h"      // a new form's colour
 #include "coop/creatures/kerfur_convert_client.h"  // the wire apply
 #include "coop/creatures/kerfur_convert_host.h"    // the converge and the request execution
 #include "coop/creatures/kerfur_entity.h"          // the resolved classes, ReleaseKerfurForEid
@@ -175,9 +174,7 @@ void OnVerbPost(const sg::Call& c) {
         if (it->object != c.object) continue;
         const OpenVerb o = *it;
         g_open.erase(it);
-        void* const fresh = coop::kerfur_convert_host::ConvergeAtReturn(o.object, o.idx, o.eid, o.toProp, o.requestSlot);
-        // A custom-colour kerfur's new form took its colour from the old on the host alone: it goes out behind the convert.
-        if (fresh) coop::kerfur_color_sync::HostAnnounce(fresh);
+        coop::kerfur_convert_host::ConvergeAtReturn(o.object, o.idx, o.eid, o.toProp, o.requestSlot);
         return;
     }
 }

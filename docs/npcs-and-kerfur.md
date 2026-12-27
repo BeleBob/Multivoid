@@ -363,16 +363,14 @@ an id the character's spawn carries (`coop/creatures/kerfur_reconcile`). The rob
 are data-only subclasses, so the spawned class is the skin; the same bodies serve as player skins
 on [players.md](players.md).
 
-A custom-colour Omega or Kerfus (`prop_kerfurOmega_col_C`, `kerfurOmega_col_C`, `p_kerfus_col_C`) holds its colour in
-`hsv`. The game's colour picker calls the prop's `intComs_applyColor`, which stores `RGBToHSV` of the colour and repaints
-that copy alone, so a colour one player picked was seen by nobody else. The colour is the host's
-(`coop/creatures/kerfur_color_sync`): a client's pick is refused on its copy and asked of the host
-(`KerfurColorIntent`), which applies it on its own copy for a sender within 800 cm; the host sends an actor's colour
-after its own apply, after a kerfur changes form (the new form took its colour from the old on the host alone), and to
-a joiner (`KerfurColorState`). A client writes `hsv` and runs the class's own paint (`setColor`, `SetStyle`, `upd`).
-`[V]` (`coop/dev/kgamer_probe`, `VOTVCOOP_KGAMER_COLOR=1`, three peers: a client's green on the Omega's prop held on
-every peer through a turn-on, a turn-off and a turn-on again, its material green on each; on the Kerfus every peer held
-the green; a client joining after it all took the green Omega.)
+A custom-colour Kerfus (`p_kerfus_col_C`) holds its colour in `hsv`; the game's colour picker calls its
+`intComs_applyColor`, which stores `RGBToHSV` of the colour and repaints that copy alone. (The custom-colour Omega's box
+colour is `coop/props/prop_act_kerfur_colour`'s and its creature's is the Omega's looks, above.) The Kerfus's colour is
+the host's (`coop/creatures/kerfur_color_sync`): a client's pick is refused on its copy and asked of the host
+(`KerfurColorIntent`), which applies it on its own copy for a sender within 800 cm; the host sends it after its own
+apply and to a joiner (`KerfurColorState`). A client writes `hsv` and runs the class's own paint (`upd`).
+`[V]` (`coop/dev/kgamer_probe`, `VOTVCOOP_KGAMER_COLOR=1`, three peers: on the Kerfus every peer held the green; the
+Omega box and its creature are `kerfur_colour_drill`'s.)
 
 ### The dingus
 
@@ -450,7 +448,7 @@ pat and the join is the drill's, `kdress_drill`; the forged asks and pats are `h
 | `DingusFound` | the host to all and to a joiner | a dingus's save key: it is found, so each peer marks its copies under it |
 | `KerfurDressState`, `KerfurDressIntent` | the host to all; a client to the host | an Omega's whole outfit (up to eight rows), with a flag for a pat to show; a client's pat (the put-on and take-off ride `PropActRequest`) |
 | `FurfurSeen`, `FurfurState` | a client to the host; the host to one client | a copy of a Furfur this client spotted, by its id; a Furfur that haunts that client shows at a place or vanishes |
-| `KerfurColorState`, `KerfurColorIntent` | the host to all and to a joiner; a client to the host | a custom-colour kerfur's `hsv` by element id; a client's picked colour |
+| `KerfurColorState`, `KerfurColorIntent` | the host to all and to a joiner; a client to the host | a custom-colour Kerfus's `hsv` by element id; a client's picked colour |
 | `KerfurCommandAnswer` | the host to the requester | the host's refusal of a command (busy, gone, murderous, out of reach, queue full, not an Omega, unavailable) or its wait for a body of the sender, as an enum the client words itself |
 | `CreatureShow` | the host to all and to a joiner | a parked creature's id and one show of it: a sound or an effect at a place, a montage, an audio component's play or stop, a particle burst, a look `[V]`; an effect on a component, a sound heard everywhere, a particle's stop `[?]` |
 
@@ -462,7 +460,7 @@ and pose after the load tail settles; a kerfur turned on during the window arriv
 whose spawn names the off-prop to retire. The roach infestation is re-sent as pages. A stalker
 that another peer owns keeps announcing itself, so a joiner picks it up on its next keepalive. A
 wisp in flight is transient and owes nothing. Every Omega's outfit is sent to the joiner at its ready edge. Every
-custom-colour kerfur's colour is sent to the joiner at its ready edge.
+custom-colour Kerfus's colour is sent to the joiner at its ready edge.
 A joiner's copies of the Furfur stay hidden, since no copy runs its own `move` or `appear`, until the host shows
 one that haunts it; a showing that lands before its copy is held until the copy resolves.
 A creature's running montage, looping sound and look are read from it and sent to the joiner behind its
