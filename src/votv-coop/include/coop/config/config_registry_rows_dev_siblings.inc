@@ -322,3 +322,5 @@
 #include "coop/config/config_registry_rows_dev_look.inc"
 // The killer wisp hunt's drill and red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_wisp_hunt.inc"
+// The creature copy pace drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_npc_pace.inc"
