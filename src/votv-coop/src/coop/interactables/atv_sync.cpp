@@ -26,6 +26,7 @@
 #include "coop/interactables/atv_hit_guard.h"
 #include "coop/interactables/atv_host_sync.h"
 #include "coop/interactables/atv_index_internal.h"
+#include "coop/interactables/atv_part_intent.h"
 #include "coop/interactables/atv_seat_table.h"
 #include "coop/interactables/atv_sync_internal.h"
 
@@ -284,6 +285,9 @@ void OnReliable(const coop::net::AtvStatePayload& payload, uint8_t senderPeerSlo
         out.fuel = A::GetFuel(e.actor);
         out.health = A::GetHealth(e.actor);
         out.ackSeq = coop::atv_host_sync::CurrentStateSeq(key);
+        // Presence in the re-send is the host's own copy's, never the syncer's claim: the receiving clients
+        // take presence from every block the host sends.
+        coop::atv_condition_sync::StampHostPresence(e.actor, out);
         out.syncerSlot = e.seatSyncer;
         out.occupantSlot = e.seatOccupant;
         // The re-send carries the host's own rows: the three bytes a client's block holds are never read here.
@@ -614,6 +618,24 @@ void Tick() {
                 coop::net::AtvStatePayload p{};
                 const uint8_t occ = isHost ? e.seatOccupant : uint8_t{0xFF};   // the host stamps; a client's is overwritten
                 if (ReadPayload(e, kv.first, occ, localSlot, /*adopt*/false, p, /*grabbed*/e.localCarrying)) {
+                    // CLIENT syncer: a wheel bit gone from this copy that the host's presence still had on is a
+                    // wheel the game knocked off by damage here. The ask goes ahead of this block on the ordered
+                    // lane; the host runs the same eject on its copy (atv_part_intent) and the local ghost prop
+                    // the eject spawned is destroyed. The ask waits until the host's table names this peer the
+                    // syncer, so a loss inside an unanswered sit or grab is asked once the grant lands.
+                    if (!isHost && p.tiresValid && e.seatSyncer == localSlot) {
+                        if (!e.haveHostPresenceMask) {
+                            e.hostPresenceMask = e.condExpressedSeeded ? e.condExpressed.mask : p.tiresMask;
+                            e.haveHostPresenceMask = true;
+                        }
+                        const uint8_t lost = static_cast<uint8_t>(e.hostPresenceMask & ~p.tiresMask);
+                        if (lost) {
+                            const uint8_t asked =
+                                coop::atv_part_intent::OnSyncerWheelsLost(*s, kv.first, e.actor, lost);
+                            e.hostPresenceMask = static_cast<uint8_t>(e.hostPresenceMask & ~asked);
+                            if (asked) e.condExpressedSeeded = false;
+                        }
+                    }
                     bool sent = true;
                     if (isHost) { StampHostTrap(e, p); SendToReadyClients(*s, p, -1); }
                     else sent = s->SendReliable(coop::net::ReliableKind::AtvState, &p, sizeof(p));

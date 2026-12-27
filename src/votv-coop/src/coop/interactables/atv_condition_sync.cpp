@@ -235,9 +235,16 @@ void ApplyPayload(coop::atv_sync::AtvEntry& e, const coop::net::AtvStatePayload&
     const bool vitalFell = ApplyVitalsRule(actor, key, fromHost, p, in);
 
     const AC::Snapshot& ex = e.condExpressed;
-    // Presence is consumed from the host's own copy only (a connect snapshot's block included).
+    // Presence is consumed from the host's own copy only: every block the host sends, its connect snapshot and its
+    // re-send of a client syncer's block included (StampHostPresence put the host's presence into the re-send).
     static const bool s_ejectRed = coop::config::ResolveFlag(coop::config_registry::rows::atv_eject_red);
-    const bool applyPresence = (fromHost && !fromSyncer) != s_ejectRed;  // red arm: the rule inverted
+    const bool applyPresence = fromHost != s_ejectRed;  // red arm: the rule inverted
+    // What the host's presence was as this peer last took it: a client syncer's copy is measured against it
+    // (atv_sync asks the host for a wheel the copy has lost, atv_part_intent's eject op).
+    if (applyPresence) {
+        e.hostPresenceMask = in.mask;
+        e.haveHostPresenceMask = true;
+    }
 
     // Change groups vs the EXPRESSED baseline, over the WRITTEN set only (presence
     // terms leave the groups entirely when presence is not applied, else updTires would refire
@@ -252,14 +259,14 @@ void ApplyPayload(coop::atv_sync::AtvEntry& e, const coop::net::AtvStatePayload&
     const bool groupHealth = std::fabs(in.health - ex.health) > kHealthEps;
 
     if (!applyPresence && presenceDiffers) {
-        // Counted and visible: a client syncer's presence claim is not consumed. A wheel its copy
-        // lost to damage has no prop the host could carry, and a wheel it unbolts is asked of the
-        // host instead (atv_part_intent), so consuming the mask would persist an item loss.
+        // Counted and visible: a block that is not the host's own copy never moves presence here. A
+        // client syncer's wheel changes are asked of the host (atv_part_intent), and the host puts
+        // its own presence into the block it re-sends, so consuming the claim would persist a
+        // divergence the host copy never took.
         const auto n = g_presenceSkipped.fetch_add(1, std::memory_order_relaxed) + 1;
         if (n == 1 || n % 100 == 0)
-            UE_LOGW("atv_condition: presence from a client syncer DIFFERS (mask %02X vs expressed %02X) "
-                    "-- skipped by the authority rule, x%llu (a wheel knocked off a client "
-                    "syncer's copy stays on the host's)",
+            UE_LOGW("atv_condition: presence from a block that is not the host's own copy DIFFERS "
+                    "(mask %02X vs expressed %02X) -- skipped by the authority rule, x%llu",
                     p.tiresMask, ex.mask, n);
     }
 
@@ -335,6 +342,21 @@ void ApplyPayload(coop::atv_sync::AtvEntry& e, const coop::net::AtvStatePayload&
     }
     // fuel and the spare/tire durabilities have no verb: no expression to advance (values
     // were written above; nothing derives from them at apply time).
+}
+
+bool StampHostPresence(void* actor, coop::net::AtvStatePayload& p) {
+    AC::Snapshot s;
+    if (!AC::Resolved() && !AC::Resolve()) {
+        p.tiresValid = 0;
+        return false;
+    }
+    if (!actor || !AC::Read(actor, s)) {
+        p.tiresValid = 0;
+        return false;
+    }
+    p.tiresMask = s.mask;
+    p.hasSpare = s.hasSpare ? 1 : 0;
+    return true;
 }
 
 bool CondChangedSinceLastSend(const coop::atv_sync::AtvEntry& e,

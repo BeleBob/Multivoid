@@ -1,18 +1,18 @@
-// coop/interactables/atv_condition_sync.h -- the ATV CONDITION lane: the syncer's
-// tires/spare/dirt/fuel/health ride the AtvState payload's condition block, and a mirror is
-// OVERWRITTEN from the syncer, re-deriving visuals through the game's own per-facet reducers
-// on change edges. The impulse neuter makes that safe -- a mirror's own accrual is held at
-// zero, so an overwrite cannot race an irreversible act.
+// coop/interactables/atv_condition_sync.h -- the ATV CONDITION lane: the syncer's tires/spare/dirt/fuel/health
+// ride the AtvState payload's condition block, and a mirror is OVERWRITTEN from the syncer, re-deriving visuals
+// through the game's own per-facet reducers on change edges. The impulse neuter makes that safe -- a mirror's own
+// accrual is held at zero, so an overwrite cannot race an irreversible act.
 //
-// AUTHORITY: accumulators apply from the syncer the host assigned, PRESENCE (tiresMask, hasSpare)
-// only from the host's own copy, never a client syncer's re-sent block, because a client's part
-// births cannot travel, so applying it would turn a retained-part divergence into host-PERSISTED
-// item loss. A client's own wheel and spare work is the host's to run (atv_part_intent).
+// AUTHORITY: accumulators apply from the syncer the host assigned, PRESENCE (tiresMask, hasSpare) only from the
+// host's own copy: its own blocks and the block it re-sends for a client syncer, whose presence StampHostPresence
+// overwrites with the host's (a client's part births do not travel, so the block as it reaches the host is never
+// presence). A client's wheel and spare work is the host's (atv_part_intent), and so is a wheel the game knocked
+// off by damage on the syncer's copy (the eject op).
 //
-// EDGES: change groups run against a LAST-EXPRESSED baseline, seeded from the ACTOR at first
-// apply and advanced only when a verb runs. Against the last packet, slow drift starves
-// updDirt forever; from a zero seed, updTires fires its unconditional BreakConstraint x8 on a
-// settled rig. updTires and updSpareTire both chain updDirt, so the dirt group rides along.
+// EDGES: change groups run against a LAST-EXPRESSED baseline, seeded from the ACTOR at first apply and advanced
+// only when a verb runs. Against the last packet, slow drift starves updDirt forever; from a zero seed, updTires
+// fires its unconditional BreakConstraint x8 on a settled rig. updTires and updSpareTire both chain updDirt, so
+// the dirt group rides along.
 
 #pragma once
 
@@ -31,12 +31,19 @@ void FillPayload(void* actor, coop::net::AtvStatePayload& p);
 
 // Apply a received condition block to this entry's actor. `fromHost` is whether the datagram's sender is the
 // host: a block that is not, or that the host re-sent for a client syncer (kAtvFromSyncer), is clamped to the
-// game's domains; presence is consumed only from the host's own copy, a connect snapshot's block included.
+// game's domains; presence is consumed from a host block alone, a connect snapshot's and a re-sent syncer block
+// included (StampHostPresence put the host's own mask and spare into the re-send).
 // Honors tiresValid, the skipTireUpdate defer guard, and the last-expressed change edges. Fuel and health follow the
 // host's copy (atv_host_sync.h): on the host a client syncer's block lowers them, to the lower of the host's and its own,
 // only when its ackSeq is the ATV's current state sequence, and `checkIfRunout` then runs on the host's copy; on a client
 // the host's block sets them unless the ATV's open-request gate is shut, and its ackSeq is recorded as applied. Game thread.
 void ApplyPayload(coop::atv_sync::AtvEntry& e, const coop::net::AtvStatePayload& p, bool fromHost);
+
+// HOST: put the host's own copy into a block it re-sends for a client syncer: tiresMask and hasSpare
+// read from `actor` (the host's copy), never the syncer's claim. When the copy does not read the block
+// ships tiresValid=0, so no receiver takes a presence that is not the host's. False with the block
+// marked so; true when the read landed. Game thread.
+bool StampHostPresence(void* actor, coop::net::AtvStatePayload& p);
 
 // Idle-syncer change-gate term: true when the payload's condition block differs from the
 // last block this entry actually SENT (or nothing was ever sent). NoteSent records a send.

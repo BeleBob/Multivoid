@@ -5,6 +5,7 @@
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
 #include "coop/element/intent_authority.h"
+#include "coop/element/registry.h"
 #include "coop/interactables/atv_sync.h"
 #include "coop/interactables/atv_sync_internal.h"  // the row's expressed baseline, reseeded after the host's change
 #include "coop/net/intent_bucket.h"
@@ -15,6 +16,8 @@
 #include "coop/player/hand_spend.h"  // the part a hold spends: one use per hold
 #include "coop/player/players_registry.h"
 #include "coop/player/remote_player.h"
+#include "coop/props/prop_echo_suppress.h"  // IsMirrorSpawn: a host-born wheel's mirror is not a ghost
+#include "coop/props/prop_lifecycle.h"      // DestroyLocalProp: the local wheel prop an eject left, destroyed with no broadcast
 #include "coop/session/net_pump.h"  // IsInAnnouncedWorld: an ATV of a world still loading is not asked about
 #include "ue_wrap/core/hot_path_guard.h"
 #include "ue_wrap/core/log.h"
@@ -64,6 +67,9 @@ constexpr int32_t  kFixesMin = -1;
 constexpr int32_t  kFixesMax = 3;
 constexpr uint64_t kRepeatMs = 700;        // a second ask of one unbolt or spare take inside this is not sent
 constexpr coop::net::IntentBudget kBudget{6.0f, 2.0f};
+// A wheel prop the game's eject spawned beside the ATV is the ghost to destroy: the socket and a short fall sit
+// well inside this, and another ATV's ghost, if it happens to lie here too, is a ghost as well.
+constexpr float    kGhostRadiusCm = 500.0f;
 
 constexpr const wchar_t* kWheelClass   = L"prop_atvWheel_C";
 
@@ -90,8 +96,16 @@ const char* OpName(uint8_t o) {
     case op::kFitWheel:      return "fit a wheel";
     case op::kStowSpare:     return "stow the spare";
     case op::kTakeSpare:     return "take the spare";
+    case op::kEjectWheel:    return "eject a wheel";
     default:                 return "?";
     }
+}
+
+// The eject ask's red arm (config row atv_eject_ask_off): a syncer's lost wheel is asked of nobody, reproducing
+// the old divergence for the eject drill's client arm.
+bool EjectAskOff() {
+    static const bool on = coop::config::ResolveFlag(::coop::config_registry::rows::atv_eject_ask_off);
+    return on;
 }
 
 bool TakesHeldPart(uint8_t o) { return o == op::kFitWheel || o == op::kStowSpare; }
@@ -291,6 +305,9 @@ const char* Judge(const coop::net::AtvPartIntentPayload& p, const AC::Snapshot& 
         return snap.hasSpare ? "the spare box is occupied" : nullptr;
     case op::kTakeSpare:
         return snap.hasSpare ? nullptr : "the spare box is empty";
+    case op::kEjectWheel:
+        if (!(snap.mask & bit)) return "that wheel is off already";
+        return nullptr;
     default:
         return "malformed";
     }
@@ -309,6 +326,7 @@ bool Landed(void* atv, uint8_t what, uint8_t bit) {
     case op::kFitWheel:   return (now.mask & bit) != 0;
     case op::kStowSpare:  return now.hasSpare;
     case op::kTakeSpare:  return !now.hasSpare;
+    case op::kEjectWheel: return (now.mask & bit) == 0;
     default:              return false;
     }
 }
@@ -323,6 +341,9 @@ Got Run(void* atv, const coop::net::AtvPartIntentPayload& p, AC::Snapshot snap, 
     case op::kRemoveWheel:
         return AP::RunUnscrew(atv, p.index) && AC::Read(atv, after) && !(after.mask & bit) ? Got::kAll
                                                                                            : Got::kNothing;
+    case op::kEjectWheel:
+        AP::EjectWheel(atv, p.index);
+        return Landed(atv, p.op, bit) ? Got::kAll : Got::kNothing;
     case op::kFitWheel: {
         const AP::Wheel w = WheelOf(p);
         snap.mask |= bit;
@@ -359,6 +380,32 @@ Got Run(void* atv, const coop::net::AtvPartIntentPayload& p, AC::Snapshot snap, 
     }
 }
 
+// CLIENT: the wheel prop the game's own eject spawned on this copy is a local birth nothing on the wire
+// carried: it has no element id and no mirror mark (a mirror is the host's birth arriving here). It cannot
+// travel, and the host's own eject is the prop every peer holds, so it is destroyed here with no destroy
+// sent. Only an untracked wheel prop beside the ATV qualifies; a hand view actor belongs to the hand lane.
+int DestroyLocalWheelGhosts(void* atv) {
+    ue_wrap::FVector atvAt{};
+    if (!E::TryGetActorLocation(atv, atvAt)) return 0;
+    int destroyed = 0;
+    for (void* a : R::FindObjectsByClass(kWheelClass)) {
+        if (!a || !R::IsLive(a)) continue;
+        if (coop::hand_item::IsHandAxisActor(a)) continue;
+        if (coop::prop_echo_suppress::IsMirrorSpawn(a)) continue;
+        if (coop::element::Registry::Get().EidForActor(a) != coop::element::kInvalidId) continue;
+        ue_wrap::FVector at{};
+        if (!E::TryGetActorLocation(a, at)) continue;
+        const float dx = at.X - atvAt.X, dy = at.Y - atvAt.Y, dz = at.Z - atvAt.Z;
+        if (dx * dx + dy * dy + dz * dz > kGhostRadiusCm * kGhostRadiusCm) continue;
+        coop::prop_lifecycle::DestroyLocalProp(a, false);
+        ++destroyed;
+    }
+    if (destroyed)
+        UE_LOGI("atv_part: destroyed %d local wheel prop(s) a client syncer's eject spawned -- they cannot travel; "
+                "the host's own eject is the shared prop", destroyed);
+    return destroyed;
+}
+
 }  // namespace
 
 void Install(coop::net::Session* session) {
@@ -383,7 +430,7 @@ void OnIntent(coop::net::Session& session, const coop::net::AtvPartIntentPayload
     if (session.role() != coop::net::Role::Host || senderSlot < 1 || senderSlot >= coop::net::kMaxPeers) return;
     if (!session.IsSlotWorldReady(senderSlot)) return;  // a client asks nothing before its world; a forged send
     const std::wstring key = coop::net::StringFromWireKey(payload.key);
-    const bool wheelOp = payload.op == op::kRemoveWheel || payload.op == op::kFitWheel;
+    const bool wheelOp = payload.op == op::kRemoveWheel || payload.op == op::kFitWheel || payload.op == op::kEjectWheel;
     const char* why = nullptr;
     bool partOwed = false;  // a part left the sender's hand for this ask: a refusal gives it back
     coop::element::IntentSubject subject{};
@@ -410,18 +457,24 @@ void OnIntent(coop::net::Session& session, const coop::net::AtvPartIntentPayload
     if (!why) {
         if (!coop::atv_sync::ReadTable(key, view) || !view.actor) {
             why = "no live ATV by that key";
+        } else if (payload.op == op::kEjectWheel) {
+            // The eject reports what the syncer's copy's game did, not a hand at the ATV: the sender must be the
+            // ATV's syncer, and no reach or hand test applies past that.
+            if (view.syncerSlot != senderSlot) why = "the sender does not sync the ATV";
         } else if (!(subject = coop::element::IntentTarget::ForClientIntent(session, senderSlot, kReachUU)
                                    .Authorize(view.actor))) {
             why = coop::element::OutcomeName(subject.outcome);
         } else if (view.syncerSlot != 0) {
-            // Presence reaches the clients from the host's own copy, which the stream carries only while
-            // the host syncs the ATV.
+            // The four part acts change presence this client would have to express itself; the host runs them
+            // only while its own copy syncs the ATV.
             why = "a client syncs the ATV (it is driven or carried)";
-        } else if (!AP::Resolve() || (!AC::Resolved() && !AC::Resolve()) || !AC::Read(view.actor, snap)) {
-            why = "the ATV's condition does not read";
-        } else {
-            why = Judge(payload, snap, senderSlot);
         }
+        // The eject runs the game's own ATV damage path and needs no wheel class of the host's own.
+        const bool needParts = payload.op != op::kEjectWheel;
+        if (!why && ((needParts && !AP::Resolve()) || (!AC::Resolved() && !AC::Resolve()) ||
+                     !AC::Read(view.actor, snap)))
+            why = "the ATV's condition does not read";
+        if (!why) why = Judge(payload, snap, senderSlot);
     }
     Got got = Got::kNothing;
     if (!why) {
@@ -449,6 +502,20 @@ void OnIntent(coop::net::Session& session, const coop::net::AtvPartIntentPayload
     UE_LOGI("atv_part: host ran slot %u's ask to %s on '%ls' index=%u (was mask=%02X spare=%d)",
             static_cast<unsigned>(senderSlot), OpName(payload.op), key.c_str(), payload.index, snap.mask,
             snap.hasSpare ? 1 : 0);
+}
+
+uint8_t OnSyncerWheelsLost(coop::net::Session& session, const std::wstring& key, void* atv, uint8_t fell) {
+    UE_ASSERT_GAME_THREAD("atv_part_intent::OnSyncerWheelsLost");
+    if (EjectAskOff() || !atv) return 0;
+    uint8_t asked = 0;
+    for (int i = 0; i < kWheels; ++i) {
+        if (!(fell & (1u << i))) continue;
+        if (Ask(session, key, op::kEjectWheel, static_cast<uint8_t>(i), nullptr))
+            asked |= static_cast<uint8_t>(1u << i);
+    }
+    // Only once an ask is on the wire: the host's eject is the prop every peer gets, so the local one goes.
+    if (asked) DestroyLocalWheelGhosts(atv);
+    return asked;
 }
 
 Stats GetStats() { return g_stats; }

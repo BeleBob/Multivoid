@@ -23,6 +23,9 @@ int32_t g_offLookTire = -1, g_offLookSocket = -1, g_offLookSpare = -1, g_offLook
 void* g_fnUnscrewPanel = nullptr;
 void* g_fnGetUnscrewSpawn = nullptr;
 void* g_fnResetUnscrew = nullptr;
+void* g_fnGetTire = nullptr;
+void* g_fnDamageWheel = nullptr;
+constexpr float kEjectDamage = 200.0f;  // above any durability: the game's damageWheel clamps it to zero and ejects
 
 // prop_atvWheel_C, an import of ATV_C: held through a CachedObjRef, which finds the class again once its slot dies.
 constexpr wchar_t kWheelClass[] = L"prop_atvWheel_C";
@@ -75,6 +78,8 @@ bool ResolveImpl(bool loadWheel) {
     g_fnUnscrewPanel    = R::FindFunction(atv, L"unscrewPanel");
     g_fnGetUnscrewSpawn = R::FindFunction(atv, L"getUnscrewSpawn");
     g_fnResetUnscrew    = R::FindFunction(atv, L"resetUnscrew");
+    g_fnGetTire         = R::FindFunction(atv, L"getTire");
+    g_fnDamageWheel     = R::FindFunction(atv, L"damageWheel");
     g_offWheelDur      = R::FindPropertyOffset(wheelCls, L"durability");
     g_offWheelDirt     = R::FindPropertyOffset(wheelCls, L"dirt");
     g_offWheelFixes    = R::FindPropertyOffset(wheelCls, L"fixes");
@@ -85,6 +90,9 @@ bool ResolveImpl(bool loadWheel) {
     if (!g_resolved)
         UE_LOGE("atv_parts: resolve INCOMPLETE (ATV_C ok=%d, part props ok=%d) -- a client's wheel "
                 "work stays local this session", atvOk ? 1 : 0, partsOk ? 1 : 0);
+    else if (!g_fnGetTire || !g_fnDamageWheel)
+        UE_LOGW("atv_parts: getTire or damageWheel did not resolve -- a wheel knocked off on a client syncer's copy "
+                "cannot be asked of the host (EjectWheel refuses)");
     return g_resolved;
 }
 
@@ -133,6 +141,28 @@ bool ResetUnscrew(void* atv) {
     if (!g_resolved || !atv) return false;
     ue_wrap::ParamFrame f(g_fnResetUnscrew);
     return f.valid() && ue_wrap::Call(atv, f);
+}
+
+bool EjectWheel(void* atv, int tire) {
+    if (!atv || tire < 0 || tire >= 4) return false;
+    // The eject needs ATV_C's two functions only: a host that holds no wheel prop of its own has never loaded
+    // prop_atvWheel_C, so the lane's resolve (which needs the wheel class) is not what this waits on.
+    if (!g_fnGetTire || !g_fnDamageWheel) {
+        void* const atvCls = ue_wrap::object_index::ClassByName(L"ATV_C");
+        if (!atvCls) return false;
+        if (!g_fnGetTire) g_fnGetTire = R::FindFunction(atvCls, L"getTire");
+        if (!g_fnDamageWheel) g_fnDamageWheel = R::FindFunction(atvCls, L"damageWheel");
+        if (!g_fnGetTire || !g_fnDamageWheel) return false;
+    }
+    ue_wrap::ParamFrame tireFrame(g_fnGetTire);
+    if (!tireFrame.valid() || !tireFrame.Set<int32_t>(L"index", tire) || !ue_wrap::Call(atv, tireFrame)) return false;
+    void* const component = tireFrame.Get<void*>(L"ReturnValue");
+    if (!component) return false;
+    ue_wrap::ParamFrame dmgFrame(g_fnDamageWheel);
+    if (!dmgFrame.valid() || !dmgFrame.Set<int32_t>(L"index", tire) ||
+        !dmgFrame.Set<float>(L"damage", kEjectDamage) || !dmgFrame.Set<void*>(L"component", component))
+        return false;
+    return ue_wrap::Call(atv, dmgFrame);
 }
 
 void* SpawnWheel(const FVector& at, const Wheel& w) {

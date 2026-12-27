@@ -4,11 +4,14 @@
 // never on a clock, and ends on its own DONE or FAIL line; the arm's verdict is the judging peer's DONE line (the
 // client's in arm host, the host's in arm client), the other peer's line says only that its own act ran.
 //   arm host:   the host fires on its idle, host-synced ATV; the client's live copy must lose the wheel, updTires +1.
-//   arm client: the client sits, becomes the syncer and fires on its copy; the host must keep the wheel and count the
-//               client's presence as skipped. That is the known divergence of atv_condition_sync (the wheel prop a client
-//               births does not travel), asserted contained.
+//   arm client: the client sits, becomes the syncer and fires on its copy; the block it builds shows the wheel gone and
+//               its eject is asked of the host, which must run the same eject on its own copy (its mask loses the wheel
+//               too, its atv_part_intent ran count rises by one, one wheel prop is born there). The client must destroy
+//               the local wheel prop its own eject spawned and receive the host's prop: one shared wheel prop and no
+//               ghost on its copy, said on the chat.
 // The bounds below only say INVALID and are never waits: every phase leaves on its edge. The verdict of arm client's judge
-// is decided on the host's own receipt of the client's eject (kApplyBlocks); a bound there only says INVALID.
+// is decided on the host's own state (the eject ask ran, the wheel gone, the prop born) and the client's said state; the
+// block count (kApplyBlocks) decides a FAIL when the client's fired line is followed by host-applied blocks and no ask.
 
 #include "coop/dev/atv_eject_drill.h"
 
@@ -18,11 +21,15 @@
 #include "coop/config/config_registry.h"
 #include "coop/dev/director/director.h"
 #include "coop/dev/drill_chat.h"
+#include "coop/element/registry.h"
 #include "coop/interactables/atv_condition_sync.h"
+#include "coop/interactables/atv_part_intent.h"
 #include "coop/interactables/atv_sync.h"
 #include "coop/net/session.h"
+#include "coop/player/hand_item.h"
 #include "coop/player/players_registry.h"
 #include "coop/props/join_membership_sweep.h"
+#include "coop/props/prop_echo_suppress.h"
 #include "coop/session/join_progress.h"
 #include "coop/session/net_pump.h"
 #include "coop/session/rig_verdict.h"
@@ -53,6 +60,7 @@ using Clock = std::chrono::steady_clock;
 enum class Arm : uint8_t { Off, Host, Client };
 
 constexpr const wchar_t* kKey = L"ATV";   // the world's own ATV, under its game key
+constexpr const wchar_t* kWheelClass = L"prop_atvWheel_C";
 constexpr uint8_t        kSlot = 1;       // the one slot the drill acts on
 constexpr uint8_t        kNoSeat = 0xFF;
 constexpr int32_t        kWheel = 2;      // backWheel_R in the ATV's getTire switch
@@ -64,11 +72,14 @@ constexpr float          kSitReachCm = 400.f;   // the director's walk ends this
 constexpr int            kWalkDeadlineS = 300;
 // Counted not clocked: the seated client syncer streams a condition block with every state block, one per 50 ms
 // (kDriveSendMs), and the client says its fired line once its own mask reads clear, so its eject is in the first block
-// sent within a frame of that line. 20 blocks applied on the host after the line (1 s of stream) have carried it, so
-// the host's skip count is known there: with no skip, the host's apply did not take the eject, a FAIL.
+// sent within a frame of that line. 20 blocks applied on the host after the line (1 s of stream) with the host's mask
+// still carrying the wheel mean the eject ask never ran, a FAIL.
 constexpr uint64_t       kApplyBlocks = 20;
 
 constexpr const char* kFiredLine = "ATVEJ client fired";
+constexpr const char* kClientOkPrefix = "ATVEJ client ok ";
+constexpr const char* kClientFailLine = "ATVEJ client fail";
+constexpr const char* kHostFailLine = "ATVEJ host fail";
 
 Arm ArmOf() {
     static const Arm a = [] {
@@ -142,6 +153,28 @@ bool ReadMask(void* actor, uint8_t* mask) {
     return true;
 }
 
+// The wheel props this peer's world holds. A SHARED one the prop lane owns (a host birth's mirror, or a
+// bound element); a GHOST is this client's own unauthored spawn the wire never carried. Hand view actors are the
+// hand lane's, not world props.
+struct Wheels {
+    int total = 0;
+    int shared = 0;
+    int Ghost() const { return total - shared; }
+};
+
+Wheels ReadWheels() {
+    Wheels w{};
+    for (void* a : R::FindObjectsByClass(kWheelClass)) {
+        if (!a || !R::IsLive(a)) continue;
+        if (coop::hand_item::IsHandAxisActor(a)) continue;
+        ++w.total;
+        if (coop::prop_echo_suppress::IsMirrorSpawn(a) ||
+            coop::element::Registry::Get().EidForActor(a) != coop::element::kInvalidId)
+            ++w.shared;
+    }
+    return w;
+}
+
 // The client acts once its own streams run, as a player in a settled world does.
 bool StreamsRun() {
     return coop::net_pump::HasAnnouncedWorldReady() &&
@@ -189,6 +222,8 @@ struct HostState {
     Run                 run;
     bool                readySeen = false, firedSeen = false;
     CS::Counters        base{};    // the lane's counters at the client's ready line
+    coop::atv_part_intent::Stats basePart{};   // the part lane's counters at the client's ready line
+    int                 baseProps = 0;         // wheel props in the host's world at the client's ready line
     uint8_t             before = 0;
     Clock::time_point   firedAt{};
     uint64_t            appliedAtFired = 0;   // the lane's applied-block count when the client's fired line was seen
@@ -197,6 +232,7 @@ struct HostState {
 void HostPhase(Arm a, HPh p, const char* name) { Enter(g_h.run, "host", a, static_cast<int>(p), name); }
 
 void HostFail(Arm a, const std::string& what, const std::string& got, const std::string& want) {
+    if (a == Arm::Client) DC::Say(kHostFailLine);
     Fail("host", a, g_h.run, what, got, want);
 }
 
@@ -219,6 +255,8 @@ void HostWait(Arm a) {
     if (!ReadMask(t.actor, &h.before) || !(h.before & kWheelBit))
         return HostFail(a, "the ATV has no rear wheel to knock off", "mask " + Hex(h.before), "bit 2 set");
     h.base = CS::ReadCounters();
+    h.basePart = coop::atv_part_intent::GetStats();
+    h.baseProps = ReadWheels().total;
     h.run.from = Clock::now();
     HostPhase(a, HPh::Seated, "seated");
 }
@@ -258,6 +296,7 @@ void HostJudgeHost(Arm a, const TableView& t) {
 
 // arm client: the client sits and syncs the ATV.
 void HostSeated(Arm a, const TableView& t) {
+    if (DC::SeenHas(kClientFailLine)) return HostFail(a, "the client's copy failed the arm", "client fail", "client ok");
     if (t.occupantSlot == kSlot && t.syncerSlot == kSlot) return HostPhase(a, HPh::Judge, "judge");
     if (!Past(g_h.run.from, kSeatBound)) return;
     char got[64];
@@ -266,45 +305,89 @@ void HostSeated(Arm a, const TableView& t) {
     HostInvalid(a, "the table never named the client occupant and syncer", got, "occupant 1 syncer 1");
 }
 
-// arm client: the host keeps its wheel and calls no updTires, and once the client has fired, its presence is counted
-// skipped. A wheel gone or an updTires call fails at once: those are the host consuming a client's claim.
+// arm client: the client's eject is asked of the host, which runs the same eject on its own copy. The host's own
+// wheel must go with its atv_part_intent ran count up one and one wheel prop born; the client's said state must
+// show its copy's wheel gone, one shared wheel prop (the host's birth arrived) and no ghost prop (the local one
+// its own eject spawned was destroyed). A refusal, a wheel gone without the ask, or the client keeping its ghost
+// fails at once; a fired line followed by kApplyBlocks host-applied blocks with the host's wheel still on is the
+// ask never reaching the host (the red atv_eject_ask_off).
 void HostJudgeClient(Arm a, const TableView& t) {
     HostState& h = g_h;
+    if (DC::SeenHas(kClientFailLine))
+        return HostFail(a, "the client's copy failed the arm", "client fail", "client ok");
     uint8_t now = 0;
-    if (ReadMask(t.actor, &now) && !(now & kWheelBit))
-        return HostFail(a, "the host consumed a client syncer's wheel presence", "mask " + Hex(now), "bit 2 kept");
-    const CS::Counters c = CS::ReadCounters();
-    const uint64_t tires = c.updTiresCalled - h.base.updTiresCalled;
-    if (tires != 0)
-        return HostFail(a, "the host called updTires on a client syncer's block", "updTires " + Plus(tires),
-                        "updTires +0");
-    if (!h.firedSeen && DC::PollDue()) {
-        h.firedSeen = DC::ChatHasLive(kFiredLine);
-        if (h.firedSeen) {
+    if (!ReadMask(t.actor, &now)) return;   // a read miss is a wait
+    const coop::atv_part_intent::Stats st = coop::atv_part_intent::GetStats();
+    if (st.refused > h.basePart.refused)
+        return HostFail(a, "the host refused the client syncer's eject ask",
+                        "refused " + Plus(st.refused - h.basePart.refused), "refused +0");
+    if (now & kWheelBit) {
+        if (!h.firedSeen && DC::SeenHas(kFiredLine)) {
+            h.firedSeen = true;
             h.firedAt = Clock::now();
-            h.appliedAtFired = c.applied;
+            h.appliedAtFired = CS::ReadCounters().applied;
         }
-    }
-    if (!h.firedSeen) {
-        if (Past(h.run.from, kSeatBound))
-            Invalid("host", a, h.run, "the client never said it fired", "no line", kFiredLine);
+        if (!h.firedSeen) {
+            if (Past(h.run.from, kSeatBound))
+                Invalid("host", a, h.run, "the client never said it fired", "no line", kFiredLine);
+            return;
+        }
+        const uint64_t blocks = CS::ReadCounters().applied - h.appliedAtFired;
+        if (blocks >= kApplyBlocks)
+            return HostFail(a, "the client's fired eject never reached the host's copy",
+                            "mask " + Hex(now) + ", ran " + Plus(st.ran - h.basePart.ran) + " after " +
+                                std::to_string(blocks) + " applied blocks",
+                            "bit 2 clear, ran +1");
+        if (Past(h.firedAt, kFailBound))
+            Invalid("host", a, h.run, "no block of the client's stream reached the host's apply after its fired line",
+                    "applied " + Plus(blocks), "applied >= +" + std::to_string(kApplyBlocks));
         return;
     }
-    const uint64_t skipped = c.presenceSkippedDiffering - h.base.presenceSkippedDiffering;
-    if (skipped >= 1) {
-        char nums[64];
-        std::snprintf(nums, sizeof(nums), "skipped %s, mask %02X kept", Plus(skipped).c_str(),
-                      static_cast<unsigned>(now));
-        Pass("host", a, h.run, nums);
+    // The host's copy lost the wheel: the eject ask had to be what did it.
+    const uint64_t ran = st.ran - h.basePart.ran;
+    if (ran != 1)
+        return HostFail(a, "the host's wheel went without the eject ask running", "ran " + Plus(ran), "ran +1");
+    std::string rest;
+    if (!DC::SeenRestOf(kClientOkPrefix, &rest)) {
+        if (Past(h.run.at, kFailBound))
+            Invalid("host", a, h.run, "the client never said its ghost was gone and the host's wheel prop arrived",
+                    "no line", kClientOkPrefix);
         return;
     }
-    const uint64_t blocks = c.applied - h.appliedAtFired;
-    if (blocks >= kApplyBlocks)
-        return HostFail(a, "the client's eject reached the host's apply and was not skipped",
-                        "skipped +0 after " + std::to_string(blocks) + " applied blocks", "skipped >= +1");
-    if (Past(h.firedAt, kFailBound))
-        Invalid("host", a, h.run, "no block of the client's stream reached the host's apply after its fired line",
-                "applied " + Plus(blocks), "applied >= +" + std::to_string(kApplyBlocks));
+    unsigned mask = 0;
+    int shared = -1, ghost = -1, asked = -1;
+    if (std::sscanf(rest.c_str(), "%x %d %d %d", &mask, &shared, &ghost, &asked) != 4)
+        return HostFail(a, "the client's state line did not read", rest, "<mask> <shared> <ghost> <asked>");
+    if (static_cast<uint8_t>(mask) & kWheelBit)
+        return HostFail(a, "the client's copy still shows its wheel", "mask " + Hex(static_cast<uint8_t>(mask)),
+                        "bit 2 clear");
+    if (asked < 1)
+        return HostFail(a, "the client says it sent no eject ask", "asked " + Plus(static_cast<uint64_t>(asked)),
+                        "asked +1");
+    if (shared != 1)
+        return HostFail(a, "the client does not hold the host's wheel prop", "shared " + Plus(static_cast<uint64_t>(shared)),
+                        "shared +1");
+    if (ghost != 0)
+        return HostFail(a, "the client kept its local ghost wheel prop", "ghost " + Plus(static_cast<uint64_t>(ghost)),
+                        "ghost +0");
+    if (!DC::PollDue()) return;   // the host's wheel prop is walked at the poll's cadence
+    const int hostProps = ReadWheels().total - h.baseProps;
+    if (hostProps > 1)
+        return HostFail(a, "more than one wheel prop on the host", "host wheel props " + Plus(hostProps),
+                        "host wheel props +1");
+    if (hostProps != 1) {
+        if (Past(h.run.at, kFailBound))
+            Invalid("host", a, h.run, "the host's own eject spawned no wheel prop", "host wheel props +0",
+                    "host wheel props +1");
+        return;
+    }
+    char nums[200];
+    std::snprintf(nums, sizeof(nums),
+                  "ran +%llu, host mask %02X -> %02X, host wheel props +%d, client mask %02X shared +%d ghost +%d "
+                  "asked +%d",
+                  static_cast<unsigned long long>(ran), static_cast<unsigned>(h.before), static_cast<unsigned>(now),
+                  hostProps, mask, shared, ghost, asked);
+    Pass("host", a, h.run, nums);
 }
 
 void HostTick(coop::net::Session* s, Arm a) {
@@ -338,6 +421,11 @@ struct ClientState {
     Run                                             run;
     bool                                            idleSaid = false;
     CS::Counters                                    base{};    // the lane's counters at the ready line
+    coop::atv_part_intent::Stats                    basePart{};   // the part lane's counters at the ready line
+    int                                             baseWheels = 0;   // wheel props in this world at the ready line
+    int                                             baseShared = 0;   // ... of them the prop lane's
+    bool                                            firedSaid = false;
+    bool                                            okSaid = false;
     uint8_t                                         before = 0;
     Clock::time_point                               readyAt{};
     std::shared_ptr<coop::director::BackgroundWalk> walk;
@@ -352,6 +440,7 @@ void WalkCancel() {
 }
 
 void ClientFail(Arm a, const std::string& what, const std::string& got, const std::string& want) {
+    if (a == Arm::Client) DC::Say(kClientFailLine);
     Fail("client", a, g_c.run, what, got, want);
     WalkCancel();
 }
@@ -375,6 +464,12 @@ void ClientReady(Arm a) {
         if (a == Arm::Client && !ue_wrap::atv::GetRootTransform(t.actor, at, rot))
             return ClientFail(a, "the ATV's root does not read", "no transform", "root transform");
         c.base = CS::ReadCounters();
+        c.basePart = coop::atv_part_intent::GetStats();
+        if (a == Arm::Client) {
+            const Wheels w = ReadWheels();
+            c.baseWheels = w.total;
+            c.baseShared = w.shared;
+        }
         c.readyAt = Clock::now();
         c.run.from = c.readyAt;
         DC::Say(ReadyLine(a));
@@ -448,20 +543,56 @@ void ClientOwned(Arm a, const TableView& t, uint8_t self) {
     ClientPhase(a, CPh::Judge, "fired");
 }
 
-// arm client: the client's own wheel is gone; the line goes out, and the client stays seated until the host's verdict.
+// arm client: the client's own wheel is gone; the line goes out, and its copy must settle with the host's wheel
+// prop in the world (one shared prop) and no local ghost prop (the one its own eject spawned, which the eject ask
+// destroys). The settled state is said for the host's verdict; a ghost beside the host's prop fails here.
 void ClientJudgeClient(Arm a, const TableView& t) {
     ClientState& c = g_c;
+    if (DC::SeenHas(kHostFailLine))
+        return ClientFail(a, "the host's judge failed the arm", "host fail", "host pass");
     uint8_t now = 0;
-    if (ReadMask(t.actor, &now) && !(now & kWheelBit)) {
+    if (!ReadMask(t.actor, &now)) {
+        if (Past(c.run.at, kFailBound)) ClientInvalid(a, "the ATV's condition stopped reading", "unreadable", "mask");
+        return;
+    }
+    if (!(now & kWheelBit) && !c.firedSaid) {
+        c.firedSaid = true;
         DC::Say(kFiredLine);
-        char nums[64];
-        std::snprintf(nums, sizeof(nums), "mask %02X -> %02X", static_cast<unsigned>(c.before),
-                      static_cast<unsigned>(now));
+    }
+    if (!c.firedSaid) {
+        if (Past(c.run.at, kFailBound))
+            ClientInvalid(a, "the client's damageWheel did not eject the wheel", "mask " + Hex(now), "bit 2 clear");
+        return;
+    }
+    if (!DC::PollDue()) return;   // the wheel props are walked at the poll's cadence
+    const Wheels w = ReadWheels();
+    const int shared = w.shared - c.baseShared;
+    const int ghost = w.Ghost() - (c.baseWheels - c.baseShared);
+    if (shared > 1 || ghost > 1)
+        return ClientFail(a, "more than one wheel prop appeared on the client",
+                          "shared " + Plus(shared) + " ghost " + Plus(ghost), "shared +1 ghost +0");
+    if (shared == 1 && ghost == 1)
+        return ClientFail(a, "the client kept its local ghost wheel prop", "ghost +1 beside the host's prop",
+                          "ghost +0");
+    if (shared == 1 && ghost == 0) {
+        const uint64_t asked = coop::atv_part_intent::GetStats().asked - c.basePart.asked;
+        if (!c.okSaid) {
+            c.okSaid = true;
+            char line[96];
+            std::snprintf(line, sizeof(line), "%s%02X %d %d %d", kClientOkPrefix, static_cast<unsigned>(now), shared,
+                          ghost, static_cast<int>(asked));
+            DC::Say(line);
+        }
+        char nums[96];
+        std::snprintf(nums, sizeof(nums), "mask %02X -> %02X, shared wheel prop +1, ghost +0, asked +%llu",
+                      static_cast<unsigned>(c.before), static_cast<unsigned>(now),
+                      static_cast<unsigned long long>(asked));
         Pass("client", a, c.run, nums);
         return;
     }
     if (Past(c.run.at, kFailBound))
-        ClientInvalid(a, "the client's damageWheel did not eject the wheel", "mask " + Hex(now), "bit 2 clear");
+        ClientInvalid(a, "the host's wheel prop never arrived (or the local ghost stayed)",
+                      "shared " + Plus(shared) + " ghost " + Plus(ghost), "shared +1 ghost +0");
 }
 
 void ClientTick(Arm a) {

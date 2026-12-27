@@ -129,6 +129,11 @@ struct AtvEntry {
     // ACTUAL send. Pose-only gating would make a parked host eject wait out the 2 s keepalive.
     uint8_t lastSentCond[68] = {};
     bool    haveLastSentCond = false;
+    // The host's own presence (tires mask) as this peer last took it from a host block. A client syncer
+    // measures its copy against it: a bit clear in the copy that the host's presence had on is a wheel the
+    // game knocked off by damage, asked of the host (atv_part_intent's eject op, sent from atv_sync's Tick).
+    uint8_t hostPresenceMask = 0;
+    bool    haveHostPresenceMask = false;
     int      restReplaces = 0;     // re-places of a mirror whose syncer is at rest, WITHIN one
                                    // episode (see lastRestPlaceMs).
                                    // A corrector owes a convergence check on EVERY arm it

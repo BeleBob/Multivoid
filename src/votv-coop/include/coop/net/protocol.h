@@ -1552,11 +1552,12 @@ enum class ReliableKind : uint16_t {
     CrematorFuel = 349,
 
     // Client to host: this client's work on an ATV's wheels or spare (atv_part's op): a wheel unbolted, a held wheel
-    // fitted or stowed as the spare, the spare taken. The client's own body is cancelled; the host judges the sender
-    // (world ready, the ATV known and synced by the host, within reach, the tool or the part in its hand, the ATV's own
-    // state) and runs the change on its copy, so the part's birth and the presence in AtvState cross as the host's. A
-    // refused fit or stow is refunded as a prop beside the sender. Never relayed; not pre-world. Late join: none, a
-    // request is an act. AtvPartIntentPayload.
+    // fitted or stowed as the spare, the spare taken, or a wheel knocked off by damage on the client syncer's own copy
+    // (kEjectWheel). The client's own body is cancelled for the four part acts; the host judges the sender (world
+    // ready, the ATV known and synced by the host -- the host itself for the four part acts, the sender for the eject
+    // -- within reach, the tool or the part in its hand, the ATV's own state) and runs the change on its copy, so the
+    // part's birth and the presence in AtvState cross as the host's. A refused fit or stow is refunded as a prop
+    // beside the sender. Never relayed; not pre-world. Late join: none, a request is an act. AtvPartIntentPayload.
     AtvPartIntent = 274,
 
     // Host to the clients, and to a joiner at its connect replay: the steps of one kitchen oven's repair that come
@@ -5648,8 +5649,9 @@ struct AtvStatePayload {
     // The condition block: the tires' and dirt's accumulators travel from the syncer (fuel and health are the host
     // copy's absolute, a client syncer's burn taken only under its ack, see ackSeq); a mirror's own accrual is held at
     // zero, so overwriting never races an irreversible act. Presence (tiresMask, hasSpare) is consumed
-    // from the host's own copy only: a client's eject ships a mask bit whose wheel-prop birth
-    // cannot travel, and applying it would turn a divergence into persisted item loss.
+    // from the host's own copy only: a block the host sends, its re-send of a client syncer's block
+    // included (the host overwrites the presence fields with its copy's), and never a client's block as
+    // it reaches the host.
     float    tiresDurability[4];  // 16 -- 0..100 per wheel (order: the game's tires[] index order)
     float    tiresDirt[4];        // 16 -- 0..1 per wheel
     float    bodyDirt;            // 4  -- ATV_C `dirt` (body scalar; updDirt writes it to the mesh)
@@ -5793,12 +5795,16 @@ constexpr uint8_t kRemoveWheel = 0;    // the wrench's last step on a fitted whe
 constexpr uint8_t kFitWheel = 1;       // the held wheel into the empty socket `index`
 constexpr uint8_t kStowSpare = 2;      // the held wheel into the spare box
 constexpr uint8_t kTakeSpare = 3;      // the spare out of its box
-constexpr uint8_t kOpCount = 4;
+// A wheel the game knocked off by damage on the ATV's client syncer copy: the host runs the same eject on its own
+// copy (`index`), so the wheel prop is the host's and the presence in AtvState can follow; the sender must be the
+// ATV's syncer. The scalars are zero.
+constexpr uint8_t kEjectWheel = 4;
+constexpr uint8_t kOpCount = 5;
 }  // namespace atv_part
 struct AtvPartIntentPayload {
     WireKey key;         // 32 -- the ATV's Key
     uint8_t op;          // 1  -- an atv_part op; anything else is malformed
-    uint8_t index;       // 1  -- kRemoveWheel, kFitWheel: the wheel, 0..3; else 0
+    uint8_t index;       // 1  -- kRemoveWheel, kFitWheel, kEjectWheel: the wheel, 0..3; else 0
     int8_t  fixes;       // 1  -- kFitWheel, kStowSpare: the wheel's repair countdown; else 0
     uint8_t pad;         // 1  -- zero
     float   durability;  // 4  -- kFitWheel, kStowSpare: the wheel's durability; else 0

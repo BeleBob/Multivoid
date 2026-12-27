@@ -1,7 +1,7 @@
 // ue_wrap/devices/atv_parts.h -- engine access for the ATV's removable wheels: where its own look
-// fields say the player is pointing, the wheel prop a tyre becomes, and the wrench's last step as a
-// callable verb. Principle-7 engine-wrapper layer: no network or coop state;
-// coop/interactables/atv_part_intent decides who may run what.
+// fields say the player is pointing, the wheel prop a tyre becomes, the wrench's last step as a
+// callable verb, and the game's own damage eject. Principle-7 engine-wrapper layer: no network or
+// coop state; coop/interactables/atv_part_intent decides who may run what.
 //
 // ATV_C's getActionOptions writes lookAtTire (a fitted wheel, 0..3), lookAtTireSocket (an empty
 // socket), lookAtSpareTireBox and lookAtContainer each time a player looks at it. unscrewPanel reads
@@ -53,6 +53,12 @@ bool RunUnscrew(void* atv, int tire);
 
 // The ATV's own resetUnscrew: its progress widget, its timer and its held player let go.
 bool ResetUnscrew(void* atv);
+
+// The game's own damage eject of wheel `tire` (0..3): getTire(tire), then damageWheel(tire, 200, that
+// component) -- durability to zero, ejectWheel, the wheel prop, tires[tire] = false and updTires.
+// The two ATV_C functions are looked up beside the others; false when either is missing or a call
+// did not dispatch.
+bool EjectWheel(void* atv, int tire);
 
 // A wheel prop spawned at `at` with its scalars written before its init pass. The wheel class is loaded here when this
 // process has not (the host's refund), and Resolve is finished with it. Null when it does not resolve or
