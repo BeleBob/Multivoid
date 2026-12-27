@@ -8,9 +8,9 @@
 // within that reach shares the rain over it. The clumps are born on the host and cross on the clump lane
 // (coop/props/clump_birth). A client who leaves ends the rain begun for it.
 // CLIENT: the cue begins a rain with no clumps, which plays the intro there: the event on, the sounds and the shake.
-// A player who joins during a rain gets the cue at its world-ready edge and the clumps that fall, but no rain of its own:
-// a joiner streams no pose until its world's population holds still (net_pump), which it does not while a rain drops
-// clumps, so the host learns where it stands only once the rain is over. Game thread.
+// A player who joins during a rain gets the cue at its world-ready edge and the clumps that fall, but no rain of its own.
+// The join's post-snapshot settle leaves the host's mirrors out of its count (coop/session/world_load_episode), so the
+// joiner streams its pose while the rain falls. Game thread.
 
 #pragma once
 

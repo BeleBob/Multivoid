@@ -1,6 +1,5 @@
-# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line. Split from
-# sources.cmake at its 800-line cap; sources.cmake appends VOTVCOOP_DEV_SOURCES to VOTVCOOP_SOURCES.
-# UI: sources_dev_ui.cmake; content: sources_dev_content.cmake; creatures: sources_dev_creatures.cmake; building: sources_dev_building.cmake.
+# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line. Split from sources.cmake at
+# its 800-line cap; sources.cmake appends VOTVCOOP_DEV_SOURCES to VOTVCOOP_SOURCES. UI/content/creatures/building: sources_dev_*.cmake.
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
     src/coop/dev/delivery_census_probe.cpp
@@ -487,6 +486,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/chamber_drill.cpp
     src/coop/dev/fake_trigger_drill.cpp
     src/coop/dev/flesh_rain_drill.cpp
+    src/coop/dev/join_pose_drill.cpp
     src/coop/dev/cookier_drill.cpp
     src/coop/dev/open_container_drill.cpp
     src/coop/dev/possessor_drill.cpp
