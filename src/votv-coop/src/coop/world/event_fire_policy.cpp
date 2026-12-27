@@ -91,7 +91,8 @@ const NoReplayRow kNoReplayRows[] = {
     { "boarwar", "prop/npc/world-actor lanes (grayboar_C, grayboarPawn_C, npc_ariral_shooter_C, firetank_C); rumble in boar_war_sync" },
     { "soltoClean", "soltomiaCleaning_C's show, throw and end ride soltomia_sync (EventCue 110-112 and 131) on a copy; "
                     "a joiner is answered by its SendJoin" },
-    { "salt", "save-actor spawn (no lane)" }, { "rozitalHole", "save-actor spawn (no lane)" },
+    { "salt", "save-actor spawn (no lane)" },
+    { "rozitalHole", "rozital_hole_sync (EventCue 182-183; the beacons and the grate prop ride the prop lane)" },
     { "dreambase", "save-actor spawn (no lane)" },
     { "fallbody_0", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114)" },
     { "fallbody_1", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114)" },
