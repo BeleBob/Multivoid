@@ -198,6 +198,7 @@
 #include "coop/creatures/wisp_zap_sync.h"   // the Thunder Wisp's zap for every player
 #include "coop/world/hill_roller_sync.h"   // the hill roller's rumble
 #include "coop/world/story_trigger_sync.h"
+#include "coop/world/skullzone_sync.h"     // the skull ritual
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/photo_flash_sync.h"
 #include "coop/props/craft_sync.h"  // a workbench's crafting is the host's
@@ -407,6 +408,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::wisp_zap_sync::OnDisconnect();
     coop::hill_roller_sync::OnDisconnect();
     coop::story_trigger_sync::OnDisconnect();
+    coop::skullzone_sync::OnDisconnect();
     coop::woodchipper_chip_sync::OnDisconnect();
     coop::photo_flash_sync::OnDisconnect();
     coop::door_dent_sync::OnDisconnect();

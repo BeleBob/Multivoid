@@ -462,13 +462,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/setdown_drill_client.cpp
     src/coop/dev/setdown_drill_held.cpp
     src/coop/dev/setdown_drill_host.cpp
-    src/coop/dev/voice_engine_drill.cpp
-    src/coop/dev/voice_engine_drill_camcorder.cpp
-    src/coop/dev/voice_engine_drill_echo.cpp
-    src/coop/dev/voice_engine_drill_host.cpp
-    src/coop/dev/voice_engine_drill_indoor.cpp
-    src/coop/dev/voice_engine_drill_radio.cpp
-    src/coop/dev/voice_engine_drill_walk.cpp
     src/coop/dev/radio_rule_drill.cpp
     src/coop/dev/collision_probe.cpp
     src/coop/dev/end_trace.cpp
@@ -492,6 +485,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/child_prop_drill.cpp
     src/coop/dev/jointed_damage_drill.cpp
     src/coop/dev/pried_drill.cpp
+    src/coop/dev/skullzone_drill.cpp
     src/coop/dev/screen_visit_drill.cpp
     src/coop/dev/velocity_stick_drill.cpp
     src/coop/dev/pried_drill_fixture.cpp
