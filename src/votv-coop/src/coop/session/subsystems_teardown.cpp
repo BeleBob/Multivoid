@@ -193,6 +193,7 @@
 #include "coop/world/weather_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/prank_sync.h"         // the jumping alien
+#include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins, the host's
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
 #include "coop/world/alien_prank_sync.h"  // hillRoller and alienJump cutouts
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
@@ -408,6 +409,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
     coop::fridge_knock_sync::OnDisconnect();
     coop::prank_sync::OnDisconnect();
+    coop::halloween_sync::OnDisconnect();
     coop::alien_dropper_sync::OnDisconnect();
     coop::alien_prank_sync::OnDisconnect();
     coop::flesh_rain_sync::OnDisconnect();

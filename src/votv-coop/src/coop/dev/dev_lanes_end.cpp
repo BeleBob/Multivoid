@@ -191,6 +191,7 @@
 #include "coop/dev/prank_drill.h"  // [dev] the eventer's salt pile, oil stains and jumping alien
 #include "coop/dev/chamber_drill.h"  // [dev] the teleport chamber's event makes one chamber
 #include "coop/dev/cookier_drill.h"  // [dev] the Cookier's walk on every machine
+#include "coop/dev/halloween_drill.h"  // [dev] the Halloween pumpkins, one set with one count
 #include "coop/dev/open_container_drill.h"  // [dev] what an open container holds rides it on every machine
 #include "coop/dev/fake_trigger_drill.h"  // [dev] a client's fakeGrays trigger breaks the host's server
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain rains on every player
@@ -421,6 +422,7 @@ void EndSession() {
     coop::dev::prank_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::chamber_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::cookier_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::halloween_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::open_container_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::fake_trigger_drill::OnDisconnect();  // [dev] back to the first step, the walk ended
     coop::dev::flesh_rain_drill::OnDisconnect();  // [dev] back to the first step

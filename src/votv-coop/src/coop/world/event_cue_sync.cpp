@@ -28,6 +28,7 @@
 #include "coop/world/wanderer_sync.h"
 #include "coop/world/fridge_knock_sync.h"
 #include "coop/world/prank_sync.h"
+#include "coop/world/halloween_sync.h"
 #include "coop/world/flesh_rain_sync.h"
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/alien_dropper_sync.h"
@@ -311,6 +312,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::prank_sync::OnCue(payload)) return;  // the jumping alien shows or hides
     if (coop::flesh_rain_sync::OnCue(payload)) return;  // the host's flesh rain
     if (coop::screen_visit_sync::OnCue(payload)) return;  // the main desk's TARDIS and toilet Duende
+    if (coop::halloween_sync::OnCue(payload)) return;  // the Halloween pumpkins the host counted
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
     if (coop::alien_prank_sync::OnCue(payload)) return;  // hillRoller and alienJump cutouts
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
