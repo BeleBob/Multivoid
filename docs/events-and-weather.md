@@ -488,6 +488,19 @@ the host as edits. `[V]` on the rig (`harness/autotest/autotest_farm_harvest.cpp
 and taken by each peer; a client's press on a crop takes and sends the ask, the host runs it, and the host's yield stands on the client. Tests:
 `harness/autotest/autotest_plant_state.cpp`, `harness/autotest/autotest_farm_harvest.cpp`.
 
+### The Arirals' shrimp
+
+From day 11 the Arirals eat a shrimp pack left out: `shrimpEaterMaster_C`'s `eat`, every 15 s, takes the shrimp nearest
+the last one it ate and, unless player 0 is within 100 m of that spot or the shrimp was rendered in the last 5 s, plays
+the eat sound, leaves an empty pack and destroys the shrimp (a loyal reputation stops it). Every peer ran its own against
+its own player: a client's eat destroyed the shrimp for everyone through the prop destroy seam, its empty pack stayed on
+that client, and a shrimp beside a client was eaten by the host's. The eater is the host's
+(`coop/props/shrimp_eater_authority`): a client's `eat` is refused, and the host's is refused as well for a shrimp a
+client's player is within 100 m of the spot, or had in view in the last 5 s (its streamed eye and aim, read twice a
+second); the host's own player stays the game's check. Drill `coop/dev/shrimp_drill`, red `shrimp_eater_off`; upstream's
+rig run of the same change measured a shrimp beside slot 1 kept where it was eaten within 15 s before, one 150 m from every
+player eaten once by the host, and all three peers ending on the same 2 shrimps and 9 empty packs `[?]` until our rig runs it.
+
 ## Who owns what
 
 | State | Owner | Shape |
@@ -517,6 +530,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the pyramid's brain | the host | its four bodies refused on a client at the script gate; the gather relayed |
 | the base alarm | whoever transitions | the trigger's own run watched at the script gate; the host canonicalises |
 | the basement's pipes and flood | the host | a client's `addDamage`, `addWater` and `setLevel` refused outside the lane's apply; the bit and the level sent as they change; a client's repair asked |
+| the Arirals' shrimp eater | the host | a client's `eat` refused; the host's refused for a shrimp a client's player is near or saw in the last 5 s |
 | emails, the daily task | the host | one reflected append; a change-hash poll |
 | a host-only event's count | the host | its first begin and last end sent; a client registers one stand-in event |
 
@@ -597,4 +611,5 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
+| the Arirals' shrimp | `coop/props/shrimp_eater_authority`; `coop/dev/shrimp_drill` |
 | tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`); the salt event's pile drill, `coop/dev/salt_drill`; the dreambase marker drill, `coop/dev/dreambase_drill`; the prank spawners' drill, `coop/dev/alien_prank_drill` |

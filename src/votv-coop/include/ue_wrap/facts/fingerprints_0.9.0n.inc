@@ -966,6 +966,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"serverbox_c", L"playerusedon", L"serverbox_c.playerusedon", 0x2c4f0c15ebdccee4ull, 0x364630d4c9a469ffull},
     {L"serverbox_c", L"timeline_2__finishedfunc", L"serverbox_c.timeline_2__finishedfunc", 0x6a2d5d90ab51fa2dull, 0xf06345a1b16da89aull},
     {L"shitduende_c", L"receivebeginplay", L"shitduende_c.receivebeginplay", 0x6a2d5d90ab51fa2dull, 0x1762096b8a89f83bull},
+    {L"shrimpeatermaster_c", L"eat", L"shrimpeatermaster_c.eat", 0x6a2d5d90ab51fa2dull, 0x505a9edec74bb079ull},
     {L"signaldriveeraser_c", L"actionoptionindex", L"signaldriveeraser_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x590848b099105d60ull},
     {L"signaldriveeraser_c", L"executeubergraph_signaldriveeraser", L"signaldriveeraser_c.executeubergraph_signaldriveeraser", 0xd3c93c9d2749b427ull, 0xc7eb035bc4ae311aull},
     {L"sirenpost_c", L"receivetick", L"sirenpost_c.receivetick", 0x6082ffdfa2cda429ull, 0x374e116649164efdull},
