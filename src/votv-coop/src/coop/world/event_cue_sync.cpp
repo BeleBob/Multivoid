@@ -40,6 +40,7 @@
 #include "coop/world/story_trigger_sync.h"
 #include "coop/world/skullzone_sync.h"
 #include "coop/world/saltpile_sync.h"
+#include "coop/world/hole_sync.h"
 #include "coop/world/rozital_hole_sync.h"
 #include "coop/world/dreambase_sync.h"
 #include "coop/props/craft_sync.h"
@@ -324,6 +325,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::skullzone_sync::OnCue(payload)) return;  // the skull ritual's activation and portal
     if (coop::saltpile_sync::OnCue(payload)) return;  // the salt event's piles
     if (coop::rozital_hole_sync::OnCue(payload)) return;  // the rozital hole's controller and its grate/fence opening
+    if (coop::hole_sync::OnCue(payload)) return;  // the Hole Repair's room, shots and Igetis montage
     if (coop::dreambase_sync::OnCue(payload)) return;  // dreamer_dreambase_C presence
     if (coop::woodchipper_chip_sync::OnCue(payload)) return;  // a woodchipper's chipping
     if (coop::photo_flash_sync::OnCue(payload)) return;  // a camera's shutter and flash

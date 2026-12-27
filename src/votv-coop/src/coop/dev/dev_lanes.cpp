@@ -274,6 +274,7 @@
 #include "coop/dev/dropper_drill.h"  // [dev] the horde's saucer helps every player
 #include "coop/dev/falling_body_drill.h"  // [dev] the body saucer's falling body on every player
 #include "coop/dev/rozital_hole_drill.h"  // [dev] the rozital hole's controller and its opening reach the client
+#include "coop/dev/hole_repair_drill.h"  // [dev] the Hole Repair's room, guards and Igetis reach the client
 #include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/alien_prank_drill.h"  // [dev] the hillRoller and alienJump prank spawners on every peer
 #include "coop/dev/pry_drill.h"  // [dev] a stuck pryable pried off its wall, watched on both peers
@@ -452,6 +453,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::dropper_drill::Tick(&session);  // [dev] the dropper drill (a latched read when off)
     coop::dev::falling_body_drill::Tick(&session);  // [dev] the falling body drill (a single read when off)
     coop::dev::rozital_hole_drill::Tick(&session);  // [dev] the rozital hole drill (a latched read when off)
+    coop::dev::hole_repair_drill::Tick(&session);  // [dev] the Hole Repair drill (a latched read when off)
     coop::dev::dreambase_drill::Tick(&session);  // [dev] the dreambase drill (a latched read when off)
     coop::dev::alien_prank_drill::Tick(&session);  // [dev] the hillRoller and alienJump prank spawners (a latched enum read when off)
     coop::dev::pried_drill::Tick(&session);  // [dev] the pried-prop drill (a single read when off)

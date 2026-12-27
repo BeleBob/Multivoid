@@ -73,6 +73,7 @@
 #include "coop/world/skele_chair_sync.h"
 #include "coop/world/skullzone_sync.h"
 #include "coop/world/saltpile_sync.h"
+#include "coop/world/hole_sync.h"
 #include "coop/world/rozital_hole_sync.h"
 #include "coop/world/dreambase_sync.h"
 #include "coop/world/alien_dropper_sync.h"
@@ -210,6 +211,7 @@ void ConnectReplayForSlot(int slot) {
     coop::skullzone_sync::SendJoin(slot);                        // and the skull ritual's state
     coop::saltpile_sync::SendJoin(slot);                         // and every live saltpile_C actor
     coop::rozital_hole_sync::SendJoin(slot);                     // and the rozital hole's controller, and its grate/fence opening
+    coop::hole_sync::SendJoin(slot);                             // and the Hole Repair's rooms and controller
     coop::dreambase_sync::SendJoin(slot);  // dreamer_dreambase_C presence
     coop::alien_prank_sync::SendJoin(slot);                      // and the hillRoller and alienJump cutouts
     coop::fridge_knock_sync::SendJoin(slot);                     // and the basement fridge, while it is mid-knock

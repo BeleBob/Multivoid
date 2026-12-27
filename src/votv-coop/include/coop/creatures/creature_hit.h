@@ -14,11 +14,16 @@ namespace coop::creature_hit {
 bool IsCreature(void* actor);
 
 // Is `actor` a creature of a parked family (npc_mirror_brain::IsParkedClass of its class), a walking mannequin, which
-// crosses as a prop with its copy's damage timer off, the Thunder Wisp's zap, which its parked mirror never makes, or a
-// laser (the angry bunny's or a dodecahedron's), whose copy never shoots on a client?
+// crosses as a prop with its copy's damage timer off, the Thunder Wisp's zap, which its parked mirror never makes, a
+// laser (the angry bunny's or a dodecahedron's), whose copy never shoots on a client, or a Rozital's shot, whose
+// shooters fire none on a client?
 bool IsDelivered(void* actor);
 
 // Is `actor` a laser, the angry bunny's (doohickeyLazer_red_C) or a dodecahedron's (doohickeyLazer_C)?
 bool IsLaser(void* actor);
+
+// Is `actor` a Rozital's shot (tentacleBallShot_C, with kavotiaShot_C under it)? Its shooters, the scouts' balls and the
+// Hole's guards, fire none on a client, so a client shot copy is a beam and the host's shot is the only hit.
+bool IsRozitalShot(void* actor);
 
 }  // namespace coop::creature_hit

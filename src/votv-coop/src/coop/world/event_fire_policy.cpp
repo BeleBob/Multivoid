@@ -92,7 +92,7 @@ const NoReplayRow kNoReplayRows[] = {
     { "soltoClean", "soltomiaCleaning_C's show, throw and end ride soltomia_sync (EventCue 110-112 and 131) on a copy; "
                     "a joiner is answered by its SendJoin" },
     { "salt", "saltpile_sync (EventCue 188-190; dropped heart rides the prop lane)" },
-    { "rozitalHole", "rozital_hole_sync (EventCue 191-192; the beacons and the grate prop ride the prop lane)" },
+    { "rozitalHole", "host-only controller; its room and Igetis ride hole_sync (EventCue 201-205), its guards the npc lane, its grate and beacons the prop lane" },
     { "dreambase", "dreambase_sync (EventCue 195)" },
     { "fallbody_0", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114); its falling body is a listed world actor" },
     { "fallbody_1", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114); its falling body is a listed world actor" },

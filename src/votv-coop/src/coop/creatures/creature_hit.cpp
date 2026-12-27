@@ -31,10 +31,18 @@ bool IsLaser(void* actor) {
     return cls == L"doohickeyLazer_red_C" || cls == L"doohickeyLazer_C";
 }
 
+bool IsRozitalShot(void* actor) {
+    int hops = 0;
+    for (void* cls = actor ? R::ClassOf(actor) : nullptr; cls && hops < 4; cls = R::SuperStructOf(cls), ++hops)
+        if (R::ToString(R::NameOf(cls)) == L"tentacleBallShot_C") return true;
+    return false;
+}
+
 bool IsDelivered(void* actor) {
     if (ue_wrap::ambient_creature::IsWalker(actor)) return true;  // a prop, not an Npc, and its copy's timers are off
     // The Thunder Wisp's zap, which its mirror on a client never makes (its tick is parked there).
     if (actor && R::ClassNameOf(actor) == L"hoelUfoAttack_C") return true;
+    if (IsRozitalShot(actor)) return true;
     // A laser, the angry bunny's or a dodecahedron's: its begin play, where it shoots, is refused on a client
     // (coop/world/spawn_authority), so the host's laser is the only hit.
     // [dev] laser_hit_off, the laser drill's red: undelivered, as before.

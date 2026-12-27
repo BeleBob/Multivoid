@@ -88,6 +88,7 @@ inline constexpr const wchar_t* NpcClass_VentCrawler  = L"ventCrawler_C";
 inline constexpr const wchar_t* NpcClass_GrayTest     = L"grayTest_C";      // graysforest pack
 inline constexpr const wchar_t* NpcClass_Eg           = L"eg_C";            // eggvasion and night eggs
 inline constexpr const wchar_t* NpcClass_TentacleBall = L"tentacleBall_C";  // tentacleBalls pack
+inline constexpr const wchar_t* NpcClass_Kavotia      = L"kavotia_C";       // rozitalHole's guards (the patrol's rings)
 // wisp_C (Awisp_C : ACharacter): the wispSwarm-event wisp and the ambient sky wisp
 // (ticker_wispSpawner_C spawns at absolute map coordinates, world-anchored, so host-authoritative
 // too). Both spawn paths are EX_CallMath, caught by the ufunction_hook Func thunk on
@@ -133,6 +134,7 @@ inline constexpr const wchar_t* kNpcAllowlist[] = {
     NpcClass_GrayTest,
     NpcClass_Eg,
     NpcClass_TentacleBall,
+    NpcClass_Kavotia,      // rozitalHole's guards, minted by kavotiaPatrolController_C (coop/world/hole_sync)
     NpcClass_Wisp,         // wispSwarm-event and ambient sky wisp (both host-authoritative)
     NpcClass_WispB,        // sky-wisp color variants (ticker_wispSpawner map; direct ACharacter
     NpcClass_WispRed,      //   subclasses, NOT wisp_C children -- each needs its own row)
@@ -169,6 +171,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufo_pillfo_C",               // the pill,
     L"ufo_joel_C",                 // and Joel over the radio tower
     L"superEgger_C",               // super egger
+    L"igetis_C",                   // the Hole Repair's overseer, minted by kavotiaPatrolController_C (coop/world/hole_sync)
     L"firetank_C",                 // the graystank tank saucer's crate mints it: a plain APawn, a transform-only mirror
     L"fakeRadarWalker_C",          // the lantern prank's radar blips (three a prank), minted by propSpawner_editor_C
     L"ufoAlienDropper_C",          // the Halloween horde's saucer, minted by its alien summoner (coop/world/alien_dropper_sync)
