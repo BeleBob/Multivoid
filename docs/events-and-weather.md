@@ -1,7 +1,6 @@
 # Events and weather
 
 ## Purpose
-
 The shared world's own progression: the clock and the sky, the weather, the ambient spawners
 and who is allowed to roll them, the story and scheduled events and how a client sees one fire,
 the actors an event flies in, the walking pyramid, the base alarm, the emails and the daily
@@ -11,7 +10,6 @@ client never rolls a shared outcome.
 ## How it works
 
 ### The clock and the sky
-
 The game's clock lives on one actor, the day-night cycle, and the sun is a pure function of it. The
 host streams its clock -- the within-day time, the absolute time and the day number. On a client,
 right before each tick of its world's cycle (the menu scene's own cycle is left alone), the lane
@@ -50,7 +48,6 @@ and reads the emails from the host's feed; its two 2D sounds are carried as Even
 client that joins mid-flip gets the black hole at its join (the drill's first rig run is pending).
 
 ### Weather
-
 One actor owns the weather: its scheduler timers for rain, fog, super fog and permanent rain,
 a dozen state fields, and the mutator functions everything else calls. On the host, observers on
 the four scheduler functions read the state after each fires, dedupe it by hash and broadcast it
@@ -101,8 +98,15 @@ Fireflies are the one peer-symmetric weather: the spawner rolls a ring around th
 so every peer keeps its own and shares each spawn, and the union is fireflies near everyone
 (`coop/world/firefly_sync`).
 
-### Holidays
+### The Halloween mode's pumpkins
 
+In game mode 5 the gamemode's `halloweenMaster_C` puts a pumpkin at every pumpkin place as the game begins; a take counts it
+and the thirteenth starts the zombie horde. The pumpkins and the count are the host's (`coop/world/halloween_sync`): each
+pumpkin is a world actor, so a joiner gets those that are left; a client's own are refused at birth or end as they are minted;
+a client's take is asked of the host (`PumpkinTakeAsk`), which runs it; and each count goes to every player (`EventCue` 182),
+whose own master says it. `[V]` (`halloween_drill`: run, join) on a master made in a story world.
+
+### Holidays
 The game decides its four holiday flags (`isHalloween`, `isChristmas`, `isEaster`, `april1st`) once per level load from the
 machine's own date, in the gamemode's `setJolly`, and each ATV writes an `april1st` of its own at its begin play. A joiner
 whose clock says another day would load the host's save into another holiday: a witch broom that ends itself, a tree that is
@@ -118,7 +122,6 @@ before its session. A client that holds no `world.holidays_today` when its world
 the game's own date logic and says so once. `[?]` the rig's drill (`coop/dev/holiday_drill`: join, broom, atv) has not run on this build.
 
 ### Who rolls
-
 A connected client ticks no shared-world spawner and rolls no shared-world spawn
 (`coop/world/spawn_authority`), by one table of the bodies a client must not run, a spawner's
 tick or its entry function, each refused at the script gate by a watch on its class and function
@@ -189,7 +192,6 @@ player in its box (a metre cube in front of the main computer) starts on the hos
 change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none.
 
 ### The actors an event flies in
-
 The saucers, the mothership, the jellyfish and their kin are not characters, so the character lane
 cannot drive them. They have their own mirror (`coop/world/world_actor_sync`): a name-matched class
 list disjoint from the character one, a full-rotation pose batch, a spawn that carries scale and a
@@ -384,7 +386,6 @@ its player pressed stop) sends its transition for the host to canonicalise
 lane.
 
 ### The basement flood
-
 A burst pipe (`burstWaterPipe_C`, placed in the basement) keeps one bit, `damaged`: its `State` turns its spray, sound and
 tick on, its tick raises the basement's flood volume (`waterVolume_basementFlooder_C`, whose height between its two ends
 is the level its `getLevel`/`setLevel` read and write), and a toolbox's `toolboxFix` mends it. Each copy ran it alone, so
@@ -456,7 +457,6 @@ crowbar hit, the knock, a scrubbed decal's squelch, and a far, a church-bell and
 `[?]`.
 
 ### Emails and the daily task
-
 Every email producer funnels through one gamemode function into the save's list; the host owns
 the append, and a receiver reproduces the whole thing in one reflected call, the row, the ding
 at the laptop and the tab highlight, re-stamping the date from the synced clock; a deletion is
