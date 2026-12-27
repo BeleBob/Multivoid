@@ -1,0 +1,104 @@
+# local-deps -- fork-only helper: exports the CI-built vcpkg_installed tree
+# (protobuf 3.21.12, openssl, nlohmann-json; triplet x64-windows-static) as an
+# artifact so a local clang-cl build on Linux links the same MSVC static libs.
+# Lives on the fork's local-deps branch; never opened upstream.
+name: local-deps
+
+on:
+  push:
+    branches: [local-deps]
+    paths: ['.github/workflows/local-deps.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    runs-on: windows-latest
+    env:
+      BUILD_DIR: build/votv-coop
+      VCPKG_ROOT: ${{ github.workspace }}\vcpkg-tool
+      VCPKG_TRIPLET: x64-windows-static
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Detect VS image + toolset (same key parts as build-core)
+        id: vs
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $major = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property catalog_productLineVersion
+          if (-not $major) { $major = & $vswhere -latest -property catalog_productLineVersion }
+          $inst = & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $toolset = (Get-Content (Join-Path "$inst".Trim() 'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt') -Raw).Trim()
+          Write-Host "image=$env:ImageVersion toolset=$toolset"
+          "toolset=$toolset" | Out-File -Append $env:GITHUB_OUTPUT
+          "image=$env:ImageVersion" | Out-File -Append $env:GITHUB_OUTPUT
+
+      - name: Restore vcpkg_installed cache (same key as build-core)
+        id: cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.BUILD_DIR }}/vcpkg_installed
+          key: vcpkg-installed-${{ hashFiles('src/votv-coop/vcpkg.json') }}-${{ steps.vs.outputs.image }}-${{ steps.vs.outputs.toolset }}
+
+      - name: Read vcpkg pin (builtin-baseline from vcpkg.json)
+        id: baseline
+        shell: pwsh
+        run: |
+          $baseline = (Get-Content src/votv-coop/vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          if ($baseline -notmatch '^[0-9a-f]{40}$') { throw "bad builtin-baseline: '$baseline'" }
+          $pin = $baseline
+          "sha=$pin" | Out-File -Append $env:GITHUB_OUTPUT
+
+      # Cache miss: build the deps the same way build-core does (manifest mode).
+      - name: Fallback vcpkg install (cache miss)
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          PIN: ${{ steps.baseline.outputs.sha }}
+        run: |
+          if (-not (Test-Path "$env:VCPKG_ROOT\.git")) {
+            git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          }
+          $cur = (git -C $env:VCPKG_ROOT rev-parse HEAD).Trim()
+          if ($cur -ne $env:PIN) {
+            git -C $env:VCPKG_ROOT fetch origin $env:PIN
+            git -C $env:VCPKG_ROOT checkout --force $env:PIN
+          }
+          if (-not (Test-Path "$env:VCPKG_ROOT\vcpkg.exe")) {
+            & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+            if ($LASTEXITCODE -ne 0) { throw 'bootstrap-vcpkg failed' }
+          }
+          & "$env:VCPKG_ROOT\vcpkg.exe" install `
+            --triplet $env:VCPKG_TRIPLET `
+            --x-manifest-root=src/votv-coop `
+            --x-install-root="$env:BUILD_DIR/vcpkg_installed"
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed: $LASTEXITCODE" }
+
+      - name: Verify libs present
+        shell: pwsh
+        run: |
+          $lib = "$env:BUILD_DIR/vcpkg_installed/$env:VCPKG_TRIPLET/lib"
+          foreach ($f in 'libprotobuf.lib','libcrypto.lib','libssl.lib') {
+            $p = Join-Path $lib $f
+            if (-not (Test-Path $p)) { throw "missing $p" }
+            Write-Host ("{0}  {1} bytes" -f $f, (Get-Item $p).Length)
+          }
+          $inc = "$env:BUILD_DIR/vcpkg_installed/$env:VCPKG_TRIPLET/include"
+          foreach ($h in 'google/protobuf/message.h','nlohmann/json.hpp','openssl/ssl.h') {
+            if (-not (Test-Path (Join-Path $inc $h))) { throw "missing header $h" }
+            Write-Host "header ok: $h"
+          }
+
+      - name: Upload vcpkg_installed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: local-deps-vcpkg-installed
+          path: ${{ env.BUILD_DIR }}/vcpkg_installed
+          retention-days: 7
+          if-no-files-found: error
