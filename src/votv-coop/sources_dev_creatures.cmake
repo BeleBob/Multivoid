@@ -4,6 +4,7 @@
 
 list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/laser_drill.cpp
+    src/coop/dev/prank_drill.cpp
     src/coop/dev/kerfur_seat_probe.cpp
     src/coop/dev/creature_hit_drill.cpp
     src/coop/dev/octa_drill.cpp

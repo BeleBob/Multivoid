@@ -97,6 +97,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/weather_redsky.cpp
     src/coop/world/weather_badsun.cpp
     src/coop/world/email_sync.cpp
+    src/coop/world/prank_sync.cpp
     src/coop/world/screen_visit_sync.cpp
     src/coop/world/skele_chair_sync.cpp
     src/coop/world/skullzone_sync.cpp

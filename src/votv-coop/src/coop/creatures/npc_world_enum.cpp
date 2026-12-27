@@ -232,6 +232,14 @@ void OnBeginDeferredExSpawn(void* /*context*/, void* srcObj, void* spawned) {
     if (!coop::npc_sync::IsInstalled()) return;
     void* cls = R::ClassOf(spawned);
     if (!cls) return;
+    // [dev] prank_catch_off, the prank drill's red arm: the salt pile and the oil stains are left out of the catch.
+    static const bool s_noPrankCatch = coop::config::ResolveFlag(::coop::config_registry::rows::prank_catch_off);
+    if (s_noPrankCatch) {
+        void* const srcCls = srcObj ? R::ClassOf(srcObj) : nullptr;
+        if ((srcCls && R::NameEquals(R::NameOf(srcCls), L"oilStainSpawn_C")) ||
+            R::NameEquals(R::NameOf(cls), L"saltpile_C"))
+            return;
+    }
     if (!coop::shared_births::IsShared(cls)) {
         coop::dev::rng_roll_census::NotePassThrough(cls, /*isHostRole=*/true);
         return;
