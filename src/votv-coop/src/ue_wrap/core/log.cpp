@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <io.h>
 #include <cstring>
+#include <cwchar>
 #include <string>
 #include <ctime>
 #include <locale.h>
@@ -30,6 +31,8 @@ namespace {
 // reads. Character type only: the all-categories form drags the numeric category along, so on
 // a Russian-locale machine every float in the log would print with a comma decimal, and
 // hundreds of log sites carry a float the smoke driver parses.
+// A runtime without the locale (an older UCRT, Wine's NLS answering IsValidLocaleName) returns
+// null; the formatting paths then take FormatWithoutLocale, which converts wide strings itself.
 _locale_t Utf8Locale() {
     static _locale_t loc = ::_create_locale(LC_CTYPE, ".UTF-8");
     return loc;
@@ -329,21 +332,186 @@ size_t StripMarks(std::string_view line, char* out, size_t cap) {
     return n;
 }
 
+// A formatter for a runtime whose _create_locale(LC_CTYPE, ".UTF-8") returned null (Wine's NLS has
+// no UTF-8 locale name and the static UCRT from the SDK asks it for one): the C-locale formatter
+// encodes no wide character above ASCII, so a line carrying one stops at that conversion and is
+// said as [args unformattable]. Each conversion is formatted on its own here. A wide string is cut
+// to its precision in wide characters, encoded by Utf8Of (the log's own UTF-16 -> UTF-8) and
+// padded to its width in wide characters; every other conversion goes to the narrow snprintf with
+// the specifier it came with, its type read off the length modifier. A conversion this does not
+// form returns the same [args unformattable] line the caller shows. Reached only where the UTF-8
+// locale is missing: a runtime that has it keeps the one-call _vsnprintf_l path untouched.
+static std::string FormatWithoutLocale(const char* fmt, va_list args) {
+    std::string out;
+    va_list ap;
+    va_copy(ap, args);
+    auto fail = [&]() {
+        va_end(ap);
+        return std::string(fmt) + " [args unformattable]";
+    };
+    auto one = [](const std::string& spec, auto value) -> std::string {
+        char buf[256];
+        const int n = std::snprintf(buf, sizeof(buf), spec.c_str(), value);
+        if (n < 0) return std::string();
+        if (static_cast<size_t>(n) < sizeof(buf)) return std::string(buf, static_cast<size_t>(n));
+        std::string big(static_cast<size_t>(n) + 1, '\0');
+        std::snprintf(big.data(), big.size(), spec.c_str(), value);
+        big.resize(static_cast<size_t>(n));
+        return big;
+    };
+    for (const char* p = fmt; *p;) {
+        if (*p != '%') {
+            const char* q = std::strchr(p, '%');
+            if (!q) {
+                out.append(p);
+                break;
+            }
+            out.append(p, static_cast<size_t>(q - p));
+            p = q;
+            continue;
+        }
+        ++p;
+        if (*p == '%') {
+            out += '%';
+            ++p;
+            continue;
+        }
+        if (*p == '\0') break;
+        std::string flags;
+        bool left = false;
+        while (*p == '-' || *p == '+' || *p == ' ' || *p == '#' || *p == '0' || *p == '\'') {
+            if (*p == '-') left = true;
+            flags += *p++;
+        }
+        bool hasWidth = false;
+        int width = 0;
+        if (*p == '*') {
+            width = va_arg(ap, int);
+            hasWidth = true;
+            ++p;
+            if (width < 0) {
+                left = true;
+                width = -width;
+            }
+        } else if (*p >= '0' && *p <= '9') {
+            hasWidth = true;
+            while (*p >= '0' && *p <= '9') width = width * 10 + (*p++ - '0');
+        }
+        bool hasPrec = false;
+        int prec = 0;
+        if (*p == '.') {
+            ++p;
+            hasPrec = true;
+            if (*p == '*') {
+                prec = va_arg(ap, int);
+                ++p;
+                if (prec < 0) hasPrec = false;
+            } else {
+                while (*p >= '0' && *p <= '9') prec = prec * 10 + (*p++ - '0');
+            }
+        }
+        std::string len;
+        if (*p == 'h') {
+            if (p[1] == 'h') { len = "hh"; p += 2; } else { len = "h"; ++p; }
+        } else if (*p == 'l') {
+            if (p[1] == 'l') { len = "ll"; p += 2; } else { len = "l"; ++p; }
+        } else if (*p == 'j' || *p == 'z' || *p == 't' || *p == 'L') {
+            len = std::string(1, *p++);
+        } else if (*p == 'I' && p[1] == '6' && p[2] == '4') {
+            len = "I64";
+            p += 3;
+        } else if (*p == 'I' && p[1] == '3' && p[2] == '2') {
+            len = "I32";
+            p += 3;
+        }
+        const char conv = *p ? *p++ : '\0';
+        if (conv == '\0') return fail();
+
+        // The one conversion the C locale cannot finish: a wide string or character. Its width and
+        // precision count wide characters (UCRT's narrow formatter, measured), so they are applied
+        // here on the wide text, not on the UTF-8 bytes.
+        const bool wideStr = (conv == 's' && len == "l") || (conv == 'S' && (len.empty() || len == "l"));
+        const bool wideChar = (conv == 'c' && len == "l") || (conv == 'C' && (len.empty() || len == "l"));
+        if (wideStr) {
+            const wchar_t* w = va_arg(ap, const wchar_t*);
+            size_t take = w ? std::wcslen(w) : 0;
+            if (hasPrec && static_cast<size_t>(prec) < take) take = static_cast<size_t>(prec);
+            const std::string body = w ? Utf8Of(std::wstring_view(w, take)) : std::string("(null)");
+            const int columns = w ? static_cast<int>(take) : 6;
+            if (hasWidth && width > columns) {
+                const std::string pad(static_cast<size_t>(width - columns), ' ');
+                out += left ? body + pad : pad + body;
+            } else {
+                out += body;
+            }
+            continue;
+        }
+        if (wideChar) {
+            const wchar_t wc = static_cast<wchar_t>(va_arg(ap, int));
+            const std::string body = Utf8Of(std::wstring_view(&wc, 1));
+            if (hasWidth && width > 1) {
+                const std::string pad(static_cast<size_t>(width - 1), ' ');
+                out += left ? body + pad : pad + body;
+            } else {
+                out += body;
+            }
+            continue;
+        }
+
+        std::string spec = "%" + flags;
+        if (hasWidth) spec += std::to_string(width);
+        if (hasPrec) spec += "." + std::to_string(prec);
+        spec += len;
+        spec += conv;
+        if (conv == 'd' || conv == 'i') {
+            if (len == "ll" || len == "I64" || len == "j") out += one(spec, va_arg(ap, long long));
+            else if (len == "l") out += one(spec, va_arg(ap, long));
+            else if (len == "z" || len == "t") out += one(spec, va_arg(ap, std::ptrdiff_t));
+            else if (len.empty() || len == "h" || len == "hh" || len == "I32") out += one(spec, va_arg(ap, int));
+            else return fail();
+        } else if (conv == 'u' || conv == 'o' || conv == 'x' || conv == 'X') {
+            if (len == "ll" || len == "I64" || len == "j") out += one(spec, va_arg(ap, unsigned long long));
+            else if (len == "l") out += one(spec, va_arg(ap, unsigned long));
+            else if (len == "z") out += one(spec, va_arg(ap, size_t));
+            else if (len == "t") out += one(spec, va_arg(ap, std::ptrdiff_t));
+            else if (len.empty() || len == "h" || len == "hh" || len == "I32") out += one(spec, va_arg(ap, unsigned int));
+            else return fail();
+        } else if (conv == 'f' || conv == 'F' || conv == 'e' || conv == 'E' || conv == 'g' || conv == 'G' ||
+                   conv == 'a' || conv == 'A') {
+            if (len == "L") out += one(spec, va_arg(ap, long double));
+            else out += one(spec, va_arg(ap, double));
+        } else if (conv == 'c') {
+            if (!len.empty() && len != "h") return fail();
+            out += one(spec, va_arg(ap, int));
+        } else if (conv == 's') {
+            if (!len.empty() && len != "h") return fail();
+            out += one(spec, va_arg(ap, const char*));
+        } else if (conv == 'p') {
+            if (!len.empty()) return fail();
+            out += one(spec, va_arg(ap, void*));
+        } else {
+            return fail();  // %n or an unknown conversion
+        }
+    }
+    va_end(ap);
+    return out;
+}
+
 // The line the formatter would write, as a string, for the capture that holds it instead. A line the formatter cannot
 // finish is its format string with a marker.
 static std::string FormatV(const char* fmt, va_list args) {
+    const _locale_t loc = Utf8Locale();
+    if (!loc) return FormatWithoutLocale(fmt, args);
     va_list measure;
     va_copy(measure, args);
-    const _locale_t loc = Utf8Locale();
     // The non-secure locale variants, for the reason WriteV gives: a malformed specifier must not fast-fail the process.
 #pragma warning(suppress : 4996)
-    const int need = loc ? ::_vscprintf_l(fmt, loc, measure) : std::vsnprintf(nullptr, 0, fmt, measure);
+    const int need = ::_vscprintf_l(fmt, loc, measure);
     va_end(measure);
     if (need < 0) return std::string(fmt) + " [args unformattable]";
     std::string out(static_cast<size_t>(need) + 1, '\0');
 #pragma warning(suppress : 4996)
-    const int wrote = loc ? ::_vsnprintf_l(out.data(), out.size(), fmt, loc, args)
-                          : std::vsnprintf(out.data(), out.size(), fmt, args);
+    const int wrote = ::_vsnprintf_l(out.data(), out.size(), fmt, loc, args);
     out.resize(wrote < 0 ? 0 : static_cast<size_t>(wrote < need ? wrote : need));
     return out;
 }
@@ -376,6 +544,8 @@ static void EmitV(Level level, const char* fmt, va_list args0) {
     va_list again;
     va_copy(again, args);
     int wrote = -1;
+    std::string fallback;
+    bool fallbackUsed = false;
     if (_locale_t loc = Utf8Locale()) {
         // The non-secure locale variant, deliberately: the secure one routes a malformed conversion
         // specifier to the runtime's invalid-parameter handler, a fast-fail that bypasses SEH, so
@@ -398,12 +568,10 @@ static void EmitV(Level level, const char* fmt, va_list args0) {
             }
         }
     } else {
-        wrote = std::vsnprintf(msg, sizeof(msg), fmt, args);
-        if (wrote >= static_cast<int>(sizeof(msg))) {
-            const size_t size = static_cast<size_t>(wrote) + 1;
-            whole.reset(new (std::nothrow) char[size]);
-            if (whole && std::vsnprintf(whole.get(), size, fmt, again) < 0) whole.reset();
-        }
+        // No UTF-8 locale in this runtime (an older UCRT, Wine's NLS): the formatter converts wide
+        // strings itself, so the line is formatted whole as a string here.
+        fallback = FormatWithoutLocale(fmt, args);
+        fallbackUsed = true;
     }
     msg[sizeof(msg) - 1] = '\0';
     va_end(again);
@@ -412,7 +580,9 @@ static void EmitV(Level level, const char* fmt, va_list args0) {
     // A line must never disappear because of its arguments: a conversion failure can leave the
     // buffer empty, and an empty message is indistinguishable from a bug that never logged. Fall
     // back to the format string, which names the site, the half worth keeping.
-    if (whole) {
+    if (fallbackUsed) {
+        // Formatted whole by FormatWithoutLocale: nothing to trim.
+    } else if (whole) {
         // Formatted whole above: nothing to trim.
     } else if (wrote < 0 && msg[0] == '\0') {
         std::snprintf(msg, sizeof(msg), "%s [args unformattable]", fmt);
@@ -435,7 +605,7 @@ static void EmitV(Level level, const char* fmt, va_list args0) {
         }
         msg[n] = '\0';
     }
-    const char* const line = whole ? whole.get() : msg;
+    const char* const line = fallbackUsed ? fallback.c_str() : (whole ? whole.get() : msg);
 
     char ts[32] = {};
     const std::time_t now = std::time(nullptr);
