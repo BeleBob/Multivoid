@@ -70,7 +70,7 @@ int   g_hostGuards = 0;         // CLIENT: the guard count the host named
 
 void Next(Step s) { g_step = s; g_stepMs = ::GetTickCount64(); }
 uint64_t InStep() { return ::GetTickCount64() - g_stepMs; }
-std::string W(const char* s) { return std::string(kHead) + s; }
+std::string W(const std::string& s) { return std::string(kHead) + s; }
 
 void HostEnds(RV::Outcome o, const std::string& why) {
     UE_LOGI("%shost: %s", kHead, why.c_str());

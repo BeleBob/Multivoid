@@ -29,6 +29,8 @@
 
 namespace coop {
 
+namespace E = ue_wrap::engine;
+
 namespace {
 
 // steady_clock millis, as remote_player.cpp's local helper.
@@ -47,6 +49,10 @@ ue_wrap::FVector AimForward(float yaw, float headYawDelta, float pitch) {
     const float cp = std::cos(pitchRad);
     return { cp * std::cos(yawRad), cp * std::sin(yawRad), std::sin(pitchRad) };
 }
+
+// How far the game lowers a crouched player's camera under its upright place over the capsule's centre (mainPlayer's
+// crouchRoot, 0 upright and -45 crouched). A player who gets up from a fall is crouched until they press the key.
+constexpr float kCrouchedEyeDropCm = 45.f;
 
 }  // namespace
 

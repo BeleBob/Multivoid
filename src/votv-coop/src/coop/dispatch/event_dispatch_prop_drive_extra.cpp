@@ -105,7 +105,7 @@ void PropDrive_CrematorFuel(net::Session& session, const net::Session::ReliableM
 
 void PropDrive_FlameState(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST its flame, HOST->ALL a player's (coop/props/flame_sync).
-        if (msg.payloadLen != sizeof(net::FlameStatePayload)) break;
+        if (msg.payloadLen != sizeof(net::FlameStatePayload)) return;
         net::FlameStatePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::flame_sync::OnState(msg.senderPeerSlot, p);
@@ -114,7 +114,7 @@ void PropDrive_FlameState(net::Session& session, const net::Session::ReliableMes
 
 void PropDrive_CrankCue(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST its crank, HOST->ALL a player's (coop/props/flame_sync).
-        if (msg.payloadLen != sizeof(net::CrankCuePayload)) break;
+        if (msg.payloadLen != sizeof(net::CrankCuePayload)) return;
         net::CrankCuePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::flame_sync::OnCrank(msg.senderPeerSlot, p);
@@ -130,7 +130,7 @@ void PropDrive_AgravState(net::Session& session, const net::Session::ReliableMes
             return;
         }
         std::memcpy(&p, msg.payload, sizeof(p));
-        if (p.count == 0 || p.count > net::kAgravRowsMax || p.lifted > 1) break;
+        if (p.count == 0 || p.count > net::kAgravRowsMax || p.lifted > 1) return;
         ::coop::agrav_sync::OnState(p);
         return;
 }
@@ -148,13 +148,13 @@ void PropDrive_CameraNameAsk(net::Session& session, const net::Session::Reliable
         if (name) {
             net::CameraNamePayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.key.len > sizeof(p.key.data) || p.len > net::kCameraNameMax) break;
+            if (p.key.len > sizeof(p.key.data) || p.len > net::kCameraNameMax) return;
             if (state) ::coop::camera_screen_sync::OnNameState(p);
             else ::coop::camera_screen_sync::OnNameAsk(msg.senderPeerSlot, p);
         } else {
             net::TvCameraPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.camKey.len > sizeof(p.camKey.data)) break;
+            if (p.camKey.len > sizeof(p.camKey.data)) return;
             if (state) ::coop::camera_screen_sync::OnTvState(p);
             else ::coop::camera_screen_sync::OnTvAsk(msg.senderPeerSlot, p);
         }
@@ -171,7 +171,7 @@ void PropDrive_CameraAimAsk(net::Session& session, const net::Session::ReliableM
         }
         net::CameraAimPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
-        if (p.key.len > sizeof(p.key.data)) break;
+        if (p.key.len > sizeof(p.key.data)) return;
         if (state) ::coop::camera_aim_sync::OnState(p);
         else ::coop::camera_aim_sync::OnAsk(msg.senderPeerSlot, p);
         return;
@@ -189,12 +189,12 @@ void PropDrive_CameraWatchAsk(net::Session& session, const net::Session::Reliabl
         if (state) {
             net::CameraWatchStatePayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.key.len > sizeof(p.key.data) || p.watched > 1) break;
+            if (p.key.len > sizeof(p.key.data) || p.watched > 1) return;
             ::coop::camera_watch_sync::OnState(p);
         } else {
             net::CameraWatchAskPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.key.len > sizeof(p.key.data)) break;
+            if (p.key.len > sizeof(p.key.data)) return;
             ::coop::camera_watch_sync::OnAsk(msg.senderPeerSlot, p);
         }
         return;
@@ -202,7 +202,7 @@ void PropDrive_CameraWatchAsk(net::Session& session, const net::Session::Reliabl
 
 void PropDrive_WireAsk(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a wire its player drew (coop/props/wire_sync).
-        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WireAskPayload)) break;
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WireAskPayload)) return;
         net::WireAskPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnAsk(msg.senderPeerSlot, p);
@@ -211,7 +211,7 @@ void PropDrive_WireAsk(net::Session& session, const net::Session::ReliableMessag
 
 void PropDrive_WireBorn(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL a wire the host's world has (coop/props/wire_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireBornPayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireBornPayload)) return;
         net::WireBornPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnBorn(msg.senderPeerSlot, p);
@@ -220,7 +220,7 @@ void PropDrive_WireBorn(net::Session& session, const net::Session::ReliableMessa
 
 void PropDrive_WireCut(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a cut, HOST->ALL a wire lost (coop/props/wire_sync).
-        if (msg.payloadLen != sizeof(net::WireCutPayload)) break;
+        if (msg.payloadLen != sizeof(net::WireCutPayload)) return;
         net::WireCutPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnCut(msg.senderPeerSlot, p);
@@ -229,7 +229,7 @@ void PropDrive_WireCut(net::Session& session, const net::Session::ReliableMessag
 
 void PropDrive_WirePulse(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a spark, a held spark, a button press or a switch flip (coop/props/wire_sync).
-        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WirePulsePayload)) break;
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WirePulsePayload)) return;
         net::WirePulsePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnPulse(msg.senderPeerSlot, p);
@@ -238,7 +238,7 @@ void PropDrive_WirePulse(net::Session& session, const net::Session::ReliableMess
 
 void PropDrive_WirePower(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL wire parts on or off (coop/props/wire_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WirePowerPayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WirePowerPayload)) return;
         net::WirePowerPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnPower(msg.senderPeerSlot, p);
@@ -247,7 +247,7 @@ void PropDrive_WirePower(net::Session& session, const net::Session::ReliableMess
 
 void PropDrive_WireSwitchState(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL a wire switch's `active` (coop/props/wire_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchStatePayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchStatePayload)) return;
         net::WireSwitchStatePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnSwitchState(msg.senderPeerSlot, p);
@@ -256,7 +256,7 @@ void PropDrive_WireSwitchState(net::Session& session, const net::Session::Reliab
 
 void PropDrive_WeldAsk(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a weld its player made (coop/props/joint_sync).
-        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WeldAskPayload)) break;
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::WeldAskPayload)) return;
         net::WeldAskPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnWeldAsk(msg.senderPeerSlot, p);
@@ -265,7 +265,7 @@ void PropDrive_WeldAsk(net::Session& session, const net::Session::ReliableMessag
 
 void PropDrive_WeldBorn(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL a weld the host's world made (coop/props/joint_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WeldBornPayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WeldBornPayload)) return;
         net::WeldBornPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnWeldBorn(msg.senderPeerSlot, p);
@@ -274,7 +274,7 @@ void PropDrive_WeldBorn(net::Session& session, const net::Session::ReliableMessa
 
 void PropDrive_GstAsk(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a strut its player set (coop/props/joint_sync).
-        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GstAskPayload)) break;
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GstAskPayload)) return;
         net::GstAskPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnGstAsk(msg.senderPeerSlot, p);
@@ -283,7 +283,7 @@ void PropDrive_GstAsk(net::Session& session, const net::Session::ReliableMessage
 
 void PropDrive_GstTie(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL a strut's ends (coop/props/joint_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GstTiePayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GstTiePayload)) return;
         net::GstTiePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnGstTie(msg.senderPeerSlot, p);
@@ -292,7 +292,7 @@ void PropDrive_GstTie(net::Session& session, const net::Session::ReliableMessage
 
 void PropDrive_GlueAsk(net::Session& session, const net::Session::ReliableMessage& msg) {
         // CLIENT->HOST a glue point its player's bottle left on a prop (coop/props/joint_sync).
-        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GlueBornPayload)) break;
+        if (session.role() != net::Role::Host || msg.payloadLen != sizeof(net::GlueBornPayload)) return;
         net::GlueBornPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnGlueAsk(msg.senderPeerSlot, p);
@@ -301,7 +301,7 @@ void PropDrive_GlueAsk(net::Session& session, const net::Session::ReliableMessag
 
 void PropDrive_GlueBorn(net::Session& session, const net::Session::ReliableMessage& msg) {
         // HOST->ALL a glue point on a prop (coop/props/joint_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GlueBornPayload)) break;
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::GlueBornPayload)) return;
         net::GlueBornPayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::joint_sync::OnGlueBorn(msg.senderPeerSlot, p);
@@ -358,17 +358,17 @@ void PropDrive_ChargerState(net::Session& session, const net::Session::ReliableM
         if (intent) {
             net::ChargerIntentPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.op > net::kChargerTake || p.slot >= net::kChargerSlots || !chargeOk(p.charge)) break;
+            if (p.op > net::kChargerTake || p.slot >= net::kChargerSlots || !chargeOk(p.charge)) return;
             ::coop::battery_charger_sync::OnIntent(msg.senderPeerSlot, p);
         } else if (k == net::ReliableKind::ChargerGive) {
             net::ChargerGivePayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.slot >= net::kChargerSlots || !chargeOk(p.charge)) break;
+            if (p.slot >= net::kChargerSlots || !chargeOk(p.charge)) return;
             ::coop::battery_charger_sync::OnGive(p);
         } else {
             net::ChargerStatePayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (p.count == 0 || p.count > net::kChargerRowsMax) break;
+            if (p.count == 0 || p.count > net::kChargerRowsMax) return;
             bool ok = true;
             for (int i = 0; i < p.count; ++i)
                 for (const float v : p.rows[i].slot) ok = ok && chargeOk(v);
@@ -398,15 +398,15 @@ void PropDrive_PrintAsk(net::Session& session, const net::Session::ReliableMessa
         if (k == net::ReliableKind::PrintAsk) {
             net::PrintAskPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.printerEid || !p.nameLen || p.nameLen > net::kPrintNameMax) break;
+            if (!p.printerEid || !p.nameLen || p.nameLen > net::kPrintNameMax) return;
             bool tailZero = true;  // the name's bytes past its length are zero, as a sender's own struct leaves them
             for (int i = p.nameLen; i < net::kPrintNameMax; ++i) tailZero = tailZero && p.name[i] == 0;
-            if (!tailZero) break;
+            if (!tailZero) return;
             ::coop::printer_sync::OnAsk(msg.senderPeerSlot, p);
         } else if (k == net::ReliableKind::PrintReply) {
             net::PrintReplyPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.printerEid || p.reason > net::kPrintReplyNoPrinter || p.pad[0] || p.pad[1] || p.pad[2]) break;
+            if (!p.printerEid || p.reason > net::kPrintReplyNoPrinter || p.pad[0] || p.pad[1] || p.pad[2]) return;
             ::coop::printer_sync::OnReply(p);
         } else if (k == net::ReliableKind::PrintedState) {
             net::PrintedStatePayload p{};
@@ -422,7 +422,7 @@ void PropDrive_PrintAsk(net::Session& session, const net::Session::ReliableMessa
         } else {
             net::PrintedIntentPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.eid || p.op > net::kPrintedBite || p.value > 1 || p.pad) break;
+            if (!p.eid || p.op > net::kPrintedBite || p.value > 1 || p.pad) return;
             ::coop::printer_sync::OnIntent(msg.senderPeerSlot, p);
         }
         return;
@@ -448,12 +448,12 @@ void PropDrive_PrinterJob(net::Session& session, const net::Session::ReliableMes
             for (const uint8_t b : p.pad2) sane = sane && b == 0;
             sane = sane && PrintBoundsSane(p.half, p.centre);
             for (const float f : v) sane = sane && std::isfinite(f) && std::fabs(f) <= 1.0e6f;
-            if (!sane) break;
+            if (!sane) return;
             ::coop::printer_sync::OnJob(p);
         } else {
             net::PrinterJobEndPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.printerEid || !p.job || p.reason > net::kPrinterJobGone || p.pad) break;
+            if (!p.printerEid || !p.job || p.reason > net::kPrinterJobGone || p.pad) return;
             ::coop::printer_sync::OnJobEnd(p);
         }
         return;
@@ -630,7 +630,7 @@ void PropDrive_DoorDentState(net::Session& session, const net::Session::Reliable
         }
         net::DoorDentStatePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
-        if (p.key.len > sizeof(p.key.data)) break;
+        if (p.key.len > sizeof(p.key.data)) return;
         ::coop::door_dent_sync::OnState(p);
         return;
 }
