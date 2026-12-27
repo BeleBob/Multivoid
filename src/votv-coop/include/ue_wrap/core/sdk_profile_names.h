@@ -223,6 +223,9 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"centipedeSegmet_jr_C",       // her young's segments
     L"tomtenisse_C",               // a Nisse: the Christmas tree's woken and the vengeful soul mint them (nisse_sync)
     L"hexpillar_C",                // a basalt pillar: the stone's digUp and each pillar's tick mint them (hexpillar_sync)
+    L"arirGun_shoot_C",            // a wire gun's shots, minted by its wirePass (prop_wireComponent_rozgun_C); a held
+    L"tentacleBallShot_C",         //   arir gun's own shot is a bytecode spawn no source row names, which this list
+    L"kavotiaShot_C",              //   never reaches
 };
 inline constexpr size_t kWorldActorAllowlistSize =
     sizeof(kWorldActorAllowlist) / sizeof(kWorldActorAllowlist[0]);

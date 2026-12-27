@@ -250,6 +250,12 @@ void OnBeginDeferredExSpawn(void* /*context*/, void* srcObj, void* spawned) {
         void* const srcCls = R::ClassOf(srcObj);
         if (srcCls && R::NameEquals(R::NameOf(srcCls), L"prop_beebox_C")) return;
     }
+    // [dev] wire_gun_mirror_off, the wire parts drill's red arm: the wire gun's row is left out of the catch.
+    static const bool s_noRozgunSource = coop::config::ResolveFlag(::coop::config_registry::rows::wire_gun_mirror_off);
+    if (s_noRozgunSource && srcObj) {
+        void* const srcCls = R::ClassOf(srcObj);
+        if (srcCls && R::NameEquals(R::NameOf(srcCls), L"prop_wireComponent_rozgun_C")) return;
+    }
     // Every shared birth, but the ones each player's game makes for itself: those are noted for the walk.
     const auto own = coop::shared_births::OwnOf(srcObj, cls, ue_wrap::ufunction_hook::CurrentCallerFrame());
     if (own == coop::shared_births::Own::EachPlayers) {

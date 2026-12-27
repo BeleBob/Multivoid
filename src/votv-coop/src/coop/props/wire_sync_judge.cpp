@@ -2,7 +2,7 @@
 // button press and a switch flip. See coop/props/wire_sync.h.
 //
 // Each ask waits in its sender's queue (one per kind, in the sender's PerSlotState, so it clears with the occupant) and is
-// served one head a frame at the lane's budget, as the switch lane does. The judge checks the sender is alive,
+// served one head a frame at the lane's budget, as coop/props/prop_switch_sync does. The judge checks the sender is alive,
 // that the target resolves and is of the kind the ask names, and that it lies within the sender's reach
 // (IntentTarget::ForClientIntent): a sender with no body here yet waits at its queue head, every other miss refuses. A
 // spark's ask also needs the spark in the sender's hand. The host runs the verb inside the asker's requester-feedback scope,

@@ -23,6 +23,7 @@
 #include "coop/net/session.h"
 #include "coop/player/hand_item.h"
 #include "coop/player/players_registry.h"
+#include "coop/session/teleport_client.h"
 #include "ue_wrap/core/call.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/reflection.h"
@@ -31,6 +32,9 @@
 #include "ue_wrap/engine/hit_result.h"
 #include "ue_wrap/facts/function_row.h"
 
+#include <windows.h>
+
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -62,6 +66,8 @@ WIRE_RED(SwitchStateOff, wire_switch_state_off)
 WIRE_RED(PowerOff, wire_power_off)
 WIRE_RED(JoinOff, wire_join_off)
 WIRE_RED(JudgeOff, wire_judge_off)
+WIRE_RED(PartsReplayOff, wire_parts_replay_off)
+WIRE_RED(TpOrderOff, wire_tp_order_off)
 #undef WIRE_RED
 
 }  // namespace coop::wire_sync::detail
@@ -77,6 +83,7 @@ namespace sg = ue_wrap::script_gate;
 UE_FACT_FN(kRowPass, "wire_sync", L"wire_C", L"pass", Declared);
 UE_FACT_FN(kRowPart, "wire_sync", nullptr, L"wirePass", AnyClass);
 UE_FACT_FN(kRowTp, "wire_sync", L"prop_wireComponent_tpBeam_C", L"tp", Declared);
+UE_FACT_FN(kRowTeleport, "wire_sync", L"mainPlayer_C", L"teleportWObackrooms", Declared);
 UE_FACT_FN(kRowSparkL, "wire_sync", L"prop_wireSpark_C", L"playerHandUse_LMB", Declared);
 UE_FACT_FN(kRowSparkR, "wire_sync", L"prop_wireSpark_C", L"playerHandUse_RMB", Declared);
 UE_FACT_FN(kRowSparkUp, "wire_sync", L"prop_wireSpark_C", L"playerHandRelease_RMB", Declared);
@@ -228,7 +235,34 @@ sg::Verdict OnPartPre(const sg::Call& c) {
 }
 void OnPartPost(const sg::Call& c) { NotePassed(c.object); }
 
-sg::Verdict OnTpPre(const sg::Call&) { return IsClient() && !g_applying ? sg::Verdict::Cancel : sg::Verdict::Run; }
+// A teleport beam's `tp` moves what stands in it, the host's alone: a client's copy (its look replayed) moves nothing,
+// and the host's beam moving another player's body there is that player's teleport, ordered to its machine.
+sg::Verdict OnTpPre(const sg::Call&) { return IsClient() ? sg::Verdict::Cancel : sg::Verdict::Run; }
+// A beam's trip ends nowhere the game says: its tp runs every frame a body stands in it, so a slot's orders are one a
+// second, read from the clock at the call, the only thing that tells one trip from the next.
+uint64_t g_tpAt[N::kMaxPeers] = {};
+sg::Verdict OnTeleportPre(const sg::Call& c) {
+    // A teleport beam, or a class that descends from one (the teleport orb).
+    if (!IsHost() || !IsA(c.callerObject, L"prop_wireComponent_tpBeam_C")) return sg::Verdict::Run;
+    const uint8_t slot = coop::players::Registry::Get().PeerIdOfActor(c.object);
+    if (slot == 0 || slot >= N::kMaxPeers) return sg::Verdict::Run;   // the host's own player, or no player's
+    const int32_t ot = R::FindParamOffset(c.function, L"newTransform");
+    const float* const xf = ot >= 0 ? reinterpret_cast<const float*>(sg::OutParamPtr(c, ot)) : nullptr;
+    if (!xf) return sg::Verdict::Cancel;
+    // FTransform: its rotation's quaternion (x, y, z, w), then its translation.
+    const float qx = xf[0], qy = xf[1], qz = xf[2], qw = xf[3];
+    const float yaw = std::atan2(2.f * (qw * qz + qx * qy), 1.f - 2.f * (qy * qy + qz * qz)) * 57.2957795f;
+    const uint64_t now = ::GetTickCount64();
+    if (g_tpAt[slot] && now < g_tpAt[slot] + 1000) return sg::Verdict::Cancel;   // a beam passes each frame: one order
+    g_tpAt[slot] = now;
+    ++g_counts.tpSeen;
+    if (TpOrderOff()) return sg::Verdict::Cancel;
+    const ue_wrap::FVector to{xf[4], xf[5], xf[6]};
+    if (coop::teleport_client::OrderToPose(*g_session, slot, to, ue_wrap::FRotator{0.f, yaw, 0.f}) && ++g_counts.tpOrdered <= 6)
+        UE_LOGI("wire_sync: HOST a teleport beam moved slot %u -- ordered to (%.0f, %.0f, %.0f), yaw %.0f", slot, to.X, to.Y,
+                to.Z, yaw);
+    return sg::Verdict::Cancel;
+}
 
 // The pulse a spark's aim or `rmbac` names.
 bool PulseFor(void* target, uint8_t mode, N::WirePulsePayload& p) {
@@ -414,7 +448,7 @@ void HostCut(const std::string& key, int slot) {
 
 bool SendSwitch(void* sw, int slot) {
     bool on = false;
-    N::WireSwitchPayload p{};
+    N::WireSwitchStatePayload p{};
     p.eid = EidOf(sw);
     if (!p.eid || !SwitchActive(sw, on)) return false;
     p.on = on ? 1 : 0;
@@ -453,7 +487,8 @@ void Install(N::Session* session) {
         {&kRowSparkR, 0x57495235, nullptr, &OnSparkRmbPost},   {&kRowSparkUp, 0x57495236, nullptr, &OnSparkUpPost},
         {&kRowButton, 0x57495237, &OnButtonPre, nullptr},      {&kRowAttachA, 0x57495238, &OnAttachAPre, nullptr},
         {&kRowAttachB, 0x57495239, &OnAttachBPre, &OnAttachBPost}, {&kRowCut, 0x5749523A, &OnCutPre, nullptr},
-        {&kRowSwitch, 0x5749523C, &OnSwitchPre, &OnSwitchPost}};   // 'WIR1'..
+        {&kRowSwitch, 0x5749523C, &OnSwitchPre, &OnSwitchPost},
+        {&kRowTeleport, 0x5749523B, &OnTeleportPre, nullptr}};   // 'WIR1'..
     bool live = true;
     for (const Row& r : kRows) live = sg::WatchName(*r.row, r.tag, r.pre, r.post) && live;
     if (live) UE_LOGI("wire_sync: the watches on the wires, their circuit, their parts and switches are live");
@@ -523,7 +558,7 @@ void OnPower(int senderSlot, const N::WirePowerPayload& p) {
     OnPowerMsg(p);
 }
 
-void OnSwitchState(int senderSlot, const N::WireSwitchPayload& p) {
+void OnSwitchState(int senderSlot, const N::WireSwitchStatePayload& p) {
     if (!IsClient() || senderSlot != 0 || p.on > 1 || p._pad[0] || p._pad[1] || p._pad[2] || !p.eid) return;
     if (TakeSwitch(p.eid, p.on != 0)) {
         g_heldSwitch.erase(p.eid);
@@ -565,6 +600,7 @@ void OnBound(uint32_t eid, void* actor) {
 Counts Read() {
     Counts c = g_counts;
     c.held = static_cast<uint32_t>(g_heldBorn.size() + g_heldSwitch.size());
+    c.ticks = g_frame;
     if (IsHost()) c.queued = Queued();
     return c;
 }
@@ -616,6 +652,7 @@ void OnDisconnect() {
     g_heldSwitch.clear();
     g_askedSwitch.clear();
     ForgetWires();
+    for (uint64_t& t : g_tpAt) t = 0;
     g_holding = false;
 }
 

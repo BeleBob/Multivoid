@@ -2083,7 +2083,7 @@ enum class ReliableKind : uint16_t {
     WirePower = 685,
     // HOST->ALL a wire switch's `active` (coop/props/wire_sync), where its own action menu ends on the host, a refused
     // ask's answer to its asker alone, and every switch to a joiner: each copy flips by its own action. Not pre-world.
-    // WireSwitchPayload.
+    // WireSwitchStatePayload.
     WireSwitchState = 686,
     // CLIENT->HOST a weld this client's player made (coop/props/joint_sync): its two props and places, which the host
     // welds. Never relayed; not pre-world. WeldAskPayload.
@@ -3349,12 +3349,12 @@ static_assert(sizeof(WireBornPayload) <= 256 - 20 - 8 && sizeof(WirePowerPayload
               "the wire payloads must fit in one reliable datagram (kMaxReliablePayload)");
 
 // A wire switch's `active` (WireSwitchState): the switch's element id and whether it is on.
-struct WireSwitchPayload {
+struct WireSwitchStatePayload {
     uint32_t eid;
     uint8_t  on;      // 1 on, 0 off
     uint8_t  _pad[3]; // zero
 };
-static_assert(sizeof(WireSwitchPayload) == 8, "WireSwitchPayload must be 8 bytes");
+static_assert(sizeof(WireSwitchStatePayload) == 8, "WireSwitchStatePayload must be 8 bytes");
 
 // A weld a client's player made (WeldAsk): prop A, the weld's place in A's frame, prop B and the place it is welded at
 // in B's frame, and the client's number for its own weld.

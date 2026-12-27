@@ -28,12 +28,17 @@ Show ShowOf(void* part) {
     static const wchar_t* const kReplay[] = {L"prop_wireComponent_bulb_C",      L"prop_wireComponent_pixel_C",
                                              L"prop_wireComponent_polarized_C", L"prop_wireComponent_polarizedRef_C",
                                              L"prop_wireComponent_piezo_C",     L"prop_wireComponent_laserSensor_C",
-                                             L"prop_wireComponent_laser_C",     L"prop_wireComponent_tpBeam_C"};
+                                             L"prop_wireComponent_laser_C",     L"prop_wireComponent_tpBeam_C",
+                                             L"prop_wireComponent_piston_C",    L"prop_wireComponent_axis_C"};
     // The part's class or one it descends from (the teleport orb is a teleport beam).
     for (void* cls = part && R::IsLive(part) ? R::ClassOf(part) : nullptr; cls; cls = R::SuperStructOf(cls)) {
         const R::FName& n = R::NameOf(cls);
         for (const wchar_t* c : kReplay)
-            if (R::NameEquals(n, c)) return Show::Replay;
+            if (R::NameEquals(n, c))
+                return PartsReplayOff() && (R::NameEquals(n, L"prop_wireComponent_piston_C") ||
+                                            R::NameEquals(n, L"prop_wireComponent_axis_C"))
+                           ? Show::None
+                           : Show::Replay;
         if (R::NameEquals(n, L"prop_wireComponent_jet_C")) return Show::Jet;
         if (R::NameEquals(n, L"prop_wireComponent_turbine_C")) return Show::Turbine;
     }

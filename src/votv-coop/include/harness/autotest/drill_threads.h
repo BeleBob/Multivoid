@@ -290,6 +290,9 @@ DWORD WINAPI WireDrillThread(LPVOID arg);
 // joint_drill, the host and client 1 (client 2 for the join arm) -- harness/autotest/autotest_joint_drill.cpp
 DWORD WINAPI JointDrillThread(LPVOID arg);
 
+// wire_parts_drill, the host and client 1 (client 2 for the join arm) -- harness/autotest/autotest_wire_parts_drill.cpp
+DWORD WINAPI WirePartsDrillThread(LPVOID arg);
+
 // VOTVCOOP_RUN_RADIATION, both peers -- harness/autotest/autotest_radiation.cpp
 DWORD WINAPI RadiationThread(LPVOID arg);
 

@@ -210,6 +210,7 @@
 #include "coop/world/spill_sync.h"
 #include "coop/interactables/car_charger_sync.h"
 #include "coop/world/weather_sync.h"
+#include "coop/props/wire_sync.h"  // a wire, its circuit and its parts, the host's
 #include "coop/world/easter_sync.h"  // the Easter event, the host's
 #include "coop/creatures/kerfur_camera.h"   // a client's Omega camera on its laptop list
 #include "coop/interactables/camera_watch_sync.h"
@@ -448,6 +449,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::content_policy::offer::OnDisconnect();  // what the host offered, and the window about it
     coop::content_policy::host_list::OnDisconnect();  // the joiners owed the end of the list
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
+    coop::wire_sync::OnDisconnect();
     coop::easter_sync::OnDisconnect();
     coop::camera_watch_sync::OnDisconnect();
     coop::camera_aim_sync::OnDisconnect();

@@ -65,6 +65,79 @@ head, in the same five-second window as a held pour, and is refused at its bound
 the while. The host's own player's verb on a target a client has reserved is
 cancelled for that round trip.
 
+## Wires and their circuits
+
+A wire (`wire_C`, an actor_save keyed actor) is drawn with the wire tool between two props, a building piece or another
+wire's end, and its circuit is a pulse a frame: a battery, a button, a sensor or a spark calls the wire's `pass`, which
+calls `wirePass` on the part at its far end and `pass` on the wire it feeds (a switch that is off stops that feed). A
+wire existed only on the machine that drew it, and every machine ran its own circuits. Now (`coop/props/wire_sync`) the
+host makes every wire. A client's drawing is taken down where its second end would attach (`attach_b` is refused and
+the wire destroyed; the tool forgets its wire either way) and its two ends are asked of the host (`WireAsk`); the host's
+own and every granted wire go to all as `WireBorn` with the save key it gives the wire (the game's `GetKey` hands one
+back without keeping it), so the asker's copy comes the way every other peer's does. A client's cut is refused on its
+copy and asked (`WireCut`). Only the host's circuits run: a client refuses every wire's `pass` and every part's
+`wirePass`, and asks its spark (once, held, let go), its wire button presses and its wire switch flips (`WirePulse`).
+
+The host judges each ask per sender (`wire_sync_judge.cpp`, the shape of `coop/props/prop_act_host`'s): one `IntentQueue` per
+kind in the sender's `PerSlotState`, served one head a frame at the lane's budget; a dead sender, a target that does not
+resolve or is not the kind the ask names (a press of what is no button, a flip of what is no switch), a spark from a hand
+holding none, and a target out of the sender's reach (`IntentTarget::ForClientIntent`, the use trace's 200 and the pose
+pad; a drawn wire's second end, the one the release aimed at) are refused. A sender with no body on the host yet waits
+at its queue head. A refusal is counted by reason, said once per sender per ten seconds, and answered: a switch's with
+the host's state, a cut of a wire the host no longer has with that cut, and the ones the asker could not foresee with the
+game's `use_deny`. A receive checks the payload's size, the sender's slot and every ranged field (a pulse's mode and
+state, an end's kind, wire end and place) before it queues anything. A held spark runs on the host each frame until its
+let-go, its holder's death, its target's loss or a hand that no longer holds a spark (the hand's own announcement).
+
+A wire switch's `active` (its action 5 flips it and its sprite) is the host's: where its own flip ends on the host the
+state goes to every peer (`WireSwitchState`), and a client's copy flips by its own action to match. The switch keeps
+no save record of its own, so a loaded copy starts at its class's default, on. A joiner is sent, at its world-ready, every wire made and cut
+this session, the parts on and every switch; a birth whose end is not bound yet, and a switch state for a copy not bound
+yet, wait for the bind. The host sends the parts its circuits turn on and off (`WirePower`), and a client shows a bulb,
+pixel, polarized pane, buzzer, laser, laser sensor, teleport beam (the orb is one), piston or motor by running its
+`wirePass` while it is on (a piston slides its head and a motor turns its part on each copy), and a jet's or turbine's
+flame and sound. A beam's `tp` runs on the host alone (a client's copy moves nothing), and the host's beam (or orb)
+moving another player's body is that player's teleport, ordered to its machine (`teleportWObackrooms` on a puppet, from
+a beam, becomes a `TeleportClient` order, one a second). A wire gun's shots (`arirGun_shoot_C`, `tentacleBallShot_C`,
+`kavotiaShot_C`) are host spawns that cross as world-actor mirrors (the gun is in the world-actor allowlist, so the one
+birth rule makes its shots the host's). A
+joiner is told the parts on with the rest of the circuit at its world-ready, so its piston and motor run, and is sent the
+shots alive by the world-actor lane's own join snapshot.
+Still the host's alone: a magnet's pull and a gripper's grab move only the host's copies, whose props the prop lane
+carries. A wire saved before this build may have no key a client shares, so a client's spark or cut of one does nothing.
+
+`[V]` (the wire drill, `wire_drill`, three peers, client 2 joining after slot 1): each arm said PASS -- a client's draw
+was taken down and made by the host with its bulb lit on the client; its cut, button press and switch flip were refused on
+its copy, run on the host and followed; its spark, held spark and let-go lit, held and darkened the bulb; a joiner held the
+host's wire, its lit bulb and its switch flipped off; six forged asks were refused by reason and nothing ran. Each red said
+FAIL: the draw, cut, spark, button and switch asks off, the switch's state and the parts' power not sent, no join
+snapshot, no judge. A 60 s idle of three peers logged no error.
+
+`[V]` (on the fork's build, a fork-only probe, three peers): the host laid a battery, a button and two bulbs and drew a wire
+from the battery to the second bulb, which lit on all three. Slot 1 drew a wire from the button to the first bulb (its
+copy took the host's key), pressed the button twice (the host ran each press, and the first bulb lit on slot 1 and
+slot 2) and cut the host's wire, which went from all three and put the second bulb out. Slot 2, joining after both
+wires, found the first in its save and was sent the second.
+
+A part is on for the clients while the host's circuit passed it within 300 ms or within its last four frames: a steady
+circuit's passes came 110-220 ms apart on the rig (the 150 ms it had first blinked a jet's flame and a laser's beam off and
+on for a client, 9 samples in 100). `[V]` (on the fork's build, a fork-only probe, host and slot 1): a battery's jet and laser
+showed on, on slot 1, in all 99 half-second samples after they lit; a lit hydrogen balloon's burst, an explosive vehicle's
+blast on impact and a wire dynamite's blast were three explosions on the host and three on slot 1.
+
+`[V]` (the wire parts drill, `wire_parts_drill`, three peers, client 2 joining after slot 1): each arm said PASS -- the
+host's powered piston and motor ran on slot 1's copies and its piston slid out; the host's gun's shot was caught as a
+world actor and slot 1 held its mirror; slot 1, walked onto a powered beam by the director, was ordered to the far beam
+and stood there; client 2, joining after the host powered a piston, was told it is on and its copy ran. Each red said
+FAIL: the piston and motor not replayed, the gun left out of the birth catch, the beam's order not sent, no join
+snapshot. A 60 s idle of three peers logged no error.
+
+`[V]` (on the fork's build, a fork-only probe, host and slot 1): a host battery fed each of the seventeen logic parts, each
+lighting a bulb of its own, and six display parts; slot 1 showed the same parts on as the host at every sample for a minute
+(the flipflop's, both gates', the route's, the sequence's and the laser receiver's bulbs, and the pixel, both polarized
+panes, the buzzer and the laser sensor). The parts dark on both stay dark under a steady battery with nothing set (a not,
+a switch, a reader with no disc). Not seen: the laser itself, which did not stand where it was laid.
+
 ## The metal detector
 
 `comp_metalDetector_C::checkRadius` runs every 0.25 s while the detector is

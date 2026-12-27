@@ -578,8 +578,8 @@ bool HandlePropDriveEvent(net::Session& session,
     }
     case net::ReliableKind::WireSwitchState: {
         // HOST->ALL a wire switch's `active` (coop/props/wire_sync).
-        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchPayload)) break;
-        net::WireSwitchPayload p{};
+        if (session.role() != net::Role::Client || msg.payloadLen != sizeof(net::WireSwitchStatePayload)) break;
+        net::WireSwitchStatePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::wire_sync::OnSwitchState(msg.senderPeerSlot, p);
         break;
