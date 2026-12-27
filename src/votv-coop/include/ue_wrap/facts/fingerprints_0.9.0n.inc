@@ -37,6 +37,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"marsstruct_test1_skeleton_animblueprint_c", L"blueprintupdateanimation", L"marsstruct_test1_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x0ffc590698427747ull},
     {L"mmann_rigg_skeleton_animblueprint_c", L"blueprintupdateanimation", L"mmann_rigg_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xe4ee9b42fe7fe767ull},
     {L"particlesystemcomponent", L"setbeamtargetpoint", L"particlesystemcomponent.setbeamtargetpoint", 0xc91bd9ee74716f56ull, 0xcbf29ce484222325ull},
+    {L"newblueprint11_c", L"receivetick", L"newblueprint11_c.receivetick", 0x6082ffdfa2cda429ull, 0xacb4890c1b8b35c1ull},
     {L"piramid_sk_prot_skeleton_animblueprint_c", L"blueprintupdateanimation", L"piramid_sk_prot_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x967dd224b19e6260ull},
     {L"prop_arirgun_c", L"actionoptionindex", L"prop_arirgun_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x538f313008564dd5ull},
     {L"prop_arirgun_c", L"firebeam", L"prop_arirgun_c.firebeam", 0x6a2d5d90ab51fa2dull, 0xbb1520efbacfaf2aull},

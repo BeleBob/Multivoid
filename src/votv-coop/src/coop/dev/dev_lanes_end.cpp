@@ -207,6 +207,7 @@
 #include "coop/dev/prank_drill.h"  // [dev] the eventer's salt pile, oil stains and jumping alien
 #include "coop/dev/world_speed_drill.h"  // [dev] a time clock's world speed on every player
 #include "coop/dev/church_drill.h"  // [dev] the angry church's state, judged from the host
+#include "coop/dev/argy_drill.h"  // [dev] the shrimp ritual's spawner, set off by a client
 #include "coop/dev/chamber_drill.h"  // [dev] the teleport chamber's event makes one chamber
 #include "coop/dev/cookier_drill.h"  // [dev] the Cookier's walk on every machine
 #include "coop/dev/halloween_drill.h"  // [dev] the Halloween pumpkins, one set with one count
@@ -468,6 +469,7 @@ void EndSession() {
     coop::dev::prank_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::world_speed_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::church_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::argy_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::chamber_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::cookier_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::halloween_drill::OnDisconnect();  // [dev] back to the first step

@@ -264,6 +264,7 @@
 #include "coop/dev/prank_drill.h"  // [dev] the eventer's salt pile, oil stains and jumping alien
 #include "coop/dev/world_speed_drill.h"  // [dev] a time clock's world speed on every player
 #include "coop/dev/church_drill.h"  // [dev] the angry church's state, judged from the host
+#include "coop/dev/argy_drill.h"  // [dev] the shrimp ritual's spawner, set off by a client
 #include "coop/dev/chamber_drill.h"  // [dev] the teleport chamber's event makes one chamber
 #include "coop/dev/vacuum_drill.h"  // [dev] a guest's vacuum takes what it pulls in
 #include "coop/dev/cookier_drill.h"  // [dev] the Cookier's walk on every machine
@@ -460,6 +461,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::prank_drill::Tick(&session);  // [dev] the prank drill (a single read when off)
     coop::dev::world_speed_drill::Tick(&session);  // [dev] the world speed drill (a latched read when off)
     coop::dev::church_drill::Tick(&session);  // [dev] the church drill (a single read when off)
+    coop::dev::argy_drill::Tick(&session);  // [dev] the argy drill (a single read when off)
     coop::dev::chamber_drill::Tick(&session);  // [dev] the chamber drill (a latched read when off)
     coop::dev::vacuum_drill::Tick(&session);  // [dev] the vacuum drill (a latched read when off)
     coop::dev::cookier_drill::Tick(&session);  // [dev] the Cookier drill (a latched read when off)

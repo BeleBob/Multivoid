@@ -317,6 +317,7 @@
 #include "coop/world/prank_sync.h"         // the eventer's jumping alien, the host's show
 #include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins and their count, the host's
 #include "coop/world/church_state_sync.h"  // the angry church's anger and harvests, the host's
+#include "coop/world/argy_spawner.h"       // the shrimp ritual's spawner, the host's
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/screen_visit_sync.h"  // the main desk's TARDIS and toilet Duende
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
@@ -524,6 +525,7 @@ void Install(coop::net::Session& session) {
     coop::prop_drop_intent::Install(&session);  // CLIENT FinishSpawn post-hook (chains after host_spawn_watcher's) -> place detect -> host DROP INTENT
     coop::kerfur_entity::SetSession(&session);  // the stable-KerfurId authority table: the session for the host id-allocation role gate and the broadcasts
     coop::kerfur_convert::Install(&session);  // host-authoritative kerfur on/off conversion (a client's verb refused -> request; the host's verb converges at its return)
+    coop::argy_spawner::Install(&session);  // HOST: the shrimp ritual's spawner reads the nearest player
     coop::served_player::Install(&session);  // HOST: the player-0 read seams the next two lanes serve through
     coop::storm_target::Install(&session);  // HOST: each lightning roll around one player
     coop::kerfus_lanes::Install(session);  // the plain kerfur: a client refuses its brain and its verbs, the host sends its state
