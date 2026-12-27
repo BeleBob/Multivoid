@@ -129,6 +129,7 @@ set(VOTVCOOP_SOURCES_UE_WRAP_2
     src/ue_wrap/devices/appliance.cpp
     src/ue_wrap/devices/oven_screen.cpp
     src/ue_wrap/devices/coffee.cpp
+    src/ue_wrap/devices/atm.cpp
     src/ue_wrap/devices/cremator.cpp
     src/ue_wrap/devices/power_control.cpp
     src/ue_wrap/devices/generator.cpp
@@ -259,6 +260,7 @@ set(VOTVCOOP_SOURCES_UE_WRAP_2
     src/ue_wrap/actors/int_objects.cpp
     src/ue_wrap/world/votv_lib.cpp
     src/ue_wrap/world/hint_rows.cpp
+    src/ue_wrap/world/awards.cpp
     src/ue_wrap/world/economy.cpp
     src/ue_wrap/world/profile.cpp
     src/ue_wrap/world/save_refusal.cpp

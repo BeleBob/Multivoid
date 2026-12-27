@@ -3,6 +3,7 @@
 #include "coop/save/new_save_forget.h"
 
 #include "coop/player/player_profile_store.h"
+#include "coop/world/award_share.h"   // the paid-award record a new save drops with the profiles
 #include "ue_wrap/core/class_ready.h"
 #include "ue_wrap/core/game_thread.h"
 #include "ue_wrap/core/log.h"
@@ -43,6 +44,7 @@ void OnConfirmPost(void*, void*, void*) {
     if (slot.empty() || g_existed) return;
     if (!ue_wrap::save_browser::SlotExists(slot)) return;   // refused: an illegal name, a failed save
     coop::player_profile_store::ForgetSlot(slot);
+    coop::award_share::ForgetSlot(slot);
 }
 
 bool OnClassReady(void*, void* const* classes) {
