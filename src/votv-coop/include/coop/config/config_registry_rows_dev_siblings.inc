@@ -298,3 +298,5 @@
 #include "coop/config/config_registry_rows_dev_skin_muffle.inc"
 // The super physgun's drill and red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_super_physgun.inc"
+// The drill of a failed thread or mutex call under Wine: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_wine.inc"
