@@ -151,6 +151,7 @@
 #include "coop/dev/bury_drill.h"   // [dev] the host's mounds' drill: four arms and their reds
 #include "coop/dev/window_drill.h"   // [dev] the bay window's draw stream: both targets compared pixel for pixel
 #include "coop/dev/vending_drill.h"   // [dev] a vending machine's coins, buys and stock are the host's
+#include "coop/dev/furfur_drill.h"   // [dev] the Furfur haunts one player, and its sighting is the host's
 #include "coop/dev/cremator_fuel_drill.h"   // [dev] the cremator's fuel, valve and nozzle are the host's
 #include "coop/dev/erie_drill.h"   // [dev] the living Erie is the host's
 #include "coop/dev/picture_drill.h"   // [dev] a custom picture's file name is the host's
@@ -358,6 +359,7 @@ void EndSession() {
     coop::dev::chipscrap_drill::OnDisconnect();  // [dev] the walk is cancelled; a host that passed waits for the joiner
     coop::dev::craft_drill::OnDisconnect();  // [dev] the client's walk is cancelled and its run judged afresh; a host that made the craft keeps it for the joiner
     coop::dev::vending_drill::OnDisconnect();  // [dev] the client's walk is cancelled and its run judged afresh; a host that finished its legs keeps the machine for the joiner
+    coop::dev::furfur_drill::OnDisconnect();
     coop::dev::window_drill::OnDisconnect();  // [dev] the bay window drill is judged afresh in the next life
     coop::dev::cremator_fuel_drill::OnDisconnect();  // [dev] the client's walk is cancelled and its run judged afresh; a host that finished its legs keeps the machine for the joiner
     coop::dev::erie_drill::OnDisconnect();  // [dev] the Erie drill's walk cancelled
