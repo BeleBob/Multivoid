@@ -222,6 +222,7 @@
 #include "coop/dev/dropper_drill.h"  // [dev] the horde's saucer helps every player
 #include "coop/dev/falling_body_drill.h"  // [dev] the body saucer's falling body on every player
 #include "coop/dev/rozital_hole_drill.h"  // [dev] the rozital hole's controller and its opening reach the client
+#include "coop/dev/hole_repair_drill.h"  // [dev] the Hole Repair's room, guards and Igetis reach the client
 #include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/alien_prank_drill.h"  // [dev] the hillRoller and alienJump prank spawners on every peer
 #include "coop/dev/pry_drill.h"  // [dev] a stuck pryable pried off its wall, watched on both peers
@@ -463,6 +464,7 @@ void EndSession() {
     coop::dev::dropper_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::falling_body_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::rozital_hole_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::hole_repair_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::dreambase_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::alien_prank_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::pried_drill::OnDisconnect();  // [dev] back to the first step
