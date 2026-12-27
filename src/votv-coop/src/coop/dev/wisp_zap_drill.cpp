@@ -49,6 +49,7 @@ Step g_step = Step::Arm;
 uint64_t g_stepMs = 0;
 uint32_t g_ticks = 0;
 int g_spawned = 0;   // HOST
+uint32_t g_base = 0; // DevZapCount when this run begins: only this run's zaps are judged
 
 void Next(Step s) { g_step = s; g_stepMs = ::GetTickCount64(); g_ticks = 0; }
 bool Expired() { return g_stepMs && ::GetTickCount64() - g_stepMs > kBoundMs; }
@@ -75,6 +76,7 @@ void HostTick(coop::net::Session* s) {
             if (Expired()) HostEnds(RV::Outcome::Invalid, "slot 1 never got ready");
             return;
         }
+        g_base = coop::wisp_zap_sync::DevZapCount();
         Next(Step::Zap);
         return;
     case Step::Zap:
@@ -95,7 +97,7 @@ void HostTick(coop::net::Session* s) {
         std::string rest;
         if (DC::SeenRestOf(std::string(kHead) + "c1 zaps=", &rest)) {
             const unsigned long got = std::strtoul(rest.c_str(), nullptr, 10);
-            const uint32_t sent = coop::wisp_zap_sync::DevZapCount();
+            const uint32_t sent = coop::wisp_zap_sync::DevZapCount() - g_base;
             static const bool red = coop::config::ResolveFlag(::coop::config_registry::rows::wisp_zap_off);
             if (!red && sent == 0) return HostEnds(RV::Outcome::Invalid, "the host's zaps drew no beam to send");
             return HostEnds(got > 0 && got >= sent ? RV::Outcome::Pass : RV::Outcome::Fail,
@@ -114,12 +116,13 @@ void ClientTick(uint8_t me) {
     if (me != 1) return;
     if (g_step == Step::Arm) {
         if (!coop::net_pump::HasAnnouncedWorldReady()) return;
+        g_base = coop::wisp_zap_sync::DevZapCount();
         DC::Say(std::string(kHead) + "c1 ready");
         Next(Step::Await);
         return;
     }
     if (g_step != Step::Await || !DC::SeenHas(std::string(kHead) + "host end") || ++g_ticks < kSettle) return;
-    const uint32_t got = coop::wisp_zap_sync::DevZapCount();
+    const uint32_t got = coop::wisp_zap_sync::DevZapCount() - g_base;
     UE_LOGI("%sclient: %u beams drawn", kHead, got);
     DC::Say(std::string(kHead) + "c1 zaps=" + std::to_string(got));
     Next(Step::Done);
@@ -140,6 +143,7 @@ void OnDisconnect() {
     g_stepMs = 0;
     g_ticks = 0;
     g_spawned = 0;
+    g_base = 0;
 }
 
 }  // namespace coop::dev::wisp_zap_drill
