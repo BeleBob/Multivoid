@@ -225,8 +225,9 @@ bool SendSound(N::Session& s, void* sound, uint8_t bit, const float at[3], float
     const C::Entry* const entry = C::Find(index);
     if (!entry || !(entry->callers & bit)) {
         ++g_counts.notCatalogued;
-        // A body's own steps and controls are 2D sounds too and are meant for its player: not a gap in the table.
-        if (bit != C::kBody && g_uncataloguedSaid.insert(path).second)
+        // A body's own steps and controls are 2D sounds too and are meant for its player; a safe door's swing is left
+        // out on purpose, its opening being the host's to run: not gaps in the table.
+        if (bit != C::kBody && bit != C::kDevice && g_uncataloguedSaid.insert(path).second)
             UE_LOGW("sound_relay: not catalogued: %ls from %ls::%ls is not in the sound table for that caller -- it is not "
                     "relayed", path.c_str(), cls, fn);
         return true;
@@ -256,19 +257,21 @@ bool SendSound(N::Session& s, void* sound, uint8_t bit, const float at[3], float
     return false;
 }
 
-// A 2D sound (GameplayStatics::PlaySound2D) is heard by this machine's player alone, wherever it is. The item in this player's
-// hand plays its use's sounds so (the mop's and the sponge's dip, a bucket's scoop, its water thrown out, its fuel poured, an
-// effect item's fire sound), so another player never heard them. One the hand's item plays goes out placed at this player, by its
-// index, when the table holds it for a hand item; the receiver plays it with the entry's attenuation (att_default, which
-// the items' own placed sounds use). This player's body plays a fall, a hurt, a drowning breath and a burn so, and those go
-// out the same way, as the table's kBody.
+// A 2D sound (GameplayStatics::PlaySound2D) is heard by this machine's player alone, wherever it is. The item in this
+// player's hand plays its use's sounds so (the mop's and the sponge's dip, a bucket's scoop, its water thrown out, its
+// fuel poured, an effect item's fire sound), so another player never heard them. One the hand's item plays goes out
+// placed at this player, by its index, when the table holds it for a hand item; the receiver plays it with the entry's
+// attenuation (att_default, which the items' own placed sounds use). This player's body plays a fall, a hurt, a
+// drowning breath and a burn so, and those go out the same way, as the table's kBody. A vein or a crystal this player
+// mines and a safe's dial it turns play so too, and theirs go out placed at the thing itself, or at this player when its
+// last blow destroyed it.
 void* g_fn2D = nullptr;
 bool g_armed2D = false, g_install2DFailed = false;
 int32_t g_off2DSound = -1, g_off2DVol = -1, g_off2DPitch = -1;
 
-// A held item and the body (its steps) play the same few 2D sounds again and again, most of them none of the table's: the
-// ones the table did not hold for that caller are kept by the caller's bit, the sound and its name, so the path is built
-// once for each, not on every play.
+// A held item, the body (its steps) and a device play the same few 2D sounds again and again, most of them none of the
+// table's: the ones the table did not hold for that caller are kept by the caller's bit, the sound and its name, so the
+// path is built once for each, not on every play.
 struct NotListed {
     void* sound = nullptr;
     R::FName name{};
@@ -281,6 +284,14 @@ int g_notListedNext = 0;
 bool KnownNotListed(void* sound, const R::FName& name, uint8_t bit) {
     for (const NotListed& n : g_notListed)
         if (n.sound == sound && n.bit == bit && n.name.ComparisonIndex == name.ComparisonIndex && n.name.Number == name.Number) return true;
+    return false;
+}
+
+// The classes whose 2D sounds are of this player's own work on them (sound_catalog's kDeviceSounds).
+bool IsDevice(void* source) {
+    const R::FName cls = R::NameOf(R::ClassOf(source));
+    for (const wchar_t* name : {L"prop_coalVein_C", L"prop_radCrystal_C", L"prop_radCrystal_quartz_C", L"prop_safeDoor_C"})
+        if (R::NameEquals(cls, name)) return true;
     return false;
 }
 
@@ -327,17 +338,24 @@ Verdict OnPlaySound2DPre(void* /*context*/, void* source, const uint8_t* parms) 
     if (!me) return Verdict::Run;
     const bool body = source == me;   // a puppet is a mainPlayer_C too, and is never this machine's player
     ue_wrap::engine::MainPlayerGrabState gs{};
-    if (!body && (!ue_wrap::engine::ReadMainPlayerGrabState(me, gs) || gs.holdingActor != source)) return Verdict::Run;
-    const uint8_t bit = body ? C::kBody : C::kHand;
+    const bool held = ue_wrap::engine::ReadMainPlayerGrabState(me, gs) && gs.holdingActor == source;
+    if (!body && !held && !IsDevice(source)) return Verdict::Run;
+    const uint8_t bit = body ? C::kBody : held ? C::kHand : C::kDevice;
     void* const sound = *reinterpret_cast<void* const*>(parms + g_off2DSound);
     ue_wrap::FVector where{};
-    if (!sound || !ue_wrap::engine::TryGetActorLocation(me, where)) return Verdict::Run;
+    if (!sound) return Verdict::Run;
+    if (bit == C::kDevice) {
+        if (!ue_wrap::engine::TryGetActorLocation(source, where) && !ue_wrap::engine::TryGetActorLocation(me, where))
+            return Verdict::Run;
+    } else if (!ue_wrap::engine::TryGetActorLocation(me, where)) {
+        return Verdict::Run;
+    }
     const float at[3] = {where.X, where.Y, where.Z};
     const R::FName name = R::NameOf(sound);
     if (KnownNotListed(sound, name, bit)) return Verdict::Run;
     if (SendSound(*s, sound, bit, at, g_off2DVol >= 0 ? *reinterpret_cast<const float*>(parms + g_off2DVol) : 1.f,
-                  g_off2DPitch >= 0 ? *reinterpret_cast<const float*>(parms + g_off2DPitch) : 1.f, body ? L"(the body)" : L"(the hand's item)",
-                  L"PlaySound2D")) {
+                  g_off2DPitch >= 0 ? *reinterpret_cast<const float*>(parms + g_off2DPitch) : 1.f,
+                  body ? L"(the body)" : held ? L"(the hand's item)" : L"(a device)", L"PlaySound2D")) {
         g_notListed[g_notListedNext] = {sound, name, bit};
         g_notListedNext = (g_notListedNext + 1) % kNotListedKept;
     }
