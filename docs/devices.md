@@ -499,7 +499,7 @@ repair type its break rolled, and the farm's three totals on the gamemode, broad
 repair and within a second otherwise, and a client writes the flags and the type and calls the box's own re-skin, which is
 notify-free and so repaints without firing the notice a real break fires. The farm, the verbs, the label, the break state
 and the repair widget resolve in one engine wrapper (`ue_wrap/devices/serverbox`); the lane beside it owns the wire half --
-the pages, the poll, the repair intent and who may author any of it (`coop/interactables/serverbox_sync`).
+the pages, the poll, the repair intent and who may author any of it (`coop/interactables/serverbox_sync`). The desk's Server Alert module rings the SAT console's alarm (its `serverDown`) when a server breaks while the desk is on; only the host breaks servers, so it rang on the host alone (Ghezra/Multivoid issue 73). The host's ring, read at the POST of the console's `Server Alert`, is told as event cue 145, and each client rings its own console's. It is a sound, not a state: a joiner hears no alarm that rang before it `[V]` (`coop/dev/server_alert_drill`, reds `server_alert_cue_off`, `server_alert_ring_off`).
 
 The settings screen's three repairs of the whole world are the host's: a connected client's calls of
 `dish_C::respawnServer`, `ui_settings_C::deleteErrors` and `ui_settings_C::deleteWalls` are cancelled at the script-body
