@@ -33,10 +33,14 @@
 #include "ue_wrap/core/ufunction_hook.h"
 #include "ue_wrap/facts/function_row.h"
 
+#include <windows.h>
+
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <vector>
 
 namespace coop::player_damage {
 namespace {
@@ -146,13 +150,16 @@ std::atomic<uint32_t> g_igniteCanceled{0};
 // or a parked creature, is the host's hit on a peer, delivered to that peer's machine as a CrematorHit (defined with the hit
 // verbs below). True when the caller is one of the three.
 bool DeliverMachineHit(const sg::Call& c, uint8_t verb);
+// HOST: a cancelled ignite whose caller is the Firetank's flame actor (flamethrower_C) is its owner's ignite, at most
+// one a second for each peer (the flame calls it every frame it touches, and each one only resets the burn).
+bool DeliverIgnite(const sg::Call& c);
 
 sg::Verdict OnIgnitePre(const sg::Call& c) {
     // IsPuppet alone: no session or local-pawn early-out in front of it, since the local pawn reads
     // null for a whole death or travel window, and one call let through then burns for the session.
     if (!c.object || !coop::players::Registry::Get().IsPuppet(c.object))
         return sg::Verdict::Run;
-    DeliverMachineHit(c, coop::net::kCrematorHitVerbIgnite);
+    if (!DeliverMachineHit(c, coop::net::kCrematorHitVerbIgnite)) DeliverIgnite(c);
     const uint32_t n = ++g_igniteCanceled;
     if (n <= 5 || (n % 100) == 0)
         UE_LOGI("player_damage: refused setting a peer's puppet %p alight (#%u) -- its fire is its owner's",
@@ -238,6 +245,33 @@ coop::net::PlayerHitPayload BuildAddDamage(const sg::Call& c) {
     // the victim drops the hit rather than run the other branch of the Blueprint.
     if (actor) p.sourceEid = coop::element::Registry::Get().EidForActor(actor);
     return p;
+}
+
+bool DeliverIgnite(const sg::Call& c) {
+    static const bool s_off = coop::config::ResolveFlag(coop::config_registry::rows::seventh_week_off);
+    if (s_off) return false;
+    auto* s = g_session.load(std::memory_order_acquire);
+    // A Firetank's flame is its own actor (flamethrower_C), and its copy on a client burns nothing (firetank_sync).
+    // A delivered creature's ignite is DeliverMachineHit's (CrematorHit), which OnIgnitePre tries first.
+    const bool flame = c.callerObject && R::ClassNameOf(c.callerObject) == L"flamethrower_C";
+    if (!s || !s->connected() || s->role() != coop::net::Role::Host || !flame) return false;
+    const uint8_t slot = coop::players::Registry::Get().PeerIdOfActor(c.object);
+    if (slot == coop::players::kPeerIdHost || slot >= coop::players::kMaxPeers) return false;
+    static uint64_t s_lastAt[coop::players::kMaxPeers] = {};
+    const uint64_t now = ::GetTickCount64();
+    if (now - s_lastAt[slot] < 1000) return false;
+    static R::ParamOffset sFuel{L"fuel"};
+    coop::net::PlayerHitPayload p{};
+    p.verb = coop::net::kPlayerHitVerbIgnite;
+    p.damage = ReadFloat(c, sFuel);
+    if (!std::isfinite(p.damage) || p.damage <= 0.f) return false;
+    if (!coop::player_hit::Deliver(slot, p)) return false;
+    s_lastAt[slot] = now;
+    ++g_delivered;
+    if (FirstSent(R::ClassOf(c.callerObject), p.verb))
+        UE_LOGI("[HIT] sent verb=ignite slot=%u flame=%ls fuel=%.1f", static_cast<unsigned>(slot),
+                R::ClassNameOf(c.callerObject).c_str(), p.damage);
+    return true;
 }
 
 // The payload of a punch call on a puppet.
@@ -641,6 +675,27 @@ bool DebugForceHitPuppet(int ownerSlot, float damage) {
     p.verb = coop::net::kPlayerHitVerbAddDamage;
     p.damage = damage;
     return coop::player_hit::Deliver(static_cast<uint8_t>(ownerSlot), p);
+}
+
+bool DebugIgnitePuppet(void* flame, void* puppet, float fuel) {
+    if (!flame || !puppet) return false;
+    if (ue_wrap::reflection::ClassNameOf(flame) != L"flamethrower_C") {
+        UE_LOGW("player_damage: DebugIgnitePuppet caller is not flamethrower_C");
+        return false;
+    }
+    void* const fn = ue_wrap::reflection::FindDispatchFunctionCached(ue_wrap::reflection::ClassOf(puppet), L"ignite");
+    if (!fn) return false;
+    const int32_t off = ue_wrap::reflection::FindParamOffset(fn, L"fuel");
+    const int32_t size = ue_wrap::reflection::FunctionFrameSize(fn);
+    if (off < 0 || size <= 0 || off + static_cast<int32_t>(sizeof(fuel)) > size) return false;
+    std::vector<uint8_t> frame(static_cast<size_t>(size), 0);
+    std::memcpy(frame.data() + off, &fuel, sizeof(fuel));
+    ue_wrap::script_gate::Call c{};
+    c.object = puppet;
+    c.function = fn;
+    c.locals = frame.data();
+    c.callerObject = flame;
+    return DeliverIgnite(c);
 }
 
 }  // namespace coop::player_damage

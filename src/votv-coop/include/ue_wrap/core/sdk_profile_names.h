@@ -170,6 +170,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufo_joel_C",                 // and Joel over the radio tower
     L"superEgger_C",               // super egger
     L"firetank_C",                 // the graystank tank saucer's crate mints it: a plain APawn, a transform-only mirror
+    L"firetankDeploy_C",           // the Firetank's dropped box, which lands and mints it (graystank)
     L"fakeRadarWalker_C",          // the lantern prank's radar blips (three a prank), minted by propSpawner_editor_C
     L"ufoAlienDropper_C",          // the Halloween horde's saucer, minted by its alien summoner (coop/world/alien_dropper_sync)
     L"HoelUfo_C",                  // the super fog's "Thunder Wisp", minted by superFog_C

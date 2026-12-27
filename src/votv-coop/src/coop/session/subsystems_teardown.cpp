@@ -126,6 +126,8 @@
 #include "coop/interactables/upgrade_sync.h"
 #include "coop/interactables/turbine_sync.h"
 #include "coop/world/flood_sync.h"   // the basement flood, the host's
+#include "coop/creatures/firetank_sync.h"
+#include "coop/creatures/gray_sync.h"
 #include "coop/world/soltomia_sync.h"   // the garage Soltomia on every machine
 #include "coop/creatures/kerfur_dress_sync.h"   // an Omega's outfit and its pat
 #include "coop/creatures/creature_show_copy.h"  // the states held for unbound mirrors
@@ -348,6 +350,8 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::woodchipper_sync::OnDisconnect();
     coop::atv_host_sync::OnDisconnect();
     coop::flood_sync::OnDisconnect();
+    coop::firetank_sync::OnDisconnect();
+    coop::gray_sync::OnDisconnect();
     coop::generator_sync::OnDisconnect();
     coop::atv_spawn_ask::OnDisconnect();  // the asks' pace and tally
     coop::soltomia_sync::OnDisconnect();

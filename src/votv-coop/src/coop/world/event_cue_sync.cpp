@@ -36,6 +36,8 @@
 #include "coop/world/easter_sync.h"
 #include "coop/world/skele_chair_sync.h"
 #include "coop/creatures/wisp_zap_sync.h"
+#include "coop/creatures/firetank_sync.h"
+#include "coop/creatures/gray_sync.h"
 #include "coop/world/hill_roller_sync.h"
 #include "coop/world/story_trigger_sync.h"
 #include "coop/world/skullzone_sync.h"
@@ -319,6 +321,8 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::alien_prank_sync::OnCue(payload)) return;  // hillRoller and alienJump cutouts
     if (coop::skele_chair_sync::OnCue(payload)) return;  // the skeleton in the centre chair
     if (coop::wisp_zap_sync::OnCue(payload)) return;  // the Thunder Wisp's zap
+    if (coop::firetank_sync::OnCue(payload)) return;  // the Firetank's flame on every machine
+    if (coop::gray_sync::OnCue(payload)) return;  // the Grays' ATV lockout
     if (coop::hill_roller_sync::OnCue(payload)) return;  // the hill roller's rumble
     if (coop::story_trigger_sync::OnCue(payload)) return;  // the blood skeleton, a stepper, the Rozital ship
     if (coop::skullzone_sync::OnCue(payload)) return;  // the skull ritual's activation and portal
