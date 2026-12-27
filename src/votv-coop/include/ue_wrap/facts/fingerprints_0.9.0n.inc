@@ -44,6 +44,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"prop_tv2_c", L"openlink", L"prop_tv2_c.openlink", 0x2fa20bed3c21beebull, 0xeb173f96c9af89c2ull},
     {L"prop_c", L"awakeunfreeze", L"prop_c.awakeunfreeze", 0x6a2d5d90ab51fa2dull, 0x340a367b5c6079a3ull},
     {L"prop_micrepeater_c", L"actionoptionindex", L"prop_micrepeater_c.actionoptionindex", 0x5a7351a33bbf62a6ull, 0x27c42c83f594c030ull},
+    {L"prop_lamp_c", L"upd", L"prop_lamp_c.upd", 0x6a2d5d90ab51fa2dull, 0xe86984b41fb898cbull},
     {L"rufus_skeleton_animblueprint_c", L"blueprintupdateanimation", L"rufus_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0xf4ab9b5d37adac21ull},
     {L"shitduende_rigged_skeleton_animblueprint_c", L"blueprintupdateanimation", L"shitduende_rigged_skeleton_animblueprint_c.blueprintupdateanimation", 0x86ca63c8a831a98full, 0x13309a9ea9590d69ull},
     {L"skullzone_c", L"activate", L"skullzone_c.activate", 0x6a2d5d90ab51fa2dull, 0x5b7daeb472dd2e74ull},

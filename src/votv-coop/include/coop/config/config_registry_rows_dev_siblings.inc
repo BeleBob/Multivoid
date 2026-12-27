@@ -101,6 +101,8 @@
 #include "coop/config/config_registry_rows_dev_soltomia.inc"  // the garage Soltomia's red arms: their own file
 // The light and hot plate switch drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_switch.inc"
+// The oil lamp and TV remote switch arms' red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_oillamp.inc"
 // The custom picture drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_picture.inc"
 // The event cue drill and its red arm: their own file, one concept.
