@@ -535,7 +535,14 @@ set(VOTVCOOP_SOURCES
     src/coop/voice/voice_walls.cpp
     src/coop/voice/voice_playback.cpp
     src/coop/voice/radio_fx.cpp
+    src/coop/voice/radio_signal.cpp
     src/coop/voice/jam.cpp
+    src/coop/voice/walkie.cpp
+    src/coop/items/item_tables.cpp
+    src/coop/items/signal_module.cpp
+    src/coop/items/walkie_behind.cpp
+    src/coop/items/walkie_item.cpp
+    src/coop/items/walkie_rows.cpp
   src/coop/dev/floppy_selftest.cpp
     src/coop/input/clipboard.cpp
     src/coop/input/game_window_proc.cpp
@@ -732,6 +739,7 @@ set(VOTVCOOP_SOURCES
 include(${CMAKE_CURRENT_LIST_DIR}/sources_ui.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_UI_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_comms.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_DEV_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_cheats.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_CHEATS_SOURCES})
