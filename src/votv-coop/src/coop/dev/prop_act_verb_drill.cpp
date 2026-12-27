@@ -173,11 +173,11 @@ void Decode(const uint8_t* bytes, uint8_t len, uint8_t& flags, int32_t& value) {
     if (len >= 1 + sizeof(value)) std::memcpy(&value, bytes + 1, sizeof(value));
 }
 
-std::vector<std::pair<void*, int32_t>> g_swarmsSeen;   // each swarm by its address and object index
+std::vector<std::pair<void*, ue_wrap::reflection::SlotId>> g_swarmsSeen;   // each swarm by its address and slot
 int g_swarmsNear = 0;
 
 bool SwarmSeen(void* w) {
-    const std::pair<void*, int32_t> key{w, ue_wrap::reflection::InternalIndexOf(w)};
+    const std::pair<void*, ue_wrap::reflection::SlotId> key{w, ue_wrap::reflection::SlotOf(w)};
     for (const auto& k : g_swarmsSeen)
         if (k == key) return true;
     g_swarmsSeen.push_back(key);

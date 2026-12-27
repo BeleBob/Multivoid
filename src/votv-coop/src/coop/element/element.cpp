@@ -40,20 +40,22 @@ Element::Element(ElementType type) : m_type(type) {
 
 // Slot-validated actor read; see the header comment.
 void* Element::LiveActor() const {
-    return ue_wrap::reflection::IsLiveByIndex(m_actor, m_internalIdx) ? m_actor : nullptr;
+    return ue_wrap::reflection::IsLiveAt(m_actor, m_slot) ? m_actor : nullptr;
 }
 
 // Maintains the Registry's unified actor->eid reverse alongside the local
 // fields, so Registry::EidForActor stays consistent with the live binding.
 // Non-inline (vs the header) because it must reach the (incomplete-in-header)
 // Registry. Called at every bind/rebind/clear across all element types.
-void Element::SetActor(void* a, int32_t internalIdx) {
-    void* old = m_actor;
-    m_actor       = a;
-    m_internalIdx = internalIdx;
-    if (m_id != kInvalidId && old != a &&
+void Element::SetActor(void* a, ue_wrap::reflection::SlotId slot) {
+    void* const old = m_actor;
+    const int32_t oldSerial = m_slot.serial;
+    m_actor = a;
+    m_slot  = slot;
+    // A new actor at the old one's address differs by its serial alone.
+    if (m_id != kInvalidId && (old != a || oldSerial != m_slot.serial) &&
         !g_registryShuttingDown.load(std::memory_order_acquire)) {
-        Registry::Get().NoteActorRebind(m_id, old, a, internalIdx);
+        Registry::Get().NoteActorRebind(m_id, old, a, m_slot);
     }
 }
 
@@ -63,7 +65,7 @@ Element::~Element() {
     // already been torn down. The OS reclaims memory on process exit.
     if (g_registryShuttingDown.load(std::memory_order_acquire)) return;
     // Drop our actor from the unified reverse before releasing the id.
-    if (m_actor) Registry::Get().NoteActorRebind(m_id, m_actor, nullptr, -1);
+    if (m_actor) Registry::Get().NoteActorRebind(m_id, m_actor, nullptr, {});
     // Mirrors borrowed the id from the host's allocation space; releasing the
     // id back to the local free stack would corrupt it with foreign entries
     // over a long session. UnregisterMirror just clears m_byId[id].

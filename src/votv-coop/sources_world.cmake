@@ -66,6 +66,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/agrav_sync.cpp
     src/coop/world/ambient_births.cpp
     src/coop/world/ambient_fixture_sync.cpp
+    src/coop/world/murderfur_grave.cpp
     src/coop/world/world_actor_sync.cpp
     src/coop/world/world_actor_mirror.cpp
     src/coop/world/world_actor_fire.cpp
@@ -136,5 +137,6 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/bury/bury_use_wire.cpp
     src/coop/world/bury/bury_sync.cpp
     src/coop/world/bury/bury_wire.cpp
+    src/coop/world/sleep_events.cpp
     src/coop/dispatch/event_dispatch_bury.cpp
 )

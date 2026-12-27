@@ -55,6 +55,23 @@ std::string NarrowAscii(const std::wstring& w) {
     return s;
 }
 
+// A row asked to take the actor at the address it already has: its own actor, or another object born there after that one
+// died, which only the slot's serial tells apart. The other object becomes the row's actor unless another row has it.
+bool g_addressAlone = false;  // [dev] DebugSetAddressAlone
+bool TakeAtSameAddress(coop::element::Element& row, void* actor, coop::element::ElementId eid) {
+    if (g_addressAlone) return true;
+    if (row.HoldsLive(actor)) return true;
+    const coop::element::ElementId prior = coop::element::Registry::Get().EidForActor(actor);
+    const coop::element::Element*  other = prior != eid ? coop::element::Registry::Get().Get(prior) : nullptr;
+    if (other && !other->IsBeingDeleted()) {
+        UE_LOGW("sync::TakeAtSameAddress: eid=%u names actor=%p, another object at its old actor's address, and eid=%u has it "
+                "-- refused", static_cast<unsigned>(eid), actor, static_cast<unsigned>(prior));
+        return false;
+    }
+    row.SetActor(actor, R::SlotOf(actor));
+    return true;
+}
+
 // The single-owner bind decision for a "simple" wire mirror (NPC / WorldActor / Building) --
 // no morph re-skin, no kerfur held-pose notify (those are prop-only). A non-empty `key`
 // is stored as the Element's name, as a Prop stores its key.
@@ -67,7 +84,7 @@ bool CreateOrAdoptSimpleMirror(coop::element::MirrorManager<T>& mgr,
                                const std::wstring& key = std::wstring()) {
     if (!actor) return false;
     if (auto* existing = coop::element::Registry::Get().Get(eid)) {
-        return existing->GetActor() == actor;  // ADOPT idempotent (true) / REJECT divergent (false)
+        return existing->GetActor() == actor && TakeAtSameAddress(*existing, actor, eid);  // ADOPT (true) / REJECT (false)
     }
     const int ownerSlot =
         (senderSlot >= 0 && senderSlot < static_cast<int>(coop::players::kMaxPeers))
@@ -75,12 +92,14 @@ bool CreateOrAdoptSimpleMirror(coop::element::MirrorManager<T>& mgr,
     auto mirror = std::make_unique<T>();
     if (!key.empty()) mirror->SetName(NarrowAscii(key));
     if (!cls.empty()) mirror->SetTypeName(NarrowAscii(cls));
-    mirror->SetActor(actor, R::InternalIndexOf(actor));
+    mirror->SetActor(actor, R::SlotOf(actor));
     return coop::element::MirrorInstallAccess::Install(mgr, eid, std::move(mirror), ownerSlot);
 }
 }  // namespace
 
 namespace coop::element {
+
+void DebugSetAddressAlone(bool on) { g_addressAlone = on; }
 
 void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
                              const std::wstring& key, const std::wstring& cls,
@@ -91,7 +110,10 @@ void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
     // (eid, actor). Short-circuit before Install so the manager's duplicate path does not warn
     // once per entity.
     if (auto* existing = coop::element::Registry::Get().Get(eid)) {
-        if (existing->GetActor() == actor) return;  // ADOPT: idempotent no-op
+        if (existing->GetActor() == actor) {
+            TakeAtSameAddress(*existing, actor, eid);
+            return;
+        }
         // THE SINGLE REBIND ENTRY POINT. Re-skin eid onto the new rendering (pile-A -> clump ->
         // pile-B). HEAD keeps the existing live actor, a different live actor for the same eid
         // being a conflict to reject; the morph LEGITIMATELY swaps the actor, the old one being
@@ -102,7 +124,7 @@ void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
         // maintained by NoteActorRebind) stays consistent. Only the morph callers pass true.
         if (morph) {
             if (existing->IsMirror()) {
-                existing->SetActor(actor, R::InternalIndexOf(actor));
+                existing->SetActor(actor, R::SlotOf(actor));
                 // Keep the client kerfur held-pose map consistent if this is a kerfur mirror
                 // (self-filters on class -- a no-op for chipPile and clump).
                 coop::kerfur_entity::NotifyKerfurPropMirrorBound(actor, eid);
@@ -134,8 +156,8 @@ void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
                 return;
             }
             void* old = existing->GetActor();
-            const bool oldLive = old && R::IsLiveByIndex(old, existing->GetInternalIdx());
-            existing->SetActor(actor, R::InternalIndexOf(actor));
+            const bool oldLive = old && existing->HoldsLive(old);
+            existing->SetActor(actor, R::SlotOf(actor));
             coop::kerfur_entity::NotifyKerfurPropMirrorBound(actor, eid);
             UE_LOGW("sync::CreateOrAdoptPropMirror: eid=%u HOST RE-ASSERT rebound row -> actor=%p key='%ls' "
                     "cls='%ls' (prior actor=%p was %s -- churn/recycle smear healed; displaced actor not "
@@ -171,7 +193,7 @@ void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
         if (prior != coop::element::kInvalidId && prior != eid) {
             Element* pe = Registry::Get().Get(prior);
             if (pe && !pe->IsBeingDeleted() && pe->GetActor() == actor &&
-                R::IsLiveByIndex(actor, pe->GetInternalIdx())) {
+                pe->HoldsLive(actor)) {
                 if (pe->IsMirror()) {
                     UE_LOGW("sync::CreateOrAdoptPropMirror: eid=%u names actor=%p already MIRRORED under "
                             "eid=%u key='%ls' cls='%ls' -- 1:1 invariant REFUSES the second row",
@@ -216,7 +238,7 @@ void CreateOrAdoptPropMirror(coop::element::ElementId eid, void* actor,
     auto mirror = std::make_unique<coop::element::Prop>();
     if (!key.empty()) mirror->SetName(NarrowAscii(key));
     if (!cls.empty()) mirror->SetTypeName(NarrowAscii(cls));
-    mirror->SetActor(actor, R::InternalIndexOf(actor));
+    mirror->SetActor(actor, R::SlotOf(actor));
     if (MirrorInstallAccess::Install(PropMirrors(), eid, std::move(mirror), ownerSlot)) {
         UE_LOGI("sync::CreateOrAdoptPropMirror: eid=%u bound to actor=%p "
                 "key='%ls' cls='%ls' ownerSlot=%d",

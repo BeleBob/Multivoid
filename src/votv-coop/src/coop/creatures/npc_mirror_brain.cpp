@@ -6,18 +6,22 @@
 
 #include "coop/config/config.h"
 #include "coop/config/config_registry.h"
-#include "coop/dev/show_red.h"  // [dev] the drill's red arm
+#include "coop/dev/murderfur_red.h"  // [dev] the murder kerfur drill's red arm
+#include "coop/dev/omega_red.h"      // [dev] the red arms of the kerfur Omega's copy
+#include "coop/dev/show_red.h"       // [dev] the drill's red arm
 #include "coop/element/death_seam.h"
 #include "coop/element/element.h"
 #include "coop/element/registry.h"
 #include "coop/net/net_clock.h"
 #include "npc_mirror_families.h"  // src-local: the families' rows and the lookups over them
+#include "npc_mirror_omega.h"     // src-local: SetUp, which names the kerfur Omega's rows
 
 #include "ue_wrap/core/hot_path_guard.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/obj_keyed_cache.h"
 #include "ue_wrap/core/reflection.h"
 #include "ue_wrap/core/script_gate.h"
+#include "ue_wrap/core/sdk_profile.h"
 #include "ue_wrap/facts/function_row.h"
 
 #include <cstddef>
@@ -35,14 +39,11 @@ namespace EL = coop::element;
 
 // ---- The mark ----
 
-// A fixed open-addressed table, linear probing, no tombstones (a removal shifts the chain back). A slot's `index` is
-// the actor's object index (-1 empty) and `serial` the slot's serial when it was marked. A mark of a dead world matches
-// nothing, its slot holding another serial, so no world change empties the table: a live mirror stays marked.
+// A fixed open-addressed table, linear probing, no tombstones (a removal shifts the chain back). A mark is the actor's
+// SlotId (index -1 empty). A mark of a dead world matches nothing, its slot holding another serial, so no world change
+// empties the table: a live mirror stays marked.
 constexpr size_t kMarkSlots = 512;  // a power of two: Home takes the hash's top nine bits
-struct Mark {
-    int32_t index  = -1;
-    int32_t serial = 0;
-};
+using Mark = R::SlotId;
 Mark g_marks[kMarkSlots];
 
 size_t Home(int32_t index) { return (static_cast<uint32_t>(index) * 2654435761u) >> 23; }
@@ -56,22 +57,22 @@ Mark* Find(int32_t index) {
     size_t i = Home(index);
     for (size_t n = 0; n < kMarkSlots; ++n, i = (i + 1) & (kMarkSlots - 1)) {
         if (g_marks[i].index == index) return &g_marks[i];
-        if (g_marks[i].index < 0) return nullptr;
+        if (!g_marks[i].Valid()) return nullptr;
     }
     return nullptr;
 }
 
 // False when every slot holds another actor.
-bool Insert(int32_t index, int32_t serial) {
-    size_t i = Home(index);
+bool Insert(R::SlotId slot) {
+    size_t i = Home(slot.index);
     for (size_t n = 0; n < kMarkSlots; ++n, i = (i + 1) & (kMarkSlots - 1)) {
         Mark& m = g_marks[i];
-        if (m.index == index) {  // a recycled slot's old mark
-            m.serial = serial;
+        if (m.index == slot.index) {  // a recycled slot's old mark
+            m = slot;
             return true;
         }
-        if (m.index < 0) {
-            m = Mark{index, serial};
+        if (!m.Valid()) {
+            m = slot;
             return true;
         }
     }
@@ -84,7 +85,7 @@ void EraseAt(size_t hole) {
     size_t j = hole;
     for (size_t n = 1; n < kMarkSlots; ++n) {
         j = (j + 1) & kMask;
-        if (g_marks[j].index < 0) break;
+        if (!g_marks[j].Valid()) break;
         const size_t home = Home(g_marks[j].index);
         if (((j - home) & kMask) >= ((j - hole) & kMask)) {
             g_marks[hole] = g_marks[j];
@@ -99,9 +100,9 @@ void DropStale() {
     Mark live[kMarkSlots];
     size_t kept = 0;
     for (const Mark& m : g_marks)
-        if (m.index >= 0 && R::SlotSerial(m.index) == m.serial) live[kept++] = m;
+        if (m.Valid() && R::IsSlotStill(R::ObjectAt(m.index), m)) live[kept++] = m;
     ClearMarks();
-    for (size_t i = 0; i < kept; ++i) Insert(live[i].index, live[i].serial);
+    for (size_t i = 0; i < kept; ++i) Insert(live[i]);
 }
 
 // ---- The watches ----
@@ -184,12 +185,12 @@ HostRunListener    g_showBegin = nullptr;
 HostRunEndListener g_showEnd = nullptr;
 BirthWaitsFn       g_birthWaits = nullptr;
 
-// A host's own creature that has an Npc element, or will once the drain enrols its birth: the ones whose copies
-// stand on the guests.
+// A host's own creature that has its element, or will once the drain enrols its birth: the ones whose copies stand on
+// the guests.
 bool IsHostCreature(void* actor) {
     EL::Registry& registry = EL::Registry::Get();
     EL::Element* const el = registry.Get(registry.EidForActor(actor));
-    if (el) return el->GetType() == EL::ElementType::Npc && !el->IsMirror();
+    if (el) return !el->IsMirror() && CarriesFamily(*el);
     return g_birthWaits && g_birthWaits(actor);
 }
 
@@ -255,6 +256,13 @@ sg::Verdict OnGraphPre(const sg::Call& call) {
     const int32_t entry = EntryOf(g_watches[row], call);
     if (t_pass.open && PassTakes(call.object, entry, call.locals)) return sg::Verdict::Run;
     if (Allowed(kFamilies[row], entry)) return sg::Verdict::Run;
+    // [dev] murderfur_red=brain: the murder kerfur's copy keeps its brain.
+    if (coop::dev::murderfur_red::Is(coop::dev::murderfur_red::Red::Brain) &&
+        std::wcscmp(kFamilies[row].cls, ue_wrap::profile::name::PropClass_MurderKerfur) == 0)
+        return sg::Verdict::Run;
+    // [dev] omega_red=row: the kerfur Omega's copy runs its graph.
+    if (coop::dev::omega_red::RowOff() && kFamilies[row].setUp == &coop::npc_mirror_omega::SetUp)
+        return sg::Verdict::Run;
     NoteRefused(row, entry);
     if (g_refusedListener) g_refusedListener(call.object, entry);
     return sg::Verdict::Cancel;
@@ -276,7 +284,7 @@ bool g_notLiveSaid = false;                         // a mirror that was not liv
 // An Npc mirror's end, after the engine's own: its mark goes by the record's own slot and serial.
 void OnNpcEnd(const EL::death_seam::Death& death) {
     UE_ASSERT_GAME_THREAD("npc_mirror_brain::OnNpcEnd");
-    if (death.mirror) UnmarkMirror(death.actorIndex, death.actorSerial);
+    if (death.mirror) UnmarkMirror(death.slot);
 }
 
 // The watches of the families `cls` is or derives from must be live by the time a mirror is born: a Declared watch is
@@ -363,39 +371,44 @@ void MarkMirror(void* actor) {
         }
         return;
     }
-    const int32_t index = R::InternalIndexOf(actor);
-    const int32_t serial = index >= 0 ? R::AllocateSlotSerial(index) : 0;
-    if (serial == 0) {
+    const R::SlotId slot = R::SlotOf(actor);
+    if (slot.serial == 0) {
         UE_LOGW("npc_mirror_brain: %ls mirror not marked -- its slot gave no serial; its Blueprint runs",
                 R::ClassNameOf(actor).c_str());
         return;
     }
-    if (Insert(index, serial)) return;
+    if (Insert(slot)) return;
     DropStale();
-    if (Insert(index, serial)) return;
+    if (Insert(slot)) return;
     UE_LOGW("npc_mirror_brain: %ls mirror not marked -- the table is full; its Blueprint runs",
             R::ClassNameOf(actor).c_str());
 }
 
 bool IsMarkedMirror(void* obj) {
     if (!obj) return false;
-    const int32_t index = R::InternalIndexOf(obj);
-    const Mark* m = Find(index);
-    return m && R::SlotSerial(index) == m->serial;
+    const Mark* m = Find(R::SlotIndexOf(obj));
+    return m && R::IsSlotStill(obj, *m);
 }
 
-void UnmarkMirror(int32_t index, int32_t serial) {
+void UnmarkMirror(R::SlotId slot) {
     UE_ASSERT_GAME_THREAD("npc_mirror_brain::UnmarkMirror");
-    Mark* m = Find(index);
-    if (m && m->serial == serial) EraseAt(static_cast<size_t>(m - g_marks));
+    Mark* m = Find(slot.index);
+    if (m && *m == slot) EraseAt(static_cast<size_t>(m - g_marks));
 }
 
-bool MarkStands(int32_t index, int32_t serial) {
-    const Mark* m = Find(index);
-    return m && m->serial == serial;
+bool MarkStands(R::SlotId slot) {
+    const Mark* m = Find(slot.index);
+    return m && *m == slot;
 }
 
 bool IsParkedClass(void* cls) { return ParkedFamilyOf(cls) != nullptr; }
+
+bool CarriesFamily(const EL::Element& el) {
+    if (el.GetType() == EL::ElementType::Npc) return true;
+    if (el.GetType() != EL::ElementType::Prop) return false;
+    void* const actor = el.GetActor();
+    return actor && R::IsSlotStill(actor, el.Slot()) && IsParkedClass(R::ClassOf(actor));
+}
 
 void PrepareBirth(void* actor) {
     UE_ASSERT_GAME_THREAD("npc_mirror_brain::PrepareBirth");
@@ -416,6 +429,13 @@ void SetUpPresentation(void* actor, Origin origin) {
         if (all) ++g_setUps[family - kFamilies];
     }
     UE_LOGI("npc_mirror_brain: %ls mirror brain off, presentation %s", R::ClassNameOf(actor).c_str(), presentation);
+}
+
+void EndPresentation(void* actor) {
+    UE_ASSERT_GAME_THREAD("npc_mirror_brain::EndPresentation");
+    if (!actor || !R::IsLive(actor) || !IsMarkedMirror(actor)) return;
+    const Family* const family = ParkedFamilyOf(R::ClassOf(actor));
+    if (family && family->onEnd) family->onEnd(actor);
 }
 
 uint32_t RefusedRuns(const wchar_t* className) {

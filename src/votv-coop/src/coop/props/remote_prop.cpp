@@ -27,6 +27,8 @@
 #include "coop/player/players_registry.h"
 #include "coop/props/container_act_host.h"  // overlap::OnBound: an overlap put waits for a prop's bind
 #include "coop/props/pile_look.h"
+#include "coop/creatures/family_prop.h"  // Bound: a creature on the prop lanes gets its copy's set-up at its bind
+#include "coop/creatures/kerfur_held.h"  // OnPropBound: a kerfur copy waits for the prop it holds
 #include "coop/creatures/walker_state_client.h"  // OnBound: a walker copy bound after the host sent its state takes the state here
 #include "coop/props/prop_act_state.h"  // Retry: a state family copy bound after the host sent its state
 #include "coop/props/rdrone_sync.h"  // OnBound: a remote drone copy bound after the host sent its state takes it here
@@ -557,10 +559,11 @@ void RegisterPropMirror(coop::element::ElementId eid,
     // bind took: the create path can refuse one (a steal across rows, a 1:1 conflict, the host
     // authority wall), and then `actor` is not this eid's and must not wear its look.
     auto* row = coop::element::Registry::Get().Get(eid);
-    if (row && row->GetActor() == actor) {
+    if (row && row->HoldsLive(actor)) {
         coop::pile_look::OnBound(static_cast<uint32_t>(eid), actor);
         coop::roll_bound::OnBound(static_cast<uint32_t>(eid), actor);  // a guest's lay under way learns its dropped roll's id
         coop::drive_payload_sync::OnBound(static_cast<uint32_t>(eid), actor, senderSlot);  // a data drive's row, by its author
+        coop::family_prop::Bound(eid, actor);  // the brain-off copy's set-up; no-op for every other prop
         coop::walker_state_client::OnBound(actor, key);  // a walker copy takes the host's held pose and hunt
         coop::wire_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a wire switch's held state, a part's look, a wire's end
         coop::prop_act_state::Retry(actor, static_cast<uint32_t>(eid));  // a state family copy takes the state held for it
@@ -571,6 +574,7 @@ void RegisterPropMirror(coop::element::ElementId eid,
         coop::bucket_sync::OnBound(static_cast<uint32_t>(eid), actor);  // a bucket or bag copy takes the row the host sent before it was here
         coop::dingus_sync::OnBound(actor, key);  // a dingus copy under a found key goes quiet at its bind, on every role
         coop::bury_client::OnPropBound(static_cast<uint32_t>(eid), actor);  // a grab mound parked for this prop buries it, once
+        coop::kerfur_held::OnPropBound(static_cast<uint32_t>(eid), actor);  // a kerfur copy that waits for it holds it
         coop::element::bind_wait::OnBound(static_cast<uint32_t>(eid));  // messages held for this eid replay at the next Pump
         coop::props::container_act_host::overlap::OnBound(actor);  // an overlap put that waited for this prop's id is judged at the next tick
         coop::atv_drill_events::NoteMirrorBound(cls, actor);  // [dev] the ATV drill's arrival of a host-spawned battery; one compare with the row off
@@ -631,9 +635,9 @@ void* ResolveLiveActorByEid(uint32_t eid) {
     coop::element::Element* e = coop::element::Registry::Get().Get(eid);
     if (!e) return nullptr;
     void* actor = e->GetActor();
-    // IsLiveByIndex, not IsLive: the actor is engine-owned and unrooted, so a GC pass since the
+    // IsLiveAt, not IsLive: the actor is engine-owned and unrooted, so a GC pass since the
     // pose was queued may have freed it; only the cached GUObjectArray slot is read.
-    return (actor && R::IsLiveByIndex(actor, e->GetInternalIdx())) ? actor : nullptr;
+    return (actor && e->HoldsLive(actor)) ? actor : nullptr;
 }
 
 void EndAnyHoldOn(void* actor) {
@@ -696,9 +700,9 @@ void ForceRelease() {
             continue;
         }
         // A prop or a printed object goes back to physics and persists; a clump mirror is destroyed (transient, and its
-        // holder's death-watch is gone). IsLiveByIndex: on the quit-to-menu path the world is dying
+        // holder's death-watch is gone). IsLiveAt: on the quit-to-menu path the world is dying
         // and a recycled slot passes plain IsLive, landing the physics call on a foreign occupant.
-        if (R::IsLiveByIndex(d.actor, d.actorIdx)) {
+        if (R::IsLiveAt(d.actor, d.actorIdx)) {
             if (StaysWhenHolderLeaves(d)) {
                 GiveBackAtEnd(d, d.actor, s, /*simulate=*/true);
             } else {
@@ -732,7 +736,7 @@ void EndLeaversDrive(int peerSlot) {
         UE_LOGI("remote_prop: peer slot %d disconnected -- retired the held trash mirror eid=%u", peerSlot, d.lastEid);
         return;
     }
-    const bool live = R::IsLiveByIndex(d.actor, d.actorIdx);
+    const bool live = R::IsLiveAt(d.actor, d.actorIdx);
     if (live && StaysWhenHolderLeaves(d)) {
         // A world prop goes back to physics and persists; by-index, for the recycled-slot hazard
         // above.

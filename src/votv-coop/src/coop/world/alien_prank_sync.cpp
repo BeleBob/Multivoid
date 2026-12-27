@@ -90,7 +90,7 @@ bool IsClient() { N::Session* s = Running(); return s && s->role() == N::Role::C
 
 // HOST: the spawners the engine announced and this lane has not sent yet. The index names a class as it gets its first
 // instance, before that instance's own birth is reported.
-struct Born { void* obj; int32_t index; bool isJump; };
+struct Born { void* obj; R::SlotId index; bool isJump; };
 void* g_cls[2] = {};  // hillRollerSpawner_C, alienJump_C
 bool g_listening = false;
 std::vector<Born> g_born;
@@ -103,9 +103,9 @@ void OnClassGone(void*, void* cls) {
     for (void*& c : g_cls)
         if (c == cls) c = nullptr;
 }
-void OnCreated(void*, void* obj, void* cls, int32_t index) {
+void OnCreated(void*, void* obj, void* cls, int32_t) {
     if (!cls || (cls != g_cls[0] && cls != g_cls[1]) || !IsHost()) return;
-    g_born.push_back({obj, index, cls == g_cls[1]});
+    g_born.push_back({obj, R::SlotOf(obj), cls == g_cls[1]});
 }
 
 bool Near(const ue_wrap::FVector& a, const ue_wrap::FVector& b) {
@@ -182,13 +182,13 @@ void SendBorn(N::Session& s) {
     std::vector<Born> born;
     born.swap(g_born);
     for (const Born& b : born) {
-        if (!R::IsLiveByIndex(b.obj, b.index)) continue;
-        if (R::SlotFlags(b.index) & R::slot_flags::NotYetReadable) {
+        if (!R::IsLiveAt(b.obj, b.index)) continue;
+        if (R::SlotFlags(b.index.index) & R::slot_flags::NotYetReadable) {
             g_born.push_back(b);
             continue;
         }
         ue_wrap::FVector at{};
-        if (!s.connected() || !WI::IsTakeable(b.obj, b.index, true, ue_wrap::world_identity::CurrentWorld()) ||
+        if (!s.connected() || !WI::IsTakeable(b.obj, b.index.index, true, ue_wrap::world_identity::CurrentWorld()) ||
             !E::TryGetActorLocation(b.obj, at))
             continue;
         ue_wrap::FRotator rot{};

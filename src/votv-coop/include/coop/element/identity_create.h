@@ -8,7 +8,7 @@
 // dedup ladder / the OnConvert morph hand-off. That smear is the mirror-identity-
 // race class (D1/D2); CreateOrAdopt is where it converges.
 //
-// Game-thread: touches engine reflection (InternalIndexOf) + the kerfur held-pose
+// Game-thread: touches engine reflection (SlotOf) + the kerfur held-pose
 // notify. The registry / manager ops are mutex-guarded internally.
 
 #pragma once
@@ -58,5 +58,9 @@ bool CreateOrAdoptWorldActorMirror(coop::element::ElementId eid, void* actor,
 // contract as the NPC funnel; the Element carries `key` as its name and `cls` as its type name.
 bool CreateOrAdoptBuildingMirror(coop::element::ElementId eid, void* actor, const std::wstring& key,
                                  const std::wstring& cls, int senderSlot);
+
+// The red of coop/dev/slot_reuse_drill: while on, a row asked to take the actor at its old address compares the address
+// alone and leaves the row as it is. Off by default. Game thread.
+void DebugSetAddressAlone(bool on);
 
 }  // namespace coop::element

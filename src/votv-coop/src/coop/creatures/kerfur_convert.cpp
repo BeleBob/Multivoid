@@ -10,6 +10,7 @@
 #include "coop/creatures/kerfur_convert_host.h"    // the converge and the request execution
 #include "coop/creatures/kerfur_entity.h"          // the resolved classes, ReleaseKerfurForEid
 #include "coop/creatures/kerfur_form_assembler.h"  // HasCapturedForm
+#include "coop/creatures/kerfur_inline_turn_on.h"  // the boxes whose own actionOptionIndex is the turn-on
 #include "coop/element/registry.h"
 #include "coop/net/protocol.h"
 #include "coop/net/session.h"
@@ -56,53 +57,34 @@ int32_t g_killOff          = -1;  // kerfurOmega_C::kill bool (the BP's own turn
 // The base verb declarers, whose signatures the install checks. dropKerfurProp is overridden by the
 // collar variants; the host runs the most-derived declarer, looked up on the target's own class.
 void* g_dropPropFnBase     = nullptr;  // kerfurOmega_C::dropKerfurProp
-void* g_spawnKerfuroFn     = nullptr;  // prop_kerfurOmega_C::spawnKerfuro (sole declarer)
 
-// This lane's gate watches on the two verbs; the form assembler keeps its own on the same names.
+// This lane's gate watches on the verbs; the form assembler keeps its own on the same ones.
 constexpr const wchar_t* kTurnOffVerb = L"dropKerfurProp";
 constexpr const wchar_t* kTurnOnVerb  = L"spawnKerfuro";
 UE_FACT_FN(kRowDropKerfurProp, "kerfur_convert", nullptr, L"dropKerfurProp", AnyClass);
 UE_FACT_FN(kRowSpawnKerfuro, "kerfur_convert", nullptr, L"spawnKerfuro", AnyClass);
 constexpr int kWatchTurnOff = 0x4B430001;  // 'KC' 1
-// The gamer Omega's prop and the custom-colour Omega's (prop_kerfurOmega_col_gamer_C, prop_kerfurOmega_col_C) turn on
-// in their own actionOptionIndex: action 8 spawns the Omega itself, with the prop's Type and sentient (and the colour's
-// hsv), and never calls spawnKerfuro, so this lane never saw it -- the host's Omega reached no client, and a client's
-// turned on on its screen alone (VOTV-MP/Multivoid#185). In a session that action is refused and spawnKerfuro called
-// in its place, with the prop's spawnKerfur (which these props leave empty) set to its Omega, so it converts as every
-// other kerfur does; the host's return writes the prop's fields on the new Omega, as the prop's body does.
-UE_FACT_FN(kRowActionOptionIndex, "kerfur_convert", nullptr, L"actionOptionIndex", AnyClass);
-constexpr int kWatchGamerUse = 0x4B430003;  // 'KC' 3
-constexpr uint8_t kActionTurnOn = 8;        // the interaction actions' turn-on, as the props' graphs compare it
-struct InlineTurnOn {
-    const wchar_t* prop;
-    const wchar_t* npc;
-    bool hsv;           // the colour's: the Omega's hsv, painted by its SetStyle
-    void* propClass;
-    void* npcClass;
-};
-InlineTurnOn g_inline[] = {
-    {L"prop_kerfurOmega_col_gamer_C", L"kerfurOmega_col_gamer_C", false, nullptr, nullptr},
-    {L"prop_kerfurOmega_col_C", L"kerfurOmega_col_C", true, nullptr, nullptr},
-};
-void* g_gamerNpcClass = nullptr;   // the gamer Omega, whose copies PaintGamerCopies paints
 constexpr int kWatchTurnOn  = 0x4B430002;
+constexpr int kWatchInlineOn = 0x4B430003;  // the turn-on a box makes in its own actionOptionIndex
+void* g_gamerNpcClass = nullptr;   // the gamer Omega, whose copies PaintGamerCopies paints
 
 // ---- the verb, on a client: refused, and asked of the host ----------------------------------
 
-// A client never converts: the host owns which form a kerfur has. The player's own press reaches
-// the verb from the kerfur's own graph (the radial menu's turn_off, the prop's E-press), and a drill
-// standing in for it through ProcessEvent with no calling frame; both are asked of the host. Another
-// actor's graph -- the gray event, the UFO dropper -- is refused without a request: the host's copy of
-// that event converts the host's kerfur. Game thread.
+// A client never converts: the host owns which form a kerfur has. The player's own press is asked of the
+// host; any other call -- the gray event, the UFO dropper -- is refused without a request, the host's copy
+// of that event converting the host's kerfur. `press` says which the call is: for dropKerfurProp and
+// spawnKerfuro the player's press reaches them from the kerfur's own graph, or from a drill through
+// ProcessEvent with no calling frame; an inline turn-on is entered by the player's graph or a remote's, so
+// there the `player` it is handed tells. Game thread.
 bool g_saidEventRefusal = false;
+bool g_saidUnreadable = false;
 
-void RefuseOnClient(coop::net::Session* s, const sg::Call& c, bool toProp) {
+void RefuseOnClient(coop::net::Session* s, const sg::Call& c, bool toProp, bool press) {
     const char* what = toProp ? "turn_off" : "turn-on";
-    const bool press = !c.callerObject || c.callerObject == c.object;
     if (!press) {
         if (!g_saidEventRefusal) {
             g_saidEventRefusal = true;
-            const std::wstring caller = R::ClassNameOf(c.callerObject);
+            const std::wstring caller = c.callerObject ? R::ClassNameOf(c.callerObject) : std::wstring(L"no caller");
             UE_LOGI("kerfur_convert[client]: %s from %ls's graph refused -- the host's own copy of it converts "
                     "the host's kerfur (said once per session)", what, caller.c_str());
         }
@@ -132,7 +114,7 @@ void RefuseOnClient(coop::net::Session* s, const sg::Call& c, bool toProp) {
 // skips its return, and the entry it leaves is replaced by the next verb on that object. Game thread.
 struct OpenVerb {
     void*         object;
-    int32_t       idx;
+    R::SlotId       idx;
     void*         function;
     EL::ElementId eid;
     bool          toProp;
@@ -140,86 +122,39 @@ struct OpenVerb {
 };
 std::vector<OpenVerb> g_open;
 
-// The inline turn-on `actor` is the prop of, or null.
-const InlineTurnOn* InlineOf(void* actor) {
-    void* const cls = actor ? R::ClassOf(actor) : nullptr;
-    for (const InlineTurnOn& k : g_inline)
-        if (cls && k.propClass && k.npcClass && cls == k.propClass) return &k;
-    return nullptr;
-}
-
-// The prop's spawnKerfur set to its Omega, which spawnKerfuro spawns. False when it cannot be.
-bool PointInlineSpawn(void* prop, const InlineTurnOn& k) {
-    const int32_t off = R::FindPropertyOffset(R::ClassOf(prop), L"spawnKerfur");
-    if (off < 0) return false;
-    *reinterpret_cast<void**>(static_cast<char*>(prop) + off) = k.npcClass;
-    return true;
-}
-
-// The host's turn-on of such a prop: the prop's Type, sentient and hsv, for its return to write on the new Omega.
-struct InlineCarry {
-    void* prop = nullptr;
-    const InlineTurnOn* kind = nullptr;
-    int32_t type = 0;
-    uint8_t sentient = 0;
-    ue_wrap::FVector hsv{};
-};
-InlineCarry g_carry;
-
-std::vector<void*> NpcsOf(void* cls) {
-    std::vector<void*> out;
-    if (cls)
-        ue_wrap::object_index::ForEachInstance(cls, [](void* ctx, void* obj, int32_t) {
-            if (obj && R::IsLive(obj) && !R::NameStartsWith(R::NameOf(obj), L"Default__"))
-                static_cast<std::vector<void*>*>(ctx)->push_back(obj);
-        }, &out);
-    return out;
-}
-std::vector<void*> GamerNpcs() { return NpcsOf(g_gamerNpcClass); }
-
-template <class T>
-T Field(void* obj, const wchar_t* name, T dflt) {
-    const int32_t off = obj ? R::FindPropertyOffset(R::ClassOf(obj), name) : -1;
-    return off >= 0 ? *reinterpret_cast<const T*>(static_cast<const char*>(obj) + off) : dflt;
-}
-template <class T>
-void SetField(void* obj, const wchar_t* name, T v) {
-    const int32_t off = obj ? R::FindPropertyOffset(R::ClassOf(obj), name) : -1;
-    if (off >= 0) *reinterpret_cast<T*>(static_cast<char*>(obj) + off) = v;
-}
-
-// Such a prop's action 8 in a session: refused, and spawnKerfuro run on the prop instead, whose watch below asks the
-// host (a client) or converts it (the host). Any other action, and a solo game, run the game's own.
-sg::Verdict OnGamerUsePre(const sg::Call& c) {
-    auto* s = LoadSession();
-    const InlineTurnOn* const k = InlineOf(c.object);
-    if (!s || !s->running() || !k) return sg::Verdict::Run;
-    const int32_t off = c.locals ? R::FindParamOffset(c.function, L"action") : -1;
-    if (off < 0 || c.locals[off] != kActionTurnOn) return sg::Verdict::Run;
-    if (!PointInlineSpawn(c.object, *k) || !g_spawnKerfuroFn) return sg::Verdict::Run;
-    ue_wrap::ParamFrame f(g_spawnKerfuroFn);
-    const bool ran = f.valid() && ue_wrap::Call(c.object, f);
-    UE_LOGI("kerfur_convert: %ls's own turn-on on %p is run as spawnKerfuro (ran=%d)", k->prop, c.object, ran ? 1 : 0);
-    return sg::Verdict::Cancel;
+// An inline body whose `action` does not read: a client cannot tell it from a turn-on, so it is refused and
+// not asked; the host runs it. Said once a session.
+sg::Verdict Unreadable(bool client) {
+    if (!g_saidUnreadable) {
+        g_saidUnreadable = true;
+        if (client) {
+            UE_LOGW("kerfur_convert[client]: a kerfur box's actionOptionIndex has no readable action -- refused and "
+                    "not asked (said once per session)");
+        } else {
+            UE_LOGE("kerfur_convert: a kerfur box's actionOptionIndex has no readable action -- run unwatched, a "
+                    "turn-on by it would not converge (said once per session)");
+        }
+    }
+    return client ? sg::Verdict::Cancel : sg::Verdict::Run;
 }
 
 sg::Verdict OnVerbPre(const sg::Call& c) {
     auto* s = LoadSession();
     if (!s || !s->running()) return sg::Verdict::Run;
     const bool toProp = (c.tag == kWatchTurnOff);
-    if (s->role() == coop::net::Role::Client) {
-        RefuseOnClient(s, c, toProp);
+    const bool client = s->role() == coop::net::Role::Client;
+    bool press = !c.callerObject || c.callerObject == c.object;
+    if (c.tag == kWatchInlineOn) {
+        const auto call = coop::kerfur_inline_turn_on::Read(c);
+        if (call.kind == coop::kerfur_inline_turn_on::Kind::OtherAction) return sg::Verdict::Run;
+        if (call.kind == coop::kerfur_inline_turn_on::Kind::Unreadable) return Unreadable(client);
+        press = call.ownPress;
+    }
+    if (client) {
+        RefuseOnClient(s, c, toProp, press);
         return sg::Verdict::Cancel;
     }
-    if (const InlineTurnOn* k = toProp ? nullptr : InlineOf(c.object)) {   // a request runs spawnKerfuro straight
-        PointInlineSpawn(c.object, *k);
-        g_carry.prop = c.object;
-        g_carry.kind = k;
-        g_carry.type = Field<int32_t>(c.object, L"Type", 0);
-        g_carry.sentient = Field<uint8_t>(c.object, L"sentient", 0);
-        g_carry.hsv = Field<ue_wrap::FVector>(c.object, L"hsv", ue_wrap::FVector{});
-    }
-    const OpenVerb entry{c.object, R::InternalIndexOf(c.object), c.function,
+    const OpenVerb entry{c.object, R::SlotOf(c.object), c.function,
                          EL::Registry::Get().EidForActor(c.object), toProp,
                          coop::kerfur_convert_host::RequestSlotFor(c.object)};
     for (OpenVerb& o : g_open) {
@@ -232,24 +167,15 @@ sg::Verdict OnVerbPre(const sg::Call& c) {
 void OnVerbPost(const sg::Call& c) {
     auto* s = LoadSession();
     if (!s || s->role() != coop::net::Role::Host) return;
+    // An inline body's other actions opened nothing.
+    if (c.tag == kWatchInlineOn &&
+        coop::kerfur_inline_turn_on::Read(c).kind != coop::kerfur_inline_turn_on::Kind::TurnOn)
+        return;
     for (auto it = g_open.begin(); it != g_open.end(); ++it) {
         if (it->object != c.object) continue;
         const OpenVerb o = *it;
         g_open.erase(it);
         void* const fresh = coop::kerfur_convert_host::ConvergeAtReturn(o.object, o.idx, o.eid, o.toProp, o.requestSlot);
-        const bool carried = !o.toProp && g_carry.prop == o.object && g_carry.kind;
-        if (carried && fresh && R::ClassOf(fresh) == g_carry.kind->npcClass) {   // the prop body's writes on its Omega
-            SetField<int32_t>(fresh, L"Type", g_carry.type);
-            SetField<uint8_t>(fresh, L"sentient", g_carry.sentient);
-            if (g_carry.kind->hsv) {
-                // The body sets hsv before the Omega's construction paints it; here it lands after, so it is painted.
-                SetField<ue_wrap::FVector>(fresh, L"hsv", g_carry.hsv);
-                void* const paint = R::FindDispatchFunctionCached(R::ClassOf(fresh), L"SetStyle");
-                ue_wrap::ParamFrame f(paint);
-                if (paint && f.valid()) ue_wrap::Call(fresh, f);
-            }
-        }
-        if (carried) g_carry = InlineCarry{};
         // A custom-colour kerfur's new form took its colour from the old on the host alone: it goes out behind the convert.
         if (fresh) coop::kerfur_color_sync::HostAnnounce(fresh);
         return;
@@ -278,20 +204,19 @@ void Install(coop::net::Session* session) {
     if (!g_kerfurNpcClass)  g_kerfurNpcClass  = ue_wrap::object_index::ClassByName(L"kerfurOmega_C");
     if (!g_kerfurPropClass) g_kerfurPropClass = ue_wrap::object_index::ClassByName(L"prop_kerfurOmega_C");
     if (!g_kerfurNpcClass || !g_kerfurPropClass) return;
+    if (!g_gamerNpcClass)   g_gamerNpcClass   = ue_wrap::object_index::ClassByName(L"kerfurOmega_col_gamer_C");
     g_installed.store(true, std::memory_order_release);
     // The resolved bases are shared with kerfur_entity, so its class gates answer without
     // re-resolving.
     coop::kerfur_entity::SetKerfurClasses(g_kerfurNpcClass, g_kerfurPropClass);
 
     if (!g_dropPropFnBase) g_dropPropFnBase = R::FindFunction(g_kerfurNpcClass, kTurnOffVerb);
-    if (!g_spawnKerfuroFn) g_spawnKerfuroFn = R::FindFunction(g_kerfurPropClass, kTurnOnVerb);
     if (g_killOff < 0)     g_killOff = R::FindPropertyOffset(g_kerfurNpcClass, L"kill");
 
     coop::kerfur_convert_host::SetClasses(g_kerfurNpcClass, g_kerfurPropClass);
 
-    if (!g_dropPropFnBase || !g_spawnKerfuroFn) {
-        UE_LOGE("kerfur_convert: partial resolve (drop=%p spawn=%p) -- module DISABLED (a recooked kerfur Blueprint)",
-                g_dropPropFnBase, g_spawnKerfuroFn);
+    if (!g_dropPropFnBase) {
+        UE_LOGE("kerfur_convert: dropKerfurProp did not resolve -- module DISABLED (a recooked kerfur Blueprint)");
         return;
     }
     if (g_killOff < 0) {
@@ -299,11 +224,10 @@ void Install(coop::net::Session* session) {
         // by a request; single-player denies it).
         UE_LOGW("kerfur_convert: kerfurOmega_C 'kill' offset unresolved -- BP murder-guard not replicated");
     }
-    // The host hands the verbs a zeroed 16-byte frame because they take no params; should a game
+    // The host hands dropKerfurProp a zeroed 16-byte frame because it takes no params; should a game
     // update add one, the module refuses to install rather than over-read the frame.
-    if (!R::FunctionParams(g_dropPropFnBase).empty() ||
-        !R::FunctionParams(g_spawnKerfuroFn).empty()) {
-        UE_LOGE("kerfur_convert: verb signature changed (dropKerfurProp/spawnKerfuro now take params) -- module DISABLED (re-RE the conversion BPs)");
+    if (!R::FunctionParams(g_dropPropFnBase).empty()) {
+        UE_LOGE("kerfur_convert: verb signature changed (dropKerfurProp now takes params) -- module DISABLED (re-RE the conversion BPs)");
         return;
     }
 
@@ -311,27 +235,15 @@ void Install(coop::net::Session* session) {
     // the base's. The watch settles at the call; a refused registration is a full table, logged by the gate.
     const bool off = sg::WatchName(kRowDropKerfurProp, kWatchTurnOff, &OnVerbPre, &OnVerbPost);
     const bool on  = sg::WatchName(kRowSpawnKerfuro, kWatchTurnOn, &OnVerbPre, &OnVerbPost);
-    bool anyInline = false;
-    for (InlineTurnOn& k : g_inline) {
-        k.propClass = ue_wrap::object_index::ClassByName(k.prop);
-        k.npcClass = ue_wrap::object_index::ClassByName(k.npc);
-        if (!k.propClass || !k.npcClass)
-            UE_LOGW("kerfur_convert: %ls's turn-on is not watched (prop %p, Omega %p) -- it converts on its own machine "
-                    "alone", k.prop, k.propClass, k.npcClass);
-        anyInline = anyInline || (k.propClass && k.npcClass);
-    }
-    g_gamerNpcClass = g_inline[0].npcClass;
-    if (anyInline && !sg::WatchName(kRowActionOptionIndex, kWatchGamerUse, &OnGamerUsePre, nullptr))
-        UE_LOGW("kerfur_convert: the gate took no watch on actionOptionIndex -- the inline turn-ons convert on their own "
-                "machine alone");
-    if (!off || !on) {
-        UE_LOGE("kerfur_convert: the gate refused a verb watch (turn_off=%d turn-on=%d) -- module DISABLED",
-                off ? 1 : 0, on ? 1 : 0);
+    const bool inl = coop::kerfur_inline_turn_on::Watch(kWatchInlineOn, &OnVerbPre, &OnVerbPost);
+    if (!off || !on || !inl) {
+        UE_LOGE("kerfur_convert: the gate refused a verb watch (turn_off=%d turn-on=%d inline turn-on=%d) -- "
+                "module DISABLED", off ? 1 : 0, on ? 1 : 0, inl ? 1 : 0);
         return;
     }
-    // The verb refs and the request latch flip only at this success site; the disabled paths above
+    // The kill offset and the request latch flip only at this success site; the disabled paths above
     // never reach it, so requests drop there (fail closed; see kerfur_convert_host.h).
-    coop::kerfur_convert_host::SetVerbs(g_spawnKerfuroFn, g_killOff);
+    coop::kerfur_convert_host::SetVerbs(g_killOff);
     UE_LOGI("kerfur_convert: installed (killOff=%d; the conversion is decided at the verb's gate)", g_killOff);
 }
 
@@ -365,9 +277,26 @@ bool TryCaptureKerfurPropDestroy(void* actor, coop::element::ElementId dyingEid)
 // this machine's clock: the hue is the copy's own, as each machine's own tick would make it. It is painted 30 times a
 // second, not each frame (a paint is ~12 us), from a list of the copies refreshed twice a second.
 namespace {
+std::vector<void*> NpcsOf(void* cls) {
+    std::vector<void*> out;
+    if (cls)
+        ue_wrap::object_index::ForEachInstance(cls, [](void* ctx, void* obj, int32_t) {
+            if (obj && R::IsLive(obj) && !R::NameStartsWith(R::NameOf(obj), L"Default__"))
+                static_cast<std::vector<void*>*>(ctx)->push_back(obj);
+        }, &out);
+    return out;
+}
+std::vector<void*> GamerNpcs() { return NpcsOf(g_gamerNpcClass); }
+
+template <class T>
+T Field(void* obj, const wchar_t* name, T dflt) {
+    const int32_t off = obj ? R::FindPropertyOffset(R::ClassOf(obj), name) : -1;
+    return off >= 0 ? *reinterpret_cast<const T*>(static_cast<const char*>(obj) + off) : dflt;
+}
+
 struct GamerCopy {
     void* npc;
-    int32_t idx;
+    R::SlotId idx;
     void* mesh;
 };
 std::vector<GamerCopy> g_gamerCopies;
@@ -378,7 +307,9 @@ constexpr auto kGamerPaintGap = std::chrono::microseconds(33333);
 
 void PaintGamerCopies() {
     auto* s = LoadSession();
-    if (!s || !s->running() || s->role() == coop::net::Role::Host || !g_gamerNpcClass) return;
+    if (!s || !s->running() || s->role() == coop::net::Role::Host) return;
+    if (!g_gamerNpcClass) g_gamerNpcClass = ue_wrap::object_index::ClassByName(L"kerfurOmega_col_gamer_C");
+    if (!g_gamerNpcClass) return;
     const auto now = std::chrono::steady_clock::now();
     if (now < g_gamerPaintAt) return;
     g_gamerPaintAt += kGamerPaintGap;   // on a schedule, so it averages 30 at any frame rate above that
@@ -389,7 +320,7 @@ void PaintGamerCopies() {
         for (void* npc : GamerNpcs()) {
             if (ue_wrap::engine::IsActorTickEnabled(npc)) continue;   // a copy that ticks paints itself
             if (void* const mesh = Field<void*>(npc, L"Mesh", nullptr))
-                g_gamerCopies.push_back(GamerCopy{npc, R::InternalIndexOf(npc), mesh});
+                g_gamerCopies.push_back(GamerCopy{npc, R::SlotOf(npc), mesh});
         }
     }
     if (g_gamerCopies.empty()) return;
@@ -409,7 +340,7 @@ void PaintGamerCopies() {
     const ue_wrap::FVector rgb{static_cast<float>(r), static_cast<float>(g), static_cast<float>(b)};
     static const R::FName kColor = ue_wrap::fname_utils::StringToFName(L"color");
     for (const GamerCopy& copy : g_gamerCopies) {
-        if (!R::IsLiveByIndex(copy.npc, copy.idx)) continue;
+        if (!R::IsLiveAt(copy.npc, copy.idx)) continue;
         void* const fn = R::FindDispatchFunctionCached(R::ClassOf(copy.mesh), L"SetVectorParameterValueOnMaterials");
         ue_wrap::ParamFrame f(fn);
         if (fn && f.valid() && f.SetRaw(L"ParameterName", &kColor, sizeof(kColor)) &&
@@ -422,6 +353,7 @@ void OnDisconnect() {
     g_open.clear();  // game thread, as the gate callbacks and the destroy seam that read it
     g_gamerCopies.clear();
     g_saidEventRefusal = false;
+    g_saidUnreadable = false;
     coop::kerfur_convert_host::OnDisconnect();
 }
 

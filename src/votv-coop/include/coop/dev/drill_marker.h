@@ -60,15 +60,19 @@ enum class Tag : uint16_t {
     kStateEvents = 43,   // the state events drill: each step's word and its value, and both sides' answers
     kDeadBody = 44,      // the dead body drill: the step words, the word in the low byte and the sender's slot above it
     kEnds = 45,          // the end drill: each step's word in the low byte, its value (an id, a number or flags) above it
-    kServerAlert = 46,  // the server alert drill: the host's word behind its cue, each client's word on its console's alarm
-    kRadarMods = 47,    // the radar module drill: the host's plug and pull words, the clients' judgements of their copies
-    kLakeGlow = 48,    // the lake glow drill: the host's on and ready words, slot 1's read and roll words
-    kArirShipCave = 49,  // the signal-lab ship and cave rock drill: the host's go word, the client's ready, read and join words
-    kWire = 50,        // the wire drill: a client's verb sent, the host's words behind its own
-    kJoint = 51,       // the joint drill: a client's weld or strut sent, the host's words behind its own
-    kAgrav = 52,         // the Ariral float drill: the host's staged prop eid and the clients' judgements
-    kFurfur = 53,        // the Furfur drill: the eid the host names, the clients' words on their copies, the host's end
-    kCount = 54,
+    kKerfurConvert = 46,  // the kerfur conversion drill: a step's word in the low byte, its id or reason above it
+    kKerfurColour = 47,  // the kerfur colour drill: each step's word in the low byte, its value (a look, an element id) above it
+    kSleepEvents = 48,   // the sleep events drill: the host's ready and rest words, slot 1's sleep, wake, dream and forged words
+    kSelfEnd = 49,       // the self-ending props' drill: a step's word, the sender's slot and a value
+    kServerAlert = 50,  // the server alert drill: the host's word behind its cue, each client's word on its console's alarm
+    kRadarMods = 51,    // the radar module drill: the host's plug and pull words, the clients' judgements of their copies
+    kLakeGlow = 52,    // the lake glow drill: the host's on and ready words, slot 1's read and roll words
+    kArirShipCave = 53,  // the signal-lab ship and cave rock drill: the host's go word, the client's ready, read and join words
+    kWire = 54,        // the wire drill: a client's verb sent, the host's words behind its own
+    kJoint = 55,       // the joint drill: a client's weld or strut sent, the host's words behind its own
+    kAgrav = 56,         // the Ariral float drill: the host's staged prop eid and the clients' judgements
+    kFurfur = 57,        // the Furfur drill: the eid the host names, the clients' words on their copies, the host's end
+    kCount = 58,
 };
 
 // kGrime's tokens: the client's last stroke is made and every ask it sent is ahead of this marker on the ordered stream

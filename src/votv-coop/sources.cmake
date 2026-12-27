@@ -121,16 +121,10 @@ set(VOTVCOOP_SOURCES
     src/coop/comms/mute_notice.cpp
     src/coop/comms/ping.cpp
     src/coop/comms/chat_rate.cpp
+    src/coop/comms/novelty_ledger.cpp
     src/coop/interactables/turbine_sync.cpp
     src/coop/interactables/woodchipper_sync.cpp
-    src/coop/creatures/kerfur_dress_sync.cpp
-    src/coop/creatures/firetank_sync.cpp
-    src/coop/creatures/gray_sync.cpp
-    src/coop/creatures/nisse_sync.cpp
-    src/coop/creatures/wolfgang_sync.cpp
-    src/coop/creatures/birch_sync.cpp
-    src/coop/creatures/kerfur_camera.cpp
-    src/coop/props/chip_scrap_sync.cpp
+    src/coop/props/scoop.cpp
     src/coop/interactables/generator_sync.cpp
     src/coop/interactables/woodchipper_gate.cpp
     src/coop/interactables/generator_gate.cpp
@@ -143,31 +137,6 @@ set(VOTVCOOP_SOURCES
     src/coop/interactables/cord_sync.cpp
     src/coop/interactables/cord_sync_sockets.cpp
     src/coop/interactables/cord_sync_watch.cpp
-    src/coop/creatures/kerfur_convert.cpp
-    src/coop/creatures/kerfur_convert_client.cpp
-    src/coop/creatures/kerfur_convert_host.cpp
-    src/coop/creatures/kerfur_command.cpp
-    src/coop/creatures/kerfur_command_answer.cpp
-    src/coop/creatures/kerfur_command_seat.cpp
-    src/coop/creatures/kerfur_command_wire.cpp
-    src/coop/creatures/kerfur_command_wire_selftest.cpp
-    src/coop/creatures/kerfur_disc_carry.cpp
-    src/coop/creatures/kerfur_entity.cpp
-    src/coop/creatures/kerfur_form_assembler.cpp
-    src/coop/creatures/kerfur_prop_adoption.cpp
-    src/coop/creatures/kerfur_reconcile.cpp
-    src/coop/creatures/kerfus_brain.cpp
-    src/coop/creatures/kerfus_follow.cpp
-    src/coop/creatures/kerfus_intent.cpp
-    src/coop/creatures/kerfus_lanes.cpp
-    src/coop/creatures/kerfus_state.cpp
-    src/coop/creatures/hunt_gray.cpp
-    src/coop/creatures/hunt_target.cpp
-    src/coop/creatures/hunt_target_rule.cpp
-    src/coop/creatures/hunt_target_rule_selftest.cpp
-    src/coop/creatures/served_player.cpp
-    src/coop/creatures/furfur_haunt.cpp
-    src/coop/creatures/furfur_sight.cpp
     src/coop/interactables/keypad_sync.cpp
     src/coop/interactables/keypad_verbs.cpp
     src/coop/interactables/sleepingbag_sync.cpp
@@ -249,54 +218,6 @@ set(VOTVCOOP_SOURCES
     src/coop/player/puppet_identity.cpp
     src/coop/player/puppet_identity_scan.cpp
     src/coop/element/mirror_defer.cpp
-    src/coop/creatures/npc_adoption.cpp
-    src/coop/creatures/npc_mirror.cpp
-    src/coop/creatures/npc_mirror_brain.cpp
-    src/coop/creatures/npc_mirror_families.cpp
-    src/coop/creatures/walker_brain.cpp
-    src/coop/creatures/walker_gaze.cpp
-    src/coop/creatures/walker_gaze_host.cpp
-    src/coop/creatures/walker_graph.cpp
-    src/coop/creatures/walker_lanes.cpp
-    src/coop/creatures/walker_state_client.cpp
-    src/coop/creatures/walker_state_host.cpp
-    src/coop/creatures/walker_target.cpp
-    src/coop/creatures/walker_target_rule.cpp
-    src/coop/creatures/walker_target_rule_selftest.cpp
-    src/coop/creatures/creature_look.cpp
-    src/coop/creatures/creature_show_copy.cpp
-    src/coop/creatures/creature_show_host.cpp
-    src/coop/creatures/creature_show_looks.cpp
-    src/coop/creatures/creature_show_natives.cpp
-    src/coop/creatures/creature_show_table.cpp
-    src/coop/creatures/creature_show_wire.cpp
-    src/coop/creatures/creature_hit.cpp
-    src/coop/creatures/wisp_zap_sync.cpp
-    src/coop/creatures/hit_target_creature.cpp
-    src/coop/creatures/creature_class.cpp
-    src/coop/creatures/npc_pose_drive.cpp
-    src/coop/creatures/npc_pose_host.cpp
-    src/coop/creatures/npc_mirror_pace.cpp
-    src/coop/creatures/npc_pose_rest.cpp
-    src/coop/creatures/npc_ride.cpp
-    src/coop/creatures/npc_sync.cpp
-    src/coop/creatures/npc_sync_install.cpp
-    src/coop/creatures/npc_world_enum.cpp
-    src/coop/creatures/piramid_sync.cpp
-    src/coop/creatures/geom_octa_sync.cpp
-    src/coop/creatures/krampus_stab.cpp
-    src/coop/creatures/creature_carry.cpp
-    src/coop/creatures/creature_shove.cpp
-    src/coop/creatures/let_go_request.cpp
-    src/coop/creatures/follower_host.cpp
-    src/coop/creatures/gun_thief_host.cpp
-    src/coop/creatures/orb_authority.cpp
-    src/coop/creatures/geom_octa_relay.cpp
-    src/coop/creatures/roach_consume.cpp
-    src/coop/creatures/roach_glide.cpp
-    src/coop/creatures/roach_sync.cpp
-    src/coop/creatures/ambient_creature_sync.cpp
-    src/coop/creatures/owner_entity_sync.cpp
     src/coop/interactables/garbage_bin_sync.cpp
     src/coop/player/hand_record_sync.cpp
     src/coop/player/hand_record_park.cpp
@@ -361,6 +282,19 @@ set(VOTVCOOP_SOURCES
     src/coop/save/slot_file_read.cpp
     src/coop/save/save_indicator_suppress.cpp
     src/coop/content_budget/content_budget.cpp
+    src/coop/catalog_cache/cache.cpp
+    src/coop/catalog_cache/cache_files.cpp
+    src/coop/catalog_cache/catalog_cache.cpp
+    src/coop/catalog_cache/catalog_cache_selftest.cpp
+    src/coop/model_catalog/catalog_address.cpp
+    src/coop/model_catalog/catalog_fetch.cpp
+    src/coop/model_catalog/catalog_job.cpp
+    src/coop/model_catalog/catalog_list.cpp
+    src/coop/model_catalog/catalog_pictures.cpp
+    src/coop/model_catalog/catalog_selftest.cpp
+    src/coop/model_catalog/catalog_set.cpp
+    src/coop/model_catalog/catalog_tab.cpp
+    src/coop/model_catalog/model_catalog.cpp
     src/coop/content_fetch/content_fetch.cpp
     src/coop/content_fetch/fetch_selftest.cpp
     src/coop/content_fetch/fetch_selftest_book.cpp
@@ -393,6 +327,7 @@ set(VOTVCOOP_SOURCES
     src/coop/content_policy/offer_prompt.cpp
     src/coop/content_policy/policy.cpp
     src/coop/content_policy/server_memory.cpp
+    src/coop/content_policy/server_memory_selftest.cpp
     src/coop/content_policy/transfer_hud.cpp
     src/coop/session/session_join.cpp
     src/coop/session/code_join_end.cpp
@@ -505,11 +440,6 @@ set(VOTVCOOP_SOURCES
     src/coop/player/level_visit.cpp
     src/coop/props/super_physgun_guard.cpp
     src/coop/player/level_visit_sky.cpp
-    src/coop/creatures/wisp_attack_sync.cpp
-    src/coop/creatures/wisp_field.cpp
-    src/coop/creatures/wisp_touch.cpp
-    src/coop/creatures/wisp_grab_hold.cpp
-    src/coop/creatures/wisp_tear_mirror.cpp
     src/coop/player/player_profile_store.cpp
     src/coop/player/stat_orders.cpp
     src/coop/player/stat_orders_wire.cpp
@@ -560,7 +490,6 @@ set(VOTVCOOP_SOURCES
     src/coop/input/key_message.cpp
     src/coop/input/key_token.cpp
     src/coop/session/teleport_client.cpp
-    src/coop/text/novelty_ledger.cpp
     src/coop/thanks/thanks_list.cpp
     src/ui/thanks_roll.cpp
     resources/thanks.rc
@@ -575,6 +504,7 @@ set(VOTVCOOP_SOURCES
     src/coop/server_profile/server_profile_selftest.cpp
     src/coop/language/language_choice.cpp
     src/harness/harness.cpp
+    src/harness/boot_selftests.cpp
     src/harness/session_runtime.cpp
     src/harness/session_selftests.cpp
     src/harness/join_leave.cpp
@@ -767,6 +697,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_props.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_PROPS_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_world.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_WORLD_SOURCES})
+include(${CMAKE_CURRENT_LIST_DIR}/sources_creatures.cmake)
+list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_CREATURES_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_items.cmake)
 list(APPEND VOTVCOOP_SOURCES ${VOTVCOOP_ITEMS_SOURCES})
 include(${CMAKE_CURRENT_LIST_DIR}/sources_object_content.cmake)

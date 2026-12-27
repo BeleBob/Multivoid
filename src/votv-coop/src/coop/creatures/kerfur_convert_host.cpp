@@ -7,6 +7,7 @@
 
 #include "coop/creatures/kerfur_entity.h"
 #include "coop/creatures/kerfur_form_assembler.h"
+#include "coop/creatures/kerfur_inline_turn_on.h"  // kAction, the box's turn-on action
 #include "coop/creatures/npc_sync.h"
 #include "coop/element/mirror_manager.h"
 #include "coop/element/npc.h"
@@ -20,6 +21,8 @@
 #include "coop/player/roster_ledger.h"  // PerSlotState
 #include "coop/props/prop_element_tracker.h"
 #include "coop/props/prop_lifecycle.h"
+#include "coop/requester_feedback/requester_feedback.h"  // the scope of a verb the host runs for a client
+#include "ue_wrap/core/call.h"
 #include "ue_wrap/engine/engine.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/reflection.h"
@@ -43,7 +46,6 @@ std::atomic<coop::net::Session*> g_session{nullptr};
 // SetVerbs at the success site; read-only on the game thread here).
 void* g_kerfurNpcClass  = nullptr;
 void* g_kerfurPropClass = nullptr;
-void* g_spawnKerfuroFn  = nullptr;
 int32_t g_killOff       = -1;
 std::atomic<bool> g_ready{false};  // the request latch
 
@@ -88,19 +90,29 @@ void* PickDropPropFn(void* cls) {
     return R::FindDispatchFunctionCached(cls, L"dropKerfurProp");
 }
 
+// The turn-on is the box's own press, actionOptionIndex at the turn-on action: each box decides in its own
+// graph, which calls spawnKerfuro or spawns the creature itself, and Asmodena's first asks that the box
+// burns. The graphs read the action alone, so the player and the hit stay zero.
+bool PressTurnOn(void* box, void* cls) {
+    void* fn = R::FindDispatchFunctionCached(cls, L"actionOptionIndex");
+    if (!fn) return false;
+    ue_wrap::ParamFrame f(fn);
+    return f.valid() && f.Set<uint8_t>(L"action", coop::kerfur_inline_turn_on::kAction) && ue_wrap::Call(box, f);
+}
+
 // The dead prop form's element, released without a broadcast (the actor is a map key only, never
 // dereferenced). Its destroy seam, which fired inside the verb, drained it already; the converge owns
 // the old form's release all the same, and a second drain is a no-op.
-void ReleaseHostPropSilent(void* deadActor) {
+void ReleaseHostPropSilent(void* deadActor, R::SlotId slot) {
     if (!deadActor) return;
-    PT::UnmarkProcessedInit(deadActor);
-    PT::UnmarkKnownKeyedProp(deadActor);
+    PT::UnmarkProcessedInit(deadActor, slot);
+    PT::UnmarkKnownKeyedProp(deadActor, slot);
 }
 
 // A turn-on whose converge fails after the prop's destroy seam held its death back, the successor
 // being captured: the death reaches the peers here instead, by eid, and the kerfur's record goes.
-void RetirePropFormAsDeath(void* deadActor, EL::ElementId eid) {
-    ReleaseHostPropSilent(deadActor);
+void RetirePropFormAsDeath(void* deadActor, R::SlotId slot, EL::ElementId eid) {
+    ReleaseHostPropSilent(deadActor, slot);
     if (eid != EL::kInvalidId) {
         auto* s = g_session.load(std::memory_order_acquire);
         if (s && s->connected()) {
@@ -130,20 +142,20 @@ void ConvergeTurnOff(void* oldActor, EL::ElementId oldEid, void* newProp, const 
         return;
     }
     coop::npc_sync::ReleaseNpcElementSilent(oldEid);
-    KE::BindFormActor(oldEid, newProp, R::InternalIndexOf(newProp), newEid, KE::Form::Prop,
+    KE::BindFormActor(oldEid, newProp, R::SlotIndexOf(newProp), newEid, KE::Form::Prop,
                       R::ClassNameOf(newProp), loc.X, loc.Y, loc.Z, rot.Pitch, rot.Yaw, rot.Roll);
     UE_LOGI("kerfur_convert: turn_off eid=%u (%s) converged at the verb's return -> prop %p eid=%u",
             static_cast<unsigned>(oldEid), who, newProp, static_cast<unsigned>(newEid));
 }
 
 // The turn-on's converge: the prop is gone, and `newNpc` is the NPC the verb made, or null.
-void ConvergeTurnOn(void* oldActor, EL::ElementId oldEid, void* newNpc, const char* who) {
+void ConvergeTurnOn(void* oldActor, R::SlotId oldSlot, EL::ElementId oldEid, void* newNpc, const char* who) {
     if (!newNpc) {
         // No successor: the prop's death rode the generic relay (its seam holds back only for a
         // captured successor), and its record goes with it.
         UE_LOGW("kerfur_convert: turn-on eid=%u (%s) -- the verb captured no successor; the prop's death "
                 "was relayed as a plain one", static_cast<unsigned>(oldEid), who);
-        ReleaseHostPropSilent(oldActor);
+        ReleaseHostPropSilent(oldActor, oldSlot);
         KE::ReleaseKerfurForEid(oldEid);
         return;
     }
@@ -156,11 +168,11 @@ void ConvergeTurnOn(void* oldActor, EL::ElementId oldEid, void* newNpc, const ch
     if (newEid == EL::kInvalidId) {
         UE_LOGW("kerfur_convert: turn-on eid=%u (%s) -- the new NPC %p could not be bound; the prop's death is "
                 "relayed on its own", static_cast<unsigned>(oldEid), who, newNpc);
-        RetirePropFormAsDeath(oldActor, oldEid);
+        RetirePropFormAsDeath(oldActor, oldSlot, oldEid);
         return;
     }
-    ReleaseHostPropSilent(oldActor);
-    KE::BindFormActor(oldEid, newNpc, R::InternalIndexOf(newNpc), newEid, KE::Form::Npc, cls,
+    ReleaseHostPropSilent(oldActor, oldSlot);
+    KE::BindFormActor(oldEid, newNpc, R::SlotIndexOf(newNpc), newEid, KE::Form::Npc, cls,
                       loc.X, loc.Y, loc.Z, rot.Pitch, rot.Yaw, rot.Roll);
     UE_LOGI("kerfur_convert: turn-on eid=%u (%s) converged at the verb's return -> NPC %p eid=%u",
             static_cast<unsigned>(oldEid), who, newNpc, static_cast<unsigned>(newEid));
@@ -172,11 +184,11 @@ int RequestSlotFor(void* object) {
     return (object && object == g_runningObject) ? g_runningSlot : -1;
 }
 
-void* ConvergeAtReturn(void* oldActor, int32_t oldIdx, EL::ElementId oldEid, bool toProp, int requestSlot) {
+void* ConvergeAtReturn(void* oldActor, R::SlotId oldIdx, EL::ElementId oldEid, bool toProp, int requestSlot) {
     char who[32];
     if (requestSlot >= 0) std::snprintf(who, sizeof(who), "slot %d's request", requestSlot);
     else std::snprintf(who, sizeof(who), "the host's own");
-    if (oldActor && R::IsLiveByIndex(oldActor, oldIdx)) {
+    if (oldActor && R::IsLiveAt(oldActor, oldIdx)) {
         // The verb returned with its kerfur standing: the game refused (a sentient kerfur) or failed to
         // spawn. Nothing converted, and no peer converted either: a client never runs the verb. MTA
         // answers a refused vehicle request (Server CGame.cpp:3042, VEHICLE_ATTEMPT_FAILED) because its
@@ -191,7 +203,7 @@ void* ConvergeAtReturn(void* oldActor, int32_t oldIdx, EL::ElementId oldEid, boo
     // id, and the successor, whose generic spawn its capture held back, reaches the peers by it.
     const auto cap = coop::kerfur_form_assembler::ConsumeCapturedForm(/*wantNpc=*/!toProp);
     if (toProp) ConvergeTurnOff(oldActor, oldEid, cap.actor, who);
-    else ConvergeTurnOn(oldActor, oldEid, cap.actor, who);
+    else ConvergeTurnOn(oldActor, oldIdx, oldEid, cap.actor, who);
     return cap.actor;
 }
 
@@ -213,7 +225,7 @@ void RunRequest(const coop::net::KerfurConvertPayload& payload, uint8_t senderPe
         ? static_cast<EL::Element*>(EL::MirrorManager<EL::Npc>::Instance().Get(eid))
         : static_cast<EL::Element*>(EL::MirrorManager<EL::Prop>::Instance().Get(eid));
     void* actor = el ? el->GetActor() : nullptr;
-    if (!actor || !R::IsLiveByIndex(actor, el->GetInternalIdx())) {
+    if (!actor || !el->HoldsLive(actor)) {
         RefuseAtServe(senderPeerSlot, "no live kerfur of that form (converted or stale)");
         return;
     }
@@ -230,11 +242,21 @@ void RunRequest(const coop::net::KerfurConvertPayload& payload, uint8_t senderPe
         RefuseAtServe(senderPeerSlot, "kill mode (SP parity)");
         return;
     }
+    if (coop::requester_feedback::Refused()) {  // no scope can stand: the verb would show its feedback on the host
+        RefuseAtServe(senderPeerSlot, "requester_feedback's seams are refused");
+        return;
+    }
     UE_LOGI("kerfur_convert: HOST running %s eid=%u for slot %u's request", what, payload.elementId, senderPeerSlot);
-    uint8_t frame[16] = {};  // the verbs take no params (install-guarded); a zeroed frame for safety
+    // The verb's hints and sounds are the asker's.
+    const coop::requester_feedback::Scope feedback(senderPeerSlot, 0);
     g_runningObject = actor;
     g_runningSlot = senderPeerSlot;
-    R::CallFunction(actor, payload.toProp ? PickDropPropFn(cls) : g_spawnKerfuroFn, frame);
+    if (payload.toProp) {
+        uint8_t frame[16] = {};  // dropKerfurProp takes no params (install-guarded); a zeroed frame for safety
+        R::CallFunction(actor, PickDropPropFn(cls), frame);
+    } else if (!PressTurnOn(actor, cls)) {
+        UE_LOGW("kerfur_convert: turn-on eid=%u -- the box's press could not be called", payload.elementId);
+    }
     g_runningObject = nullptr;
     g_runningSlot = -1;
 }
@@ -276,6 +298,10 @@ void Tick() {
     if (!s || !s->running() || s->role() != coop::net::Role::Host) return;
     for (uint8_t slot = 1; slot < coop::net::kMaxPeers; ++slot) {
         g_slots[slot].queue.Serve(kBudget, coop::net::NowMs, [&](const coop::net::KerfurConvertPayload& p) {
+            // A run's feedback goes to the asker: the head waits for those seams, or runs into the refusal when
+            // they never will stand.
+            if (!coop::requester_feedback::Ready() && !coop::requester_feedback::Refused())
+                return coop::net::Served::Wait;
             RunRequest(p, slot);
             return coop::net::Served::Done;
         });
@@ -295,9 +321,8 @@ void SetClasses(void* npcClass, void* propClass) {
     g_kerfurPropClass = propClass;
 }
 
-void SetVerbs(void* spawnKerfuroFn, int32_t killOff) {
-    g_spawnKerfuroFn = spawnKerfuroFn;
-    g_killOff        = killOff;
+void SetVerbs(int32_t killOff) {
+    g_killOff = killOff;
     g_ready.store(true, std::memory_order_release);
 }
 

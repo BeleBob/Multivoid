@@ -17,13 +17,13 @@ namespace DS = coop::element::death_seam;
 namespace OI = ue_wrap::object_index;
 namespace R = ue_wrap::reflection;
 
-constexpr size_t kClasses = 13;
+constexpr size_t kClasses = 14;
 constexpr const wchar_t* kNames[kClasses] = {L"walkingTree_C",   L"susDirtHole_C",        L"beehiveBranch_C",
                                              L"prop_waspnest_bee_C", L"arirShipVanishing_C", L"blackFog_C",
-                                             L"hexpillar_C",     L"centipedeHead_C",      L"wolfgangJr_C",
-                                             L"parentWolfgang_C",     L"eggyWolfgang_C",  L"centipedeSegmet_C",
-                                             L"centipedeSegmet_jr_C"};
-constexpr size_t kEndClasses = 6;   // the classes whose deaths are asked for: the first six
+                                             L"murderKerfuroDig_C", L"hexpillar_C",          L"centipedeHead_C",
+                                             L"wolfgangJr_C",   L"parentWolfgang_C",       L"eggyWolfgang_C",
+                                             L"centipedeSegmet_C", L"centipedeSegmet_jr_C"};
+constexpr size_t kEndClasses = 7;   // the classes whose deaths are asked for: the first seven
 
 // A level load brings the hexahive's field of holes in one go; a queue this size holds every ambient actor of a world.
 constexpr size_t kCap = 4096;
@@ -97,9 +97,9 @@ void Push(const Event& e) {
 }
 
 // The engine's announcements: a class compare and a push, no engine call.
-void OnCreated(void*, void* obj, void* cls, int32_t index) {
+void OnCreated(void*, void* obj, void* cls, int32_t) {
     Class c;
-    if (g_active && Recognise(cls, c)) Push(Event{obj, index, Kind::Birth, c});
+    if (g_active && Recognise(cls, c)) Push(Event{obj, R::SlotOf(obj), Kind::Birth, c});
 }
 
 // An actor's end of play, from the death seam's drain: the engine ends it at EndPlay, well before the object is freed,
@@ -107,7 +107,7 @@ void OnCreated(void*, void* obj, void* cls, int32_t index) {
 // handlers carry no context. The object may be marked for death: only its pointer and slot are kept.
 template <Class C>
 void OnEnd(const DS::ActorEnd& end) {
-    if (g_active) Push(Event{end.actor, end.actorIndex, Kind::Death, C});
+    if (g_active) Push(Event{end.actor, end.slot, Kind::Death, C});
 }
 
 // The class subscriptions, asked again each pump until the seam installs and every class name resolves; then
@@ -117,7 +117,8 @@ void SubscribeEnds() {
     static bool s_one[kEndClasses] = {};
     if (s_all || !DS::Install()) return;
     const DS::ClassHandler handlers[kEndClasses] = {&OnEnd<Class::Tree>, &OnEnd<Class::Hole>, &OnEnd<Class::Branch>,
-                                                    &OnEnd<Class::Nest>, &OnEnd<Class::Ship>, &OnEnd<Class::BlackFog>};
+                                                    &OnEnd<Class::Nest>, &OnEnd<Class::Ship>, &OnEnd<Class::BlackFog>,
+                                                    &OnEnd<Class::Grave>};
     bool all = true;
     for (size_t i = 0; i < kEndClasses; ++i) {
         if (!s_one[i]) s_one[i] = DS::SubscribeClass(kNames[i], handlers[i]);
@@ -140,12 +141,12 @@ void Settle() {
     size_t keep = 0;
     for (size_t i = 0; i < g_loading.size(); ++i) {
         const Event e = g_loading[i];
-        if (R::ObjectAt(e.index) != e.obj || (R::SlotFlags(e.index) & R::slot_flags::Unreachable)) continue;
-        if (R::SlotFlags(e.index) & R::slot_flags::NotYetReadable) {
+        if (R::ObjectAt(e.index.index) != e.obj || (R::SlotFlags(e.index.index) & R::slot_flags::Unreachable)) continue;
+        if (R::SlotFlags(e.index.index) & R::slot_flags::NotYetReadable) {
             g_loading[keep++] = e;
             continue;
         }
-        if (R::IsLiveByIndex(e.obj, e.index) && !R::NameStartsWith(R::NameOf(e.obj), L"Default__")) Ready(e);
+        if (R::IsLiveAt(e.obj, e.index) && !R::NameStartsWith(R::NameOf(e.obj), L"Default__")) Ready(e);
     }
     g_loading.resize(keep);
 
@@ -160,8 +161,8 @@ void Settle() {
             Ready(e);
             continue;
         }
-        if (!R::IsLiveByIndex(e.obj, e.index)) continue;
-        if (R::SlotFlags(e.index) & R::slot_flags::NotYetReadable) {
+        if (!R::IsLiveAt(e.obj, e.index)) continue;
+        if (R::SlotFlags(e.index.index) & R::slot_flags::NotYetReadable) {
             g_loading.push_back(e);
             continue;
         }
@@ -170,8 +171,8 @@ void Settle() {
     g_raw.clear();
 }
 
-void SeedOne(void* ctx, void* obj, int32_t index) {
-    Push(Event{obj, index, Kind::Birth, *static_cast<Class*>(ctx)});
+void SeedOne(void* ctx, void* obj, int32_t) {
+    Push(Event{obj, R::SlotOf(obj), Kind::Birth, *static_cast<Class*>(ctx)});
 }
 
 // Each pump tick: a null class is asked for by name, and a class that resolved since its instances were last announced has

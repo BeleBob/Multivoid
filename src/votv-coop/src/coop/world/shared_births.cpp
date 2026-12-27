@@ -5,6 +5,8 @@
 #include "coop/cheats/birth_press.h"
 #include "coop/creatures/creature_class.h"  // IsCreature
 #include "coop/dev/births_red.h"            // [dev] the drill's red arms
+#include "coop/dev/murderfur_red.h"         // [dev] red: a grave copy bears
+#include "coop/dev/sleep_events_red.h"      // [dev] red: a guest bears the sleep events' actors
 #include "coop/dev/rng_roll_census.h"       // channel (a): the guest's deferred spawns the rule leaves alone
 #include "coop/player/level_visit.h"        // InVisitedMap
 #include "coop/props/prop_echo_suppress.h"  // InMirrorSpawnScope
@@ -74,15 +76,33 @@ bool    g_hooked = false;
 std::unordered_map<uint64_t, uint32_t> g_refused;
 uint32_t g_refusedTotal = 0;  // every refusal, game thread
 
+// A client's copy of a murder kerfur's grave plays the host's climb to its end; the kerfur and the dirt hole it would
+// bear there are props the host's own grave bears, and they cross on the prop lane.
+bool BornByAGraveCopy(void* source) {
+    if (!source || coop::dev::murderfur_red::Is(coop::dev::murderfur_red::Red::Birth)) return false;
+    static R::FName s_grave{};
+    if (s_grave.ComparisonIndex == 0) s_grave = ue_wrap::fname_utils::StringToFName(L"murderKerfuroDig_C");
+    const R::FName& by = R::NameOf(R::ClassOf(source));
+    return s_grave.ComparisonIndex != 0 && by.ComparisonIndex == s_grave.ComparisonIndex && by.Number == s_grave.Number;
+}
+
 // What the host's snapshot brings to a joiner: a guest's save load of these is refused like any other birth, so its world
 // holds no twin beside the host's. The chop is not saved.
 constexpr const wchar_t* kHostBrings[] = {L"eriePlushLive_C", L"eriePlushLive_evil_C", L"eriePlushLive_good_C",
                                           L"erieDrag_C",      L"erieDrag_evil_C",      L"erieDrag_good_C",
                                           L"erieRise_C"};
 
-bool HostBrings(void* cls) {
+// What the host alone holds: each waits for a sleeper's wake or nightmare (coop/world/sleep_events), and a guest's copy
+// would answer it a second time. A guest's game bears none of them, whoever bears it, the save load and the eventer
+// included. They are not shared births, so the host's enrolment takes none of them.
+constexpr const wchar_t* kHostsAlone[] = {L"bedEvent_C", L"event_arirTreehouseSleep_C", L"dreamer_C",
+                                          L"dreamer_dreambase_C"};
+
+template <size_t N>
+bool NamedIn(void* cls, const wchar_t* const (&names)[N]) {
+    if (!cls) return false;
     const R::FName& born = R::NameOf(cls);
-    for (const wchar_t* name : kHostBrings)
+    for (const wchar_t* name : names)
         if (R::NameEquals(born, name)) return true;
     return false;
 }
@@ -121,10 +141,28 @@ void CountRefusal(void* cls, void* source) {
             source ? R::ToString(R::NameOf(R::ClassOf(source))).c_str() : L"none", n);
 }
 
+// Counts a guest's refused birth, tells the press that asked for it, and cancels it.
+SG::Verdict RefuseBirth(void* cls, void* source, const uint8_t* parms, const UH::CallerFrame& frame) {
+    CountRefusal(cls, source);
+    ue_wrap::FTransform at;
+    if (g_xformOff >= 0) std::memcpy(&at, parms + g_xformOff, sizeof(at));
+    coop::cheats::birth_press::OnRefusedBirth(cls, source, frame, g_xformOff >= 0 ? &at : nullptr);
+    return SG::Verdict::Cancel;
+}
+
 SG::Verdict OnBirth(void* /*context*/, void* source, const uint8_t* parms) {
     if (!coop::spawn_authority::IsActiveClientSession() || coop::dev::births_red::GuestBears()) return SG::Verdict::Run;
     void* const cls = *reinterpret_cast<void* const*>(parms + g_classOff);
     const bool mirror = coop::prop_echo_suppress::InMirrorSpawnScope();
+    if (BornByAGraveCopy(source)) {  // before the class filter, which lets every prop through
+        CountRefusal(cls, source);
+        return SG::Verdict::Cancel;
+    }
+    if (NamedIn(cls, kHostsAlone) &&  // before IsShared, which is false for them
+        !coop::dev::sleep_events_red::Is(coop::dev::sleep_events_red::Red::CopyOn)) {
+        if (mirror || SourceIsVisited(source)) return SG::Verdict::Run;
+        return RefuseBirth(cls, source, parms, UH::CurrentCallerFrame());
+    }
     if (!IsShared(cls)) {
         // Our own mirror spawns are left out of the census, or they would inflate what it counts.
         if (!mirror) coop::dev::rng_roll_census::NotePassThrough(cls, /*isHostRole=*/false);
@@ -133,14 +171,10 @@ SG::Verdict OnBirth(void* /*context*/, void* source, const uint8_t* parms) {
     if (mirror) return SG::Verdict::Run;
     const UH::CallerFrame frame = UH::CurrentCallerFrame();
     const bool saveLoad = !coop::dev::births_red::LoadStruck() && IsSaveLoad(frame.function) &&
-                          (coop::dev::births_red::BringsStruck() || !HostBrings(cls));
+                          (coop::dev::births_red::BringsStruck() || !NamedIn(cls, kHostBrings));
     if (saveLoad || SourceIsVisited(source) || OwnOf(source, cls, frame) != Own::Hosts)
         return SG::Verdict::Run;
-    CountRefusal(cls, source);
-    ue_wrap::FTransform at;
-    if (g_xformOff >= 0) std::memcpy(&at, parms + g_xformOff, sizeof(at));
-    coop::cheats::birth_press::OnRefusedBirth(cls, source, frame, g_xformOff >= 0 ? &at : nullptr);
-    return SG::Verdict::Cancel;
+    return RefuseBirth(cls, source, parms, frame);
 }
 
 // A posted task of the group's ready: GameplayStatics is listed, so the row resolves or never will.

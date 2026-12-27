@@ -3,15 +3,16 @@
 //
 // Such an actor's brain runs on the host alone and reads "the player" as player 0, the host. A lane that knows whom
 // it serves -- kerfus_follow, kerfur_command, walker_target (a walking mannequin's tick and hit), hunt_target (a
-// hunter's creature rows) and coop/world/storm_target (the outside church, for the one call of its lightning roll)
-// -- records it here with the seams it reads through, and those reads answer that player's puppet:
-// GetPlayerCharacter(0), GetPlayerPawn(0), GetPlayerCameraManager(0) (answered with the puppet's body) and lib.getMainPlayer()
-// (the Omega disc insert's calls, told by the variable the insert writes, and a hunter's every call), the natives by
-// post-hooks whose source is the calling actor and the script reads at the script-body gate. Each seam is armed only
-// while a record needs it, and an actor is recorded only while all its seams can answer. Which read is which, and which stay the host's:
-// docs/coop-dispatch-visibility.md. This module writes nothing on the puppet: its hand is written only by
-// coop/player/hand_carry, for the span of a get_reports that carries the client's disc. A get_reports with no disc
-// finds the hand empty and gets the game's own refusal hint, which the host routes to that client. Game thread.
+// hunter's creature rows), murderfur_hunt (the murder kerfur's hunt) and coop/world/storm_target (the outside church,
+// for the one call of its lightning roll) -- records it here with the seams it reads through, and those reads answer
+// that player's puppet: GetPlayerCharacter(0), GetPlayerPawn(0), GetPlayerCameraManager(0) (answered with the
+// puppet's body) and lib.getMainPlayer() (the Omega disc insert's calls, told by the variable the insert writes, and
+// a hunter's every call), the natives by post-hooks whose source is the calling actor and the script reads at the
+// script-body gate. Each seam is armed only while a record needs it, and an actor is recorded only while all its
+// seams can answer. Which read is which, and which stay the host's: docs/coop-dispatch-visibility.md. This module
+// writes nothing on the puppet: its hand is written only by coop/player/hand_carry, for the span of a get_reports
+// that carries the client's disc. A get_reports with no disc finds the hand empty and gets the game's own refusal
+// hint, which the host routes to that client. Game thread.
 
 #pragma once
 
@@ -27,13 +28,14 @@ namespace coop::served_player {
 enum Seam : uint8_t {
     kPlayerCharacter = 1 << 0,  // GameplayStatics::GetPlayerCharacter, a native post-hook
     kPlayerPawn      = 1 << 1,  // GameplayStatics::GetPlayerPawn, a native post-hook
-    kMainPlayer      = 1 << 2,  // the Omega's disc-insert lib_C::getMainPlayer calls, a script-body gate watch
+    kMainPlayer      = 1 << 2,  // the Omega's disc-insert lib_C::getMainPlayer calls, a script-body gate watch: the
+                                // Omega's disc insert, a walker's, the Grays' controller's and the murder kerfur's
     kPlayerCamera    = 1 << 3,  // GameplayStatics::GetPlayerCameraManager, a native post-hook. The answer is the puppet, no
                                 // camera manager: only for a script that reads that actor's place alone (the flesh rain)
     kMainPlayerAny   = 1 << 4,  // every lib_C::getMainPlayer call the creature makes (a hunter's: its ragdoll test, its hit)
 };
 
-// On a host, install the three post-hooks disarmed and resolve the gate watch once, retiring it until a record
+// On a host, install the post-hooks disarmed and resolve the gate watch once, retiring it until a record
 // needs it. Idempotent; retried until each settles, and a seam this build lacks is said once and not asked
 // again. Game thread.
 void Install(coop::net::Session* session);

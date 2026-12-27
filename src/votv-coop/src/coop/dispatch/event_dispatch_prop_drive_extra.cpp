@@ -52,7 +52,6 @@
 #include "coop/interactables/car_charger_sync.h"
 #include "coop/voice/repeater_voice.h"
 #include "coop/props/craft_sync.h"
-#include "coop/props/chip_scrap_sync.h"
 #include "coop/props/soap_sync.h"  // a soap bar's uses are the host's
 #include "coop/world/spawner_roll_intent.h"
 #include "ue_wrap/core/log.h"
@@ -554,19 +553,6 @@ void PropDrive_SpawnerRollIntent(net::Session& session, const net::Session::Reli
             return;
         }
         ::coop::spawner_roll_intent::OnIntent(session, msg.senderPeerSlot, msg.payload, msg.payloadLen);
-        return;
-}
-
-void PropDrive_ChipScrapAsk(net::Session& session, const net::Session::ReliableMessage& msg) {
-        // CLIENT->HOST. The pile, the place and the sender's reach are the lane's to judge (coop::chip_scrap_sync).
-        if (session.role() != net::Role::Host || msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers ||
-            msg.payloadLen != sizeof(net::ChipScrapAskPayload)) {
-            UE_LOGW("event_feed: a malformed or misdirected ChipScrapAsk from slot %d -- dropping", msg.senderPeerSlot);
-            return;
-        }
-        net::ChipScrapAskPayload p{};
-        std::memcpy(&p, msg.payload, sizeof(p));
-        ::coop::chip_scrap_sync::OnAsk(static_cast<uint8_t>(msg.senderPeerSlot), p);
         return;
 }
 

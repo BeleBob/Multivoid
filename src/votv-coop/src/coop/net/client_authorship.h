@@ -174,6 +174,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::FurfurSeen:    // a client's copy of a Furfur was spotted
     case ReliableKind::PingAsk:       // a client asks the host to mark a spot
     case ReliableKind::WispTouchAnswer:  // whether a wisp's scene began for the player it touched
+    case ReliableKind::DreamerClaim:  // a client's nightmare took the host's waiting dream
     case ReliableKind::DoorVerbIntent:
     case ReliableKind::SleepingbagIntent:
     case ReliableKind::KeypadIntent:
@@ -226,6 +227,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::DevDrillMarker:
     case ReliableKind::PropPropsIntent:
     case ReliableKind::WalkerSeen:
+    case ReliableKind::PropSelfEnd:   // a client's contact and answer; the client checks the host's question itself
     case ReliableKind::TvLink:
     case ReliableKind::CheatRequest:
     case ReliableKind::AtvPartIntent:
@@ -239,7 +241,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PumpkinTakeAsk:
     case ReliableKind::RdroneAsk:      // a client's flight of a remote drone or its press of its switch
     case ReliableKind::EasterAsk:
-    case ReliableKind::ChipScrapAsk:
+    case ReliableKind::ScoopAsk:
     case ReliableKind::OvenProgressState:
     case ReliableKind::ShotReport:
     case ReliableKind::ShotHit:
@@ -367,6 +369,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::WindowDraw:    // the host's numbered draw of its window: no client authors one
     case ReliableKind::LakeGlowState: // the host's lake glow
     case ReliableKind::Ping:          // the host's mark for everybody: a client's copy is a forged ping
+    case ReliableKind::DreamerState:  // the host's waiting dreamer
     case ReliableKind::CraftRecipe:
     case ReliableKind::CameraWatchState:
     case ReliableKind::CameraAimState:

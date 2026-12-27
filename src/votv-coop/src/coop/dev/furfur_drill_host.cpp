@@ -37,7 +37,7 @@ HSt g_h = HSt::Start;
 int g_armIndex = 0;
 uint64_t g_stepAt = 0;
 void* g_furfur = nullptr;
-int32_t g_furfurIdx = -1;
+R::SlotId g_furfurIdx;
 void* g_skull = nullptr;   // the skull slot 1's release put down
 bool g_subscribed = false;
 // The lanes' counts at the arm's start: each arm judges what moved in it.
@@ -97,7 +97,7 @@ void SpawnFixture(coop::net::Session& s, Arm arm, void* body) {
         Next();
         return;
     }
-    g_furfurIdx = R::InternalIndexOf(g_furfur);
+    g_furfurIdx = R::SlotOf(g_furfur);
     const uint8_t haunts = arm == Arm::Forged ? 0 : 1;
     if (arm == Arm::Seen || arm == Arm::Forged) coop::furfur_sight::DevHoldOwnSight(true);
     coop::furfur_haunt::DevHaunt(g_furfur, haunts);
@@ -165,7 +165,7 @@ void Judge(Arm arm) {
 void HostTick(coop::net::Session& s) {
     const Arm arm = Current();
     if (arm == Arm::Off) return EndAll();
-    if (g_furfur && !R::IsLiveByIndex(g_furfur, g_furfurIdx)) g_furfur = nullptr;
+    if (g_furfur && !R::IsLiveAt(g_furfur, g_furfurIdx)) g_furfur = nullptr;
     switch (g_h) {
     case HSt::Start: {
         const auto& sight = coop::furfur_sight::DevRead();

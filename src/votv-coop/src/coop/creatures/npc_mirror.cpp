@@ -22,6 +22,7 @@
 #include "coop/dev/show_red.h"                  // [dev] the drill's red arm
 #include "coop/creatures/npc_adoption.h"
 #include "coop/creatures/kerfur_dress_sync.h"  // OnMirrorBound / OnMirrorEnded: an Omega's outfit the host said before the bind
+#include "coop/creatures/kerfur_held.h"        // Tick: the hands of the kerfur copies
 #include "coop/creatures/npc_ride.h"  // a stored ride is applied to the new mirror
 #include "coop/creatures/kerfur_prop_adoption.h"  // the deferred prop-form kerfur adoption
 #include "coop/creatures/kerfur_reconcile.h"  // ArmPendingRetireByEid
@@ -423,10 +424,11 @@ void OnEntityDestroy(const coop::net::EntityDestroyPayload& payload) {
     }
     void* actor = drained->GetActor();          // raw: only for the null-vs-dead log split
     void* liveActor = drained->LiveActor();     // slot-validated
-    // An adopted mirror is the client's own save kerfur, so K2_DestroyActor runs its real
-    // ReceiveDestroyed and the engine's child-actor cascade as on the host, which does not orphan
-    // the camera child.
+    // K2_DestroyActor ends the camera child with it, by the engine's own child-actor cascade. A parked class's
+    // ReceiveDestroyed is refused on an adopted mirror as on a made one, unless its row lets it run; a row's end does
+    // what of a refused one a copy needs.
     if (liveActor && g_k2DestroyFn) {
+        coop::npc_mirror_brain::EndPresentation(liveActor);  // a row's end, while the copy stands
         R::CallFunction(liveActor, g_k2DestroyFn, nullptr);
         UE_LOGI("npc-sync[client OnDestroy]: K2_DestroyActor on mirror eid=%u actor=%p",
                 payload.elementId, liveActor);
@@ -466,10 +468,11 @@ void DrainClientMirrors() {
         if (!mirror->IsMirror()) { ++nHostElems; continue; }
         ++nMirrorElems;
         void* actor = mirror->GetActor();
-        // IsLiveByIndex, not IsLive: this drain also runs on the quit-to-menu teardown, where the
+        // IsLiveAt, not IsLive: this drain also runs on the quit-to-menu teardown, where the
         // world is already dying and a recycled slot passes IsLive; destroying the foreign occupant
         // is fatal.
-        if (actor && g_k2DestroyFn && R::IsLiveByIndex(actor, mirror->GetInternalIdx())) {
+        if (actor && g_k2DestroyFn && mirror->HoldsLive(actor)) {
+            coop::npc_mirror_brain::EndPresentation(actor);  // the marks still stand here
             R::CallFunction(actor, g_k2DestroyFn, nullptr);
             ++nMirrorsDestroyed;
         }
@@ -506,7 +509,7 @@ void PruneDeadClientMirrors() {
     for (coop::element::Npc* m : snap) {
         if (!m || !m->IsMirror()) continue;
         void* actor = m->GetActor();
-        if (actor && R::IsLiveByIndex(actor, m->GetInternalIdx())) continue;  // still live -> keep
+        if (actor && m->HoldsLive(actor)) continue;  // still live -> keep
         deadIds.push_back(static_cast<coop::element::ElementId>(m->GetId()));
     }
     for (coop::element::ElementId eid : deadIds) {
@@ -539,8 +542,8 @@ int DestroyUntrackedClientNpcs() {
     tracked.reserve(mirrors.size() * 2 + 1);
     for (coop::element::Npc* m : mirrors) {
         // A mirror whose actor was freed holds a dangling pointer, which could match a recycled
-        // address; IsLiveByIndex rejects it.
-        if (m && m->GetActor() && R::IsLiveByIndex(m->GetActor(), m->GetInternalIdx()))
+        // address; the element's own check rejects it.
+        if (m && m->GetActor() && m->HoldsLive(m->GetActor()))
             tracked.insert(m->GetActor());
     }
 
@@ -582,6 +585,7 @@ void StepMirrors() {
     for (coop::element::Npc* el : elems)
         if (el && el->IsMirror())
             el->Tick(coop::npc_mirror_pace::Due(static_cast<uint32_t>(el->GetId()), el->TargetPosition()));
+    coop::kerfur_held::Tick();  // after the drive: the hands of the kerfur copies that hold something
 }
 
 void TickClientNpcs() {

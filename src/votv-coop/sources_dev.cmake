@@ -1,4 +1,5 @@
-# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped, siblings: sources_dev_ui/content/creatures/building/world/props/church/tv.cmake.
+# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped,
+# siblings: sources_dev_ui/content/creatures/building/world/props/church/sleep/tv.cmake.
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
     src/coop/dev/delivery_census_probe.cpp
@@ -203,6 +204,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/rack_birth_drill.cpp
     src/coop/dev/atm_drill.cpp
     src/coop/dev/burn_revive_drill.cpp
+    src/coop/dev/body_trace_probe.cpp
     src/coop/dev/dead_body_drill.cpp
     src/coop/dev/cremator_dev_support.cpp
     src/coop/dev/cremator_probe.cpp
@@ -418,6 +420,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/class_lifetime_probe.cpp
     src/coop/dev/class_load_probe.cpp
     src/coop/dev/class_ready_drill.cpp
+    src/coop/dev/slot_reuse_drill.cpp
     src/coop/dev/init_seam_probe.cpp
     src/coop/dev/key_parity_probe.cpp
     src/coop/dev/floppy_selftest_world.cpp
@@ -438,6 +441,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/mannequin_walker_geometry.cpp
     src/coop/dev/mannequin_walker_statue.cpp
     src/coop/dev/mannequin_walker_steps_b.cpp
+    src/coop/dev/mannequin_walker_viewers.cpp
     src/coop/dev/toggle_drill.cpp
     src/coop/dev/swinger_drill.cpp
     src/coop/dev/swinger_drill_join.cpp
@@ -774,10 +778,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/prop_act_verb_drill_host.cpp
     src/coop/dev/prop_act_verb_drill_peers.cpp
     src/coop/dev/prop_act_verb_drill_crate.cpp
-    src/coop/dev/prop_act_fire_drill.cpp
-    src/coop/dev/prop_health_drill.cpp
-    src/coop/dev/prop_health_drill_kit.cpp
-    src/coop/dev/prop_tape_drill.cpp
     src/coop/dev/pd_measure.cpp
     src/coop/dev/super_physgun_drill.cpp
     src/coop/dev/battery_charger_drill.cpp
@@ -785,6 +785,8 @@ set(VOTVCOOP_DEV_SOURCES
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_creatures.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_sleep.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_world.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_comms.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_photo.cmake)
@@ -792,5 +794,6 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_garbage_gun.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_props.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_church.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_tv.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
+# Per-developer local sources: a gitignored file on this box may append its own entries to
+# VOTVCOOP_DEV_SOURCES and add its own include root. Absent from the public tree; a no-op without it.
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)

@@ -70,7 +70,7 @@ void Tick() {
     coop::ambient_births::Drain(coop::ambient_births::kWolfgang, g_births);
     for (const auto& e : g_births) {
         void* const a = e.obj;
-        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveByIndex(a, e.index)) continue;
+        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveAt(a, e.index)) continue;
         if (host) {
             WA::HostEnroll(a);   // the save's and any the catch missed; the enrolled answer at once
         } else if (!WA::IsMirroredActor(a) && E::DestroyActor(a) && (++g_ended == 1 || (g_ended & (g_ended - 1)) == 0)) {

@@ -66,7 +66,7 @@ constexpr long long kPassMs = 250;
 
 struct Hunter {
     void*   actor;
-    int32_t index;
+    R::SlotId index;
     uint8_t row;
     uint8_t target;
     uint32_t stamp;
@@ -189,7 +189,7 @@ void Tick(coop::net::Session& session) {
         if (!actor) continue;
         const int row = RowOf(actor);
         if (row < 0) continue;
-        const int32_t index = R::InternalIndexOf(actor);
+        const R::SlotId index = R::SlotOf(actor);
         Hunter* h = Find(actor);
         if (h && h->index != index) {  // a new creature at a dead one's address: the dead one's record is gone with it
             Release(*h);

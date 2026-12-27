@@ -101,11 +101,17 @@ void* ObjectField(void* obj, const wchar_t* name) {
 
 // The component's stick sound, found once by name: a stick is a throw's end, never a timed path.
 void* g_stickCue = nullptr;
+R::SlotId g_stickCueSlot;
 void* StickCue() {
-    if (g_stickCue && R::IsLive(g_stickCue)) return g_stickCue;
+    if (g_stickCue && R::IsLiveAt(g_stickCue, g_stickCueSlot)) return g_stickCue;
     g_stickCue = nullptr;
+    g_stickCueSlot = R::SlotId{};
     for (void* o : R::FindObjectsByClass(L"SoundCue"))
-        if (o && R::IsLive(o) && R::ToString(R::NameOf(o)) == L"stick_cue") { g_stickCue = o; break; }
+        if (o && R::IsLive(o) && R::ToString(R::NameOf(o)) == L"stick_cue") {
+            g_stickCue = o;
+            g_stickCueSlot = R::SlotOf(o);
+            break;
+        }
     return g_stickCue;
 }
 
@@ -321,6 +327,7 @@ void OnDisconnect() {
     g_stuck.clear();
     g_hitRan.clear();
     g_stickCue = nullptr;
+    g_stickCueSlot = R::SlotId{};
     g_counts = Counts{};
 }
 

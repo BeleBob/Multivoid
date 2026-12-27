@@ -6,6 +6,8 @@
 set(VOTVCOOP_PROPS_SOURCES
     src/coop/creatures/erie_sync.cpp
     src/coop/props/prop_act_decide.cpp
+    src/coop/props/self_end_client.cpp
+    src/coop/props/self_end_host.cpp
     src/coop/props/wire_sync.cpp
     src/coop/props/wire_sync_ends.cpp
     src/coop/props/wire_sync_judge.cpp
@@ -59,6 +61,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/prop_act_self.cpp
     src/coop/props/prop_act_curio.cpp
     src/coop/props/prop_act_critter.cpp
+    src/coop/props/prop_act_kerfur_colour.cpp
     src/coop/props/prop_act_erie.cpp
     src/coop/props/prop_act_goose.cpp
     src/coop/props/prop_act_hive.cpp
@@ -104,6 +107,7 @@ set(VOTVCOOP_PROPS_SOURCES
     src/coop/props/prop_tracked_keys.cpp
     src/coop/props/prop_key_index.cpp
     src/coop/props/prop_destroy_seam.cpp
+    src/coop/props/prop_end.cpp
     src/coop/props/prop_lifecycle.cpp
     src/coop/props/prop_food_state.cpp
     src/coop/props/container_break.cpp

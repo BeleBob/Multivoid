@@ -162,7 +162,7 @@ void HostTakeBirths() {
     coop::ambient_births::Drain(coop::ambient_births::Bit(coop::ambient_births::Class::Pillar), g_births);
     int enrolled = 0;
     for (const auto& e : g_births) {
-        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveByIndex(e.obj, e.index)) continue;
+        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveAt(e.obj, e.index)) continue;
         if (WA::HostEnroll(e.obj) != 0) ++enrolled;
         g_sentRise.emplace(e.obj, std::nanf(""));   // not sent yet (a new pillar's `a` starts below 0)
     }
@@ -206,7 +206,7 @@ void ClientTakeBirths() {
     g_births.clear();
     coop::ambient_births::Drain(coop::ambient_births::Bit(coop::ambient_births::Class::Pillar), g_births);
     for (const auto& e : g_births) {
-        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveByIndex(e.obj, e.index) ||
+        if (e.kind != coop::ambient_births::Kind::Birth || !R::IsLiveAt(e.obj, e.index) ||
             WA::IsMirroredActor(e.obj))
             continue;
         if (E::DestroyActor(e.obj) && (++g_ended == 1 || (g_ended & (g_ended - 1)) == 0))

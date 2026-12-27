@@ -79,9 +79,9 @@ public:
     ElementId EidForActor(void* actor) const;
 
     // Called by Element::SetActor and the destructor: drop the old actor's entry if it still maps
-    // to `id`, then point the new actor, at object slot `newIdx`, at `id`; the newest live binding
-    // wins on a recycled address. nullptr clears. Only Element calls it.
-    void NoteActorRebind(ElementId id, void* oldActor, void* newActor, int32_t newIdx);
+    // to `id`, then point the new actor, at its SlotId `newSlot`, at `id`; the
+    // newest live binding wins on a recycled address. nullptr clears. Only Element calls it.
+    void NoteActorRebind(ElementId id, void* oldActor, void* newActor, ue_wrap::reflection::SlotId newSlot);
 
     // Range checks; kInvalidId is false on both.
     static bool IsHostId(ElementId id)  { return id < kHostRangeSize; }
@@ -121,16 +121,22 @@ public:
     // Says it once at the session's end and restarts the peaks from the live counts.
     void ReportBandPeaksAtSessionEnd();
 
-    // Copy the (actor, id, internal index, mirror flag) tuple of every allocated Element of the
+    // Copy the (actor, id, SlotId, mirror flag) tuple of every allocated Element of the
     // type, under the mutex. The mutex protects the C++ Element lifetime only: the actor pointer is
     // a raw UObject* the garbage collector can free independently (a mass purge marks thousands of
     // props unreachable without a per-actor destroy, so their Elements and stale actor pointers
-    // persist here). Consumers validate each actor with reflection::IsLiveByIndex and the captured
-    // index, never with a check that dereferences first. Returns the count copied; `out` is cleared
+    // persist here). Consumers ask each row Live(), never a check that dereferences first: it is the
+    // element's LiveActor check on the copied row. Returns the count copied; `out` is cleared
     // first. The mirror flag lets the dead-Element reaper reap only local shadows (a wire mirror's
     // teardown is the host's destroy), and it holds when the engine recycles a purged actor's
     // address.
-    struct ActorIdPair { void* actor; ElementId id; int32_t internalIdx; bool mirror; };
+    struct ActorIdPair {
+        void*     actor;
+        ElementId id;
+        ue_wrap::reflection::SlotId slot;
+        bool      mirror;
+        bool      Live() const;
+    };
     size_t SnapshotActorsByType(ElementType t, std::vector<ActorIdPair>& out) const;
 
     // Deliberately no bulk Reset: each subsystem owns the lifetime of the Elements it allocates and
@@ -147,12 +153,11 @@ private:
     mutable std::mutex m_mutex;
     Element* m_byId[kMaxElements] = {};   // index = ElementId; nullptr = free
     // The actor-to-eid reverse, guarded by m_mutex with m_byId, since they mutate together; locals
-    // and mirrors. Each binding holds the actor's object slot and its serial, taken outside the
-    // lock when the actor is bound (ActorIdent), so a reused address reads as unbound.
+    // and mirrors. Each binding holds the actor's SlotId, taken outside the lock when the actor is
+    // bound (ActorIdent), so a reused address reads as unbound.
     struct ActorBinding {
         ElementId id;
-        int32_t   idx;
-        int32_t   serial;
+        ue_wrap::reflection::SlotId slot;
     };
     std::unordered_map<void*, ActorBinding> m_byActor;
     // Free lists as deques: fresh ids pop from the back, and a freed id goes to the front, so it is
@@ -187,7 +192,7 @@ private:
 };
 
 // eid to the live actor of that element type, or nullptr (wrong type, unbound, or the engine
-// slot recycled, checked by IsLiveByIndex). The resolve idiom for wire receivers. The type
+// slot recycled, checked by IsLiveAt). The resolve idiom for wire receivers. The type
 // argument is the fail-closed half: an eid naming an Element of another kind resolves to
 // nullptr, not to that kind's actor. Game thread only.
 void* LiveActorOfType(ElementId eid, ElementType type);

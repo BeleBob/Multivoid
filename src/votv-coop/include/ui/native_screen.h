@@ -52,6 +52,7 @@ FLinearColor Hover();    // #FFFF00 hover: the whole hover treatment (Text)
 FLinearColor Amber();    // #FFAA00 a sub-section's text (Metrics, Settings)
 FLinearColor Dim();      // #FFFFFF at alpha 0.5, a save slot's date line (Metrics, pick list)
 FLinearColor Bad();      // #FF0000 a destructive action (Text)
+FLinearColor Good();     // #5CD06A what has been done: a worn skin's word, a made one's state
 FLinearColor Black();    // #000000 text input fill (Surfaces)
 FLinearColor Value();    // #FFBC00 a value: a fact's figure, a name box (Text)
 FLinearColor Plain();    // #FFFFFF the tint that leaves a button's own brushes as authored (Metrics, Everywhere)
@@ -137,8 +138,8 @@ void SetBorderDonor(void* donorImage);
 // carried across a rebuild CloneStyle would read a destroyed widget.
 void ForgetBorderDonor();
 
-// Whether SetBorderDonor ran for this menu instance, whatever the outcome, so a builder resolves
-// the donor once rather than walking the array on every retry tick.
+// Whether SetBorderDonor ran for this menu instance, whatever the outcome, and the donor it published, if any,
+// still lives: a builder resolves the donor once rather than walking the array on every retry tick.
 bool BorderDonorResolved();
 
 void* AddFramedBox(void* parent, const FLinearColor& fill, float borderPx);

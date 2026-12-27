@@ -113,9 +113,11 @@
 #include "coop/props/prop_act_host.h"  // a client's take or use of a shared prop, judged and committed on the host
 #include "coop/props/prop_act_request.h"  // a client's take or use of a shared prop, asked first and replayed on a grant
 #include "coop/props/soap_sync.h"  // a soap bar's uses are the host's
+#include "coop/props/self_end.h"  // a prop that ends by its own act ends on the host
 #include "coop/props/snack_act.h"  // a snack's use: the host's marked snacks published once each, the spill hook
 #include "coop/props/prop_spawn_authoring.h"  // a PLAYER's spawn verb vs the world's own spawns
 #include "coop/creatures/kerfur_convert.h"  // host-authoritative kerfur on/off conversion (the dupe fix)
+#include "coop/creatures/murderfur_hunt.h"  // whom the host's murder kerfur hunts
 #include "coop/creatures/kerfur_command.h"  // host-authoritative kerfur menu command relay, serving the requester
 #include "coop/creatures/kerfur_command_seat.h"  // the one seat where an Omega's radial command is decided, on every route
 #include "coop/creatures/kerfur_command_wire.h"  // a kerfur command's chunks, dropped with the peer that sent them
@@ -288,7 +290,6 @@
 #include "coop/creatures/nisse_sync.h"    // the Nisse are the host's
 #include "coop/creatures/wolfgang_sync.h" // Wolfgang is the host's
 #include "coop/creatures/birch_sync.h"    // the Killer Birch is the host's
-#include "coop/props/chip_scrap_sync.h"  // a shovel's or rake's scoop of a trash pile is the host's
 #include "coop/creatures/erie_sync.h"  // the Erie family's world actors: the host's standing ones
 #include "coop/creatures/owner_entity_sync.h"
 #include "coop/creatures/npc_mirror_brain.h"  // a parked family's mirror runs none of its Blueprint graph
@@ -401,8 +402,10 @@ void DisconnectSlot(coop::net::Session& session, int slot) {
     coop::dish_calib_sync::OnPeerLeft(static_cast<uint8_t>(slot));  // and its precision-intent budget
     coop::drive_payload_sync::OnPeerLeft(static_cast<uint8_t>(slot));  // and its drive rows in assembly, its brought drives
     coop::wisp_grab_hold::OnPeerLeft(static_cast<uint8_t>(slot));  // drop the leaver's grab-window puppet hold
+    coop::wisp_attack_sync::OnPeerLeft(static_cast<uint8_t>(slot));  // and the wisps' hold and protection of its slot
     coop::remote_prop::OnDisconnectForSlot(slot);
     coop::prop_syncer_host::OnSlotLeft(static_cast<uint8_t>(slot));  // the rows the leaver synced end, with no word to it
+    coop::self_end::OnSlotLeft(static_cast<uint8_t>(slot));  // and it sees no impostor it was asked about
     coop::element::bind_wait::OnSlotLeft(slot);  // and the messages it sent that wait for a prop to bind
     coop::item_activate::OnDisconnectForSlot(slot);
     coop::device_occupancy::OnDisconnectForSlot(slot);  // release a leaver's device claims
@@ -418,6 +421,7 @@ void DisconnectSlot(coop::net::Session& session, int slot) {
     coop::flesh_rain_sync::OnPeerLeft(slot);  // the rain begun for the leaver ends, found by its served record: before that goes
     coop::served_player::OnPeerLeft(static_cast<uint8_t>(slot));  // robots serving the leaver read the host
     coop::furfur_haunt::OnPeerLeft(static_cast<uint8_t>(slot));  // a Furfur that haunted the leaver chooses again
+    coop::murderfur_hunt::OnPeerLeft(static_cast<uint8_t>(slot));  // a murder kerfur that hunted the leaver chooses again
     coop::walker_lanes::OnPeerLeft(static_cast<uint8_t>(slot));  // a walker that hunted the leaver chooses again, and the level the leaver sent is dropped
     coop::subsystems::power::OnPeerLeft(static_cast<uint8_t>(slot));  // and its panel presses, generator ops and tower ops
     coop::spill_sync::OnPeerLeft(slot);  // and its spill, mark and wipe budgets

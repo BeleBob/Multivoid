@@ -33,7 +33,7 @@ bool g_watched = false;
 
 struct Pending {
     void*   controller;
-    int32_t index;
+    R::SlotId index;
 };
 std::vector<Pending> g_pending;
 unsigned g_served = 0;
@@ -59,7 +59,7 @@ sg::Verdict OnDespawnPre(const sg::Call& c) {
                 static_cast<unsigned>(slot));
         return sg::Verdict::Run;
     }
-    g_pending.push_back(Pending{c.object, R::InternalIndexOf(c.object)});
+    g_pending.push_back(Pending{c.object, R::SlotOf(c.object)});
     ++g_served;
     UE_LOGI("hunt_gray: a gray %p calls despawn on %p: its punch is served to slot %u, the nearest player (#%u)", c.callerObject,
             c.object, static_cast<unsigned>(slot), g_served);
@@ -80,7 +80,7 @@ void Install(coop::net::Session& session) {
 void Tick(coop::net::Session& session) {
     if (session.role() != coop::net::Role::Host || g_pending.empty()) return;
     for (const Pending& p : g_pending)
-        if (R::IsLiveByIndex(p.controller, p.index)) SP::Unserve(p.controller);
+        if (R::IsLiveAt(p.controller, p.index)) SP::Unserve(p.controller);
     g_pending.clear();
 }
 

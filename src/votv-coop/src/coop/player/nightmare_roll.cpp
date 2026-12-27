@@ -10,6 +10,7 @@
 #include "coop/player/puppet_hide.h"
 #include "coop/player/sleep_rest.h"
 #include "coop/player/sleep_sync.h"
+#include "coop/world/sleep_events.h"
 
 #include "ue_wrap/actors/sleep.h"
 #include "ue_wrap/core/log.h"
@@ -123,8 +124,11 @@ void Tick() {
     UE_LOGI("nightmare_roll: the rest's roll at chance %.2f -- %s", static_cast<double>(chance),
             win ? "a nightmare" : "none");
     if (!win) return;
-    // A Furfur this player saw on screen makes the dream, as the game's wendigoDreamer test would on its machine.
-    const bool began = SLP::BeginNightmare(coop::furfur_sight::TakeDream());
+    // A Furfur this player saw on screen makes the dream, as the game's wendigoDreamer test would on its machine; else
+    // a dreamer waiting in the host's gamemode (the eventer's dreambase) makes it, as the host's own roll would.
+    void* dream = coop::furfur_sight::TakeDream();
+    if (!dream) dream = coop::sleep_events::TakeWaitingDream();
+    const bool began = SLP::BeginNightmare(dream);
     UE_LOGI("nightmare_roll: this player's nightmare at chance %.2f -- %s", static_cast<double>(chance),
             began ? "wakeup and createDream ran" : "the game's calls did not run");
 }

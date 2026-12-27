@@ -1,6 +1,6 @@
 // ui/mod_settings/mod_settings.h -- the mod's own settings inside the game's own Settings screen.
 //
-// Ten sections, each a header cloned from the game's Misc section over the game's own settings slots
+// Eleven sections, each a header cloned from the game's Misc section over the game's own settings slots
 // (uicomp_settingsSlot_C), are added to the ui_settings_C that is shown: the main menu's, and the pause menu's own in a world.
 // They stand on a page of their own, a list beside the game's that a button in the screen's button row swaps in. The
 // rows are listed in mod_settings_rows.inc. The game's model is kept: a change is staged, Apply writes it through the row's own
@@ -17,6 +17,7 @@
 #pragma once
 
 #include "coop/config/config_registry.h"
+#include "coop/subscription/subscriber_list.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -45,6 +46,14 @@ void InstallProfile();
 // are baked (one a tick) and the open skin list is served. Every frame, in every world, the preview mannequin runs and the
 // thumbnails take a world change; the rest is a few flag reads while no screen is up.
 void TickProfile();
+
+// The Profile section's "Add a skin" row was pressed; the argument is the ui_menu_C whose Settings holds it. Called on the
+// game thread. Add site: ui::skins_screen::Install (harness boot).
+extern coop::subscription::SubscriberList<void*> addSkinPressed;
+
+// Another page of the menu's switcher stands over the settings screen and hands it back: while `covered`, the Profile
+// section does not read that switch as leaving Settings, and bakes no picture.
+void SetCovered(bool covered);
 
 // The mod's language changed (coop/language): the standing sections and the Binds screen's rows are relabelled on the widgets
 // that stand, so folded areas, the scroll offset, staged values and click bindings stay. Game thread.
@@ -287,6 +296,11 @@ bool DevSetSearch(const wchar_t* text);
 // The screen's "I'm feeling lucky" and Reset buttons, pressed as their bound events: false when the call was refused.
 bool DevPressLucky();
 bool DevPressReset();
+
+// ---- the folder rows, for the drill ----
+
+// What the folder row named `ident` (MS_PLACE) shows beside its button. False when the row is not built.
+bool DevPlaceValue(const char* ident, std::wstring& out);
 
 // ---- the cheats' keys ----
 

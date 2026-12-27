@@ -20,4 +20,8 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/prop_act_port_drill_curio.cpp
     src/coop/dev/prop_act_port_drill_critter.cpp
     src/coop/dev/prop_act_port_drill_goose.cpp
+    src/coop/dev/prop_act_fire_drill.cpp
+    src/coop/dev/prop_health_drill.cpp
+    src/coop/dev/prop_health_drill_kit.cpp
+    src/coop/dev/prop_tape_drill.cpp
 )

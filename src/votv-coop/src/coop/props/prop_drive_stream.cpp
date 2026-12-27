@@ -366,7 +366,7 @@ void ApplyPose(const coop::net::PropDriveRow& e, uint64_t nowMs, const char* who
     if (dr.d.actor && dr.d.actor != actor) GiveBackPhysics(dr, dr.d.LiveActor());
     AD::ResetDriveState(dr.d);
     dr.d.actor    = actor;
-    dr.d.actorIdx = R::InternalIndexOf(actor);
+    dr.d.actorIdx = R::SlotOf(actor);
     dr.d.mesh     = PR::GetStaticMesh(actor);
     dr.d.lastEid  = eid;
     dr.gen        = e.ctx;
@@ -691,7 +691,7 @@ bool IsCorrectionStale(uint32_t eid, uint8_t gen, bool open) {
     // still the one it was written onto: the same pointer, its slot still carrying the serial taken then.
     coop::element::Element* el = coop::element::Registry::Get().Get(eid);
     void* actor = el ? el->GetActor() : nullptr;
-    if (!actor || !R::IsLiveByIndex(actor, el->GetInternalIdx()) || !e->second.actor.Is(actor))
+    if (!actor || !el->HoldsLive(actor) || !e->second.actor.Is(actor))
         return false;
     return GenAfter(e->second.gen, gen) || (e->second.gen == gen && open);
 }

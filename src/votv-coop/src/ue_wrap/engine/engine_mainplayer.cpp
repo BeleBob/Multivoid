@@ -675,12 +675,15 @@ bool MainPlayerArmOutOffsets(void* armFunction, int32_t& startOff, int32_t& endO
     return startOff >= 0 && endOff >= 0;
 }
 
-bool InvokeAddPlayerDamage(void* mainPlayer, float damage, bool blood) {
+bool InvokeAddPlayerDamage(void* mainPlayer, float damage, bool blood, const FVector& damageLocation,
+                           void* source) {
     if (!mainPlayer || !R::IsLive(mainPlayer)) return false;
     ResolveAddPlayerDamageFn();
     if (!g_addPlayerDamageFn) return false;
     ParamFrame f(g_addPlayerDamageFn);
-    f.Set<float>(L"Damage", damage);  // damageLocation/fullBody/Source zero-init
+    f.Set<float>(L"Damage", damage);  // fullBody zero-init
+    f.Set<FVector>(L"damageLocation", damageLocation);
+    f.Set<void*>(L"Source", source);
     // The blood parameter guards the block that adds the blood-loss effect; leaving it false
     // makes a synthetic hit unlike any hit the game produces.
     if (blood) f.Set<bool>(L"blood", true);
@@ -721,7 +724,7 @@ bool BroadcastMainPlayerMouseXY(void* mainPlayer, float x, float y, int* deliver
     for (int32_t i = 0; i < list->num; ++i) {
         const Entry e = list->data[i];
         void* obj = R::ObjectAt(e.objectIndex);
-        if (!obj || R::SlotSerial(e.objectIndex) != e.objectSerial || !R::IsLive(obj)) continue;
+        if (!R::IsLiveAt(obj, {e.objectIndex, e.objectSerial})) continue;
         void* fn = R::FindDispatchFunctionCached(R::ClassOf(obj), R::ToString(e.functionName).c_str());
         if (!fn || R::FindParamOffset(fn, L"mouseXY") < 0) continue;
         ParamFrame f(fn);

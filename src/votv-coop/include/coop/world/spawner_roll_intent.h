@@ -17,6 +17,8 @@
 
 #pragma once
 
+#include "ue_wrap/core/slot_id.h"
+
 #include <cstddef>
 #include <cstdint>
 
@@ -38,7 +40,7 @@ class Session;
 namespace coop::spawner_roll_intent {
 
 // A hole's end is not here: a hole ends by its own viewer's distance and view, which only each peer can judge for its
-// own player, so no hole end crosses. A drop ends by its 600 s lifespan and the host's death watch. The hook installs
+// own player, so no hole end crosses. A drop ends by its 600 s lifespan, told by the host at that end. The hook installs
 // on the session's first tick, ahead of the world load, acts only while this process holds an active client session,
 // and leaves a visited map's rolls to the visitor.
 //
@@ -57,7 +59,7 @@ void OnIntent(coop::net::Session& session, int senderSlot, const uint8_t* payloa
 
 // HOST: a dirt hole ended (its end of play, from the death seam): it no longer counts against the player it was made
 // for. Game thread.
-void OnHoleEnded(void* obj, int32_t index);
+void OnHoleEnded(void* obj, ue_wrap::reflection::SlotId index);
 
 // The session ended: the summary line, the counters, every queue and the waiting rolls, and the spawn hook disarmed.
 // Game thread.

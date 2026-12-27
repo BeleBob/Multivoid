@@ -36,6 +36,7 @@ constexpr int kHost = 0;
 enum class Task : uint8_t {
     None,
     NpcStands, ClumpStands, EyeStands,   // waiting for a copy to stand here
+    PropStands, BurstStands,             // and for a prop's, and a burst's
     EndCopy,                             // my copy of the host's eye is ending
     EyeRow, EyeAwaitEnd, EyeEnding,      // my own eye
     CupAwait, HookRow, HookAwaitEnd, HookEnding,  // my own hook
@@ -46,10 +47,10 @@ Task     g_task = Task::None;
 uint32_t g_id = 0;                      // the element id the task is about
 uint16_t g_seq = 0;                     // the number of the eye or hook the task is about
 size_t   g_mark = 0;                    // the destroys' count when the judged thing was made
-std::vector<uint32_t> g_piles;
+std::vector<uint32_t> g_piles, g_burst;
 ue_wrap::CachedObjRef g_mine;           // my own eye or hook
 void*    g_raw = nullptr;
-int32_t  g_copyIdx = -1, g_copySerial = 0;
+R::SlotId g_copySlot;
 uint32_t g_copyFlags = 0;
 
 void Unmeasured(const char* why) {
@@ -63,22 +64,21 @@ void Gone() {
     Send(Word::kGone);
 }
 
-void Result(bool stands, uint32_t told) {
-    Send(Word::kResult, (stands ? kStandsBit : 0u) | ((told > 0xFFu ? 0xFFu : told) << kCountShift));
+void Result(bool stands, uint32_t told, uint32_t flags = 0) {
+    Send(Word::kResult, (stands ? kStandsBit : 0u) | flags | ((told > 0xFFu ? 0xFFu : told) << kCountShift));
 }
 
 // Inside the drain that ended my copy of the host's eye, after the lane's handler.
 void JudgeCopy() {
     g_copyFlags = (OD::MirrorHeld(kHost, g_seq) ? 0u : kRowGoneBit) |
-                  (NMB::MarkStands(g_copyIdx, g_copySerial) ? 0u : kMarkGoneBit);
+                  (NMB::MarkStands(g_copySlot) ? 0u : kMarkGoneBit);
 }
 
 void EndMyCopy(uint16_t seq) {
     void* const copy = OD::MirrorActor(kHost, seq);
     if (!copy) return Gone();
-    g_copyIdx = R::InternalIndexOf(copy);
-    g_copySerial = R::SlotSerial(g_copyIdx);
-    if (!NMB::MarkStands(g_copyIdx, g_copySerial)) return Unmeasured("the copy of the eye was never marked");
+    g_copySlot = R::SlotOf(copy);
+    if (!NMB::MarkStands(g_copySlot)) return Unmeasured("the copy of the eye was never marked");
     g_seq = seq;
     Watch(copy, &JudgeCopy);
     if (!E::SetActorLifeSpan(copy, kLifeS)) return Unmeasured("the copy of the eye could not be ended");
@@ -106,8 +106,37 @@ void OnWord(Word w, uint32_t v) {
         return;
     case Word::kNpcJudge:
         return Result(EL::LiveActorOfType(v, EL::ElementType::Npc) != nullptr, DestroysSince(g_mark, v, false));
-    case Word::kClumpJudge:
+    case Word::kClumpJudge: {
+        bool followed = false;
+        const uint32_t piles = PilesSince(g_mark, v, followed);
+        UE_LOGI("end-drill: the guest judges eid %u: %u to-pile(s) arrived, one after its destroy=%d", v, piles,
+                followed ? 1 : 0);
+        return Result(EL::LivePropActor(v) != nullptr, DestroysSince(g_mark, v, true), followed ? kPileAfterBit : 0u);
+    }
+    case Word::kPropJudge:
         return Result(EL::LivePropActor(v) != nullptr, DestroysSince(g_mark, v, true));
+    case Word::kPropMade:
+        g_task = Task::PropStands;
+        g_id = v;
+        g_mark = DestroyMark();
+        return;
+    case Word::kBurstNew:
+        g_task = Task::BurstStands;
+        g_id = v;
+        g_burst.clear();
+        g_mark = DestroyMark();
+        return;
+    case Word::kBurstEid:
+        g_burst.push_back(v);
+        return;
+    case Word::kBurstJudge: {
+        uint32_t stand = 0, notOnce = 0;
+        for (const uint32_t eid : g_burst) {
+            stand += EL::LivePropActor(eid) ? 1u : 0u;
+            notOnce += DestroysSince(g_mark, eid, true) != 1 ? 1u : 0u;
+        }
+        return Send(Word::kResult, stand | (notOnce << kCountShift));
+    }
     case Word::kPile:
         g_piles.push_back(v);
         return;
@@ -172,6 +201,17 @@ void Advance() {
     case Task::ClumpStands: {
         void* const a = EL::LivePropActor(g_id);
         if (!a || !ue_wrap::prop::IsGarbageClump(a)) return;
+        g_task = Task::None;
+        return Send(Word::kStands, g_id);
+    }
+    case Task::PropStands:
+        if (!EL::LivePropActor(g_id)) return;
+        g_task = Task::None;
+        return Send(Word::kStands, g_id);
+    case Task::BurstStands: {
+        if (g_burst.size() != static_cast<size_t>(kBurst)) return;
+        for (const uint32_t eid : g_burst)
+            if (!EL::LivePropActor(eid)) return;
         g_task = Task::None;
         return Send(Word::kStands, g_id);
     }
@@ -250,6 +290,7 @@ void ResetGuest() {
     g_seq = 0;
     g_mark = 0;
     g_piles.clear();
+    g_burst.clear();
     g_mine.Reset();
     g_raw = nullptr;
 }

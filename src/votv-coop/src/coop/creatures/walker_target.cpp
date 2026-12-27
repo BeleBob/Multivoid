@@ -82,12 +82,11 @@ std::atomic<coop::net::Session*> g_session{nullptr};
 // The subscription is asked for once for the process: a table that was full stays full, so the failure is said once and not retried.
 bool g_installAsked = false;
 
-// A held walker: its slot index and serial name the actor, so an entry that outlived its actor is never taken for a walker
-// born at the same address. Game thread only.
+// A held walker: its SlotId names the actor, so an entry that outlived its actor is never taken for a walker born at the same
+// address. Game thread only.
 struct Walker {
     void*   actor;
-    int32_t index;
-    int32_t serial;
+    R::SlotId slot;
     uint8_t target;
 };
 Walker            g_walkers[kMaxWalkers];
@@ -110,10 +109,15 @@ bool               g_endSubscribed = false;
 // Unbounded, as the object index keeps its listeners (Source's entity list, entitylist.h:82): a fixed table refuses its
 // next consumer at boot.
 std::vector<GraphFn> g_graphSubs;
+std::vector<HeldChangedFn> g_heldSubs;
 void*   g_graphNotified = nullptr;
 
 void Notify(void* walker, uint8_t slot) {
     for (size_t i = 0; i < g_subs.size(); ++i) g_subs[i](walker, slot);
+}
+
+void NotifyHeld(void* walker, bool held) {
+    for (size_t i = 0; i < g_heldSubs.size(); ++i) g_heldSubs[i](walker, held);
 }
 
 // The module's own subscriber: every change in the log, the drill's marker (slot -1 is none).
@@ -139,12 +143,14 @@ Walker* Find(void* actor) {
 void OnCameraManagerPost(void* context, void* source, void* result);
 void Rearm();
 
-// A held walker's entry goes (its end of play, or an entry found to have outlived its actor): the hook is disarmed with the last,
-// and a walker that had a target is told it has none, which withdraws its served record (ServeTarget) and its other subscribers'.
+// A held walker's entry goes (its end of play, or an entry found to have outlived its actor): the held set's subscribers are told,
+// the hook is disarmed with the last, and a walker that had a target is told it has none, which withdraws its served record
+// (ServeTarget) and its other subscribers'.
 void Forget(Walker* w) {
     const uint8_t was = w->target;
     void* const   actor = w->actor;
     *w = g_walkers[--g_walkerCount];
+    NotifyHeld(actor, false);
     Rearm();
     if (was != kNoTarget) Notify(actor, kNoTarget);
 }
@@ -203,7 +209,7 @@ void OnCameraManagerPost(void* /*context*/, void* source, void* /*result*/) {
     Walker* w = Find(source);
     void*   slotResult = UH::CurrentResult();
     if (!w || !slotResult) return;
-    if (R::SlotSerial(w->index) != w->serial || R::InternalIndexOf(source) != w->index) {
+    if (!R::IsSlotStill(source, w->slot)) {
         Forget(w);  // an entry that outlived its actor: its served record and its subscribers go with it
         return;
     }
@@ -265,13 +271,14 @@ void OnWalkerEnd(const DS::ActorEnd& end) {
 
 // Hold `actor`: its target is chosen at its next read. A walker held already keeps its target.
 void Hold(void* actor) {
-    const int32_t index = R::InternalIndexOf(actor);
-    const int32_t serial = R::SlotSerial(index);
+    const R::SlotId slot = R::SlotOf(actor);
     if (Walker* w = Find(actor)) {
-        if (w->index == index && w->serial == serial) return;
+        if (w->slot == slot) return;
         const uint8_t was = w->target;
-        *w = Walker{actor, index, serial, kNoTarget};  // a new walker at a dead one's address: the dead one's record goes
+        *w = Walker{actor, slot, kNoTarget};  // a new walker at a dead one's address: the dead one's record goes
+        NotifyHeld(actor, false);
         if (was != kNoTarget) Notify(actor, kNoTarget);
+        NotifyHeld(actor, true);
         return;
     }
     if (g_walkerCount >= kMaxWalkers) {
@@ -281,8 +288,9 @@ void Hold(void* actor) {
         }
         return;
     }
-    g_walkers[g_walkerCount++] = Walker{actor, index, serial, kNoTarget};
+    g_walkers[g_walkerCount++] = Walker{actor, slot, kNoTarget};
     Rearm();
+    NotifyHeld(actor, true);
 }
 
 // MarkPropElement's callback: a non-walker is rejected by the class pointers (its parent chain, raw: the
@@ -408,6 +416,15 @@ bool SubscribeTargetChanged(TargetChangedFn fn) {
     return true;
 }
 
+bool SubscribeHeldChanged(HeldChangedFn fn) {
+    UE_ASSERT_GAME_THREAD("walker_target::SubscribeHeldChanged");
+    if (!fn) return false;
+    for (size_t i = 0; i < g_heldSubs.size(); ++i)
+        if (g_heldSubs[i] == fn) return false;
+    g_heldSubs.push_back(fn);
+    return true;
+}
+
 bool SubscribeGraph(GraphFn fn) {
     UE_ASSERT_GAME_THREAD("walker_target::SubscribeGraph");
     if (!fn) return false;
@@ -422,7 +439,7 @@ bool SubscribeGraph(GraphFn fn) {
 void ForEachHeld(HeldFn fn, void* ctx) {
     for (size_t i = 0; i < g_walkerCount; ++i) {
         const Walker& w = g_walkers[i];
-        if (R::SlotSerial(w.index) != w.serial || R::InternalIndexOf(w.actor) != w.index) continue;
+        if (!R::IsSlotStill(w.actor, w.slot)) continue;
         fn(ctx, w.actor, w.target);
     }
 }

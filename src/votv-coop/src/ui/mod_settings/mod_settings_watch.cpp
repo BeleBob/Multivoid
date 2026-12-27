@@ -1,5 +1,6 @@
 // ui/mod_settings/mod_settings_watch.cpp -- the process-event observers that follow the game's Settings button, the mod's rows and
-// the game's Apply, Back and Reset buttons, and the frame-tail hook that registers them and reads the meter rows. See
+// the game's Apply, Back and Reset buttons, the skin worn by another surface, and the frame-tail hook that registers the
+// observers and reads the meter rows. See
 // ui/mod_settings/mod_settings.h.
 //
 // Every handler below is the target of a widget delegate, which the engine dispatches through ProcessEvent: the always-on detour
@@ -12,9 +13,13 @@
 
 #include "mod_settings_binds_detail.h"
 #include "mod_settings_nameplates.h"
+#include "mod_settings_place.h"
 #include "mod_settings_profile.h"
 #include "mod_settings_row_rules.h"
 
+#include "coop/dev/skins_convert_red.h"
+#include "coop/player/local_body.h"
+#include "ui/data_place_window.h"
 #include "ui/mod_settings/mod_settings_calls.h"
 #include "ui/native_screen.h"
 #include "ue_wrap/core/field_io.h"
@@ -159,6 +164,24 @@ void OnSearchPost(void* self, void* /*function*/, void* /*params*/) {
 }
 void OnHideAllPost(void* self, void* /*function*/, void* /*params*/) {
     if (Sec().settings.Is(self)) OnHideAll();
+}
+
+// The body holds another skin, by whatever surface: the Skin row shows it, and a pick staged over an older one is dropped.
+void OnSkinMoved() {
+    namespace RedC = coop::dev::skins_convert_red;
+    const size_t row = profile::TakeSkinMoved();
+    if (row == SIZE_MAX || !Sec().built || !Sec().settings.Get()) return;
+    if (HasStaged(row) && profile::StagedPickIsStale(StagedOver(row), profile::SkinRead()) &&
+        !RedC::Is(RedC::Arm::StaleApply))
+        DropStaged(row);
+    if (!HasStaged(row)) FillShown(row);
+    ApplyStates();
+}
+
+// The player ordered or cancelled a change of folder: both rows read again.
+void OnPlacesOrdered() {
+    if (!Sec().built || !Sec().settings.Get()) return;
+    for (const char* const ident : {"place_files", "place_downloaded"}) Fill(EntryNamed(ident));
 }
 
 // One observer: Pending until its class is loaded and the registration is made, then Live, or Dead for good.
@@ -335,6 +358,17 @@ bool DevPressLucky() {
     const ue_wrap::engine::BoundEventStub stub =
         ue_wrap::engine::FindBoundEventStub(screen, L"BndEvt__ui_settings_button_lucky", L"OnButtonClickedEvent");
     return stub.matches == 1 && ue_wrap::engine::CallBoundEvent(screen, stub.name.c_str());
+}
+
+void InstallProfile() {
+    detail::profile::SubscribeSkins();
+    coop::local_body::skinMoved.Add(&detail::OnSkinMoved);
+    ui::data_place_window::ordered.Add(&detail::OnPlacesOrdered);
+}
+
+bool DevPlaceValue(const char* ident, std::wstring& out) {
+    void* const text = place::ValueOf(detail::EntryNamed(ident));
+    return text && calls::GetText(text, L"TextBlock", L"GetText", out);
 }
 
 bool DevPressApply() {

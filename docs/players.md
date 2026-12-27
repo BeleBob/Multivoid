@@ -2,28 +2,18 @@
 
 ## Purpose
 
-The other players as each peer sees them: the body and its motion, what it holds and toggles,
-its name, colour and skin; the state that belongs to one player (vitals, damage, death, sleep,
-inventory) and who owns it. The roster and the host's moderation of it are on
-[moderation.md](moderation.md); chat and voice have their own page; the props a player carries are on the props page.
+The other players as each peer sees them: the body and its motion, what it holds and toggles, its name, colour and skin; the state that belongs to one player (vitals, damage, death, sleep, inventory) and who owns it. The roster and the host's moderation of it are on [moderation.md](moderation.md); chat and voice have their own page; the props a player carries are on the props page.
 
 ## How it works
 
 ### The puppet
 
-The remote player follows the parallel class hierarchy: `RemotePlayer`
-(`coop/player/remote_player`) owns the network state, the interpolation window and a pointer to
-the engine actor it renders through, and the engine actor owns rendering, animation and physics.
-That actor is the game's own player class, `mainPlayer_C`, spawned as an unpossessed orphan: no
-controller, auto-possession and the AI controller disabled at spawn, the per-screen systems
-(post-process, microphone, first-person arms) stripped, the game-mode pointer cleared, and both
-the actor tick and the movement-component tick disabled, because a ticking player brain would
-run the whole single-player logic and clobber global camera state. The puppet's animation
-Blueprint reads its own movement component's velocity and mode, and every frame the mod writes
-those fields from the streamed pose, exactly what the possessed pawn does for the local player,
-so locomotion and leg IK come from the engine with real floor-trace context. Whether an actor
-has a controller is the local-versus-puppet test everywhere in the code
-(`coop/player/players_registry`).
+The remote player follows the parallel class hierarchy: `RemotePlayer` (`coop/player/remote_player`) owns the network state, the interpolation window and a pointer to the engine actor it renders through, and the engine actor owns rendering, animation and physics. That actor is the game's own player class, `mainPlayer_C`, spawned as an unpossessed orphan: no controller, auto-possession and the AI controller disabled at spawn, the per-screen systems (post-process, microphone, first-person arms) stripped, the game-mode pointer cleared, and both the actor tick and the movement-component tick disabled, because a ticking player brain would run the whole single-player logic and clobber global camera state. The puppet's animation Blueprint reads its own movement component's velocity and mode, and every frame the mod writes those fields from the streamed pose, exactly what the possessed pawn does for the local player, so locomotion and leg IK come from the engine with real floor-trace context. Which body is the local player and which a puppet is asked of the registry (`coop/player/players_registry`), never read off a controller: a seated local player has none either.
+
+A player's body does not stop a sight line that asks for static and dynamic things, the kind the killer wisp's reach, the nameplates and the hit check trace. `[V]` `coop/dev/body_trace_probe`: 38 lines ran clear past a puppet standing, lying alive and lying dead and past the host's own standing
+body, and a map mesh stopped the other 26 first. A line that also asks for pawns or physics bodies
+is stopped by it. The host's own fallen body, a separate actor (`playerRagdoll_C`), was not
+measured `[?]`.
 
 ### The pose stream
 
@@ -76,7 +66,7 @@ Drill `coop/dev/basedmove_drill`; red `basedmove_base_off`. `[?]`
 
 ### Ragdoll and faint
 
-A state bit says the sender is ragdolled: fainted, knocked out, dropped on purpose or dead; a dead player's stays set until it wakes (drill `coop/dev/dead_body_drill`; red `dead_body_drill=red`). `[?]`
+A state bit says the sender is ragdolled: fainted, knocked out, dropped on purpose or dead; a dead player's stays set until it wakes (drill `coop/dev/dead_body_drill`; reds `dead_body_drill=red` and `life_red`; `late` joins a guest while the body lies). `[?]`
 The receiver shows the fall in one of two displays (`coop/player/peer_ragdoll`), chosen at the bit's rising edge from the host's setting `world.ragdoll_plush` and kept to the fall's end. Off, the default: the puppet's own mesh is detached and simulates on the game's kerfur physics asset, patched in memory (`coop/player/peer_ragdoll_asset`), pulled toward the sender's streamed pelvis, and placed over it when it lies farther than the warp row (`ragdoll_follow_warp_cm`) from it. A puppet carried by an ATV seat is let go at the rise and seated again at the end. A skin change during a fall needs no second rise: the engine keeps every physics body of the mesh simulating through the swap, and the physics asset is patched in place. The body is a physics-body type that blocks WorldStatic and WorldDynamic and ignores every other channel, pawns included (the plush's own table also blocks custom channels, which held a body above the ground in a field run), so it pushes nobody by contact: the push a player standing in its way feels, on that player's own screen, is the fallen puppet's capsule, which keeps colliding during the fall as it does under the plush display. `[?]`
 On: the game's own plushie ragdoll body is spawned at that pelvis, the puppet's meshes are hidden and its pelvis velocity is slaved to the streamed pose; the puppet stays attached as the anchor for the nameplate and the recovery hand-off.
 The rise completes on the first ragdoll pose after the edge; none within 2 s leaves the puppet standing, said once. The body's rise is placed by its cause. A joiner's first pose of a puppet already carries the bit: the puppet stands at a placeholder, so its mesh is moved onto the streamed pelvis with its feet just above that pelvis's height. A rise after a standing pose is live: the puppet is where the sender stood and the mesh keeps its height; only a puppet over 150 cm behind is moved, in XY. `[?]`
@@ -244,7 +234,7 @@ window at the join lists it as the host's own skin. Until the guest has it the h
 file is not given out, the host is told so once, and a guest refuses one, neither keeping nor showing it. A guest's
 skin file reaches nobody: the others see that guest's backup. [?]
 The Settings > Multiplayer: Profile section lists the skins with a picture of each, shot from a live mannequin
-(`coop/player/skin_preview`, `ui/skin_thumbs`, which can also make a whole-figure picture that no screen shows yet [?]), in three groups, the game's bodies, the scientists and the
+(`coop/player/skin_preview`, `ui/skin_thumbs`), in three groups, the game's bodies, the scientists and the
 player's own (pak skins and skin files; a file still being read, or refused, stands greyed). While the skin picked is one another install may not have, a
 second row under it, "Backup skin", picks the shipped skin seen by players who lack the picked one; a shipped pick
 becomes the backup, and a hidden row keeps its value (`ui/mod_settings/mod_settings_profile`). On the Players
@@ -254,13 +244,33 @@ unsigned ([versioning.md](versioning.md)). Your own card reads both skin lines f
 `coop/player/local_body` [V]. A skin file can be made from a GoldSrc player model without the editor
 (below); the starter bundle is `assets/paks/README.md`.
 
+A yellow "Skins" line right above Help & Info, in the main menu and in the pause menu, opens the Skins
+screen (`ui/skins_screen/`), for a host alone, a host with guests, a guest and a player in no session
+alike. It lists the same skins as whole figures in rows of five under the same three headings, and shows
+the chosen one large at the right with its name, its file, who would see it, and Wear; the worn one says
+"Worn". Wear sets the pick the Settings row holds (`coop/player/local_body`), and the mark moves when the
+body says the pick has. A file of the player's own can be renamed and, after a question, deleted
+(`coop/skin_import`). "Open the folder" shows the `skins/` folder, and coming back to the game window
+reads it again. The line stands there whether or not the "Join a game" line is hidden. [?]
+
+The tab "Model catalog" (`ui/skins_screen/catalog_page`, `coop/model_catalog`) lists wootguy's catalog of
+Half-Life player models, which GitHub serves: a search by name, adult entries hidden until "Show 18+" is
+ticked, a picture of each. "Download and wear" and "Download only" fetch the model and make it a skin of the
+player's own `skins/` folder as the converter does; nothing is sent to a session, and the tab works in the
+menu and in any world. [?]
+
 #### A GoldSrc model as a skin file
 
 `coop/skin_convert` makes a `.mvskin` from a `.mdl` of version 10, with the `<name>T.mdl` beside it
 when the model holds no pictures of its own. `coop/skin_import` writes the result into the player's
 `skins/` folder under a name made of its title, never over another file, and renames and removes such a
-skin; a worn one is moved to the new file, or to the backup, first. Nothing in the game offers it yet. [?] The model is the player's own file on their own PC and is read as a stranger's: every
-read is bounded, and the same input gives the same bytes on every PC. [?]
+skin; a worn one is moved to the new file, or to the backup, first. The Skins screen offers the renaming,
+the removing and, on its tab "Convert a model", the making: files by Windows' own window or a typed path
+(a folder gives its `.mdl` files, one level deep), a name and the adults-only mark for each, at most 100 in
+the list (`ui/skins_screen/convert_list`). The last tile of "Your skins" and the row "Add a skin" of the
+game's Settings open the tab. [?] A path on another computer is not opened. The model is the player's own
+file on their own PC and is read as a stranger's: every read is bounded, and the same input gives the same
+bytes on every PC. [?]
 
 Each bone gets a part of the body by its name ("Bip01 L UpperArm", "Bip01 Pelvis"). Each part is
 turned and stretched so that the model's joints lie on the player's, the model taken to face -y with z
@@ -305,10 +315,14 @@ Creature hits are the one relay: the host runs the creatures. A creature of a pa
 fossil hound) hits through those verbs, and its copy on a client makes no hit of its own, so when the host's
 creature hits a peer's puppet the host sends that peer a reliable `PlayerHit`, which runs the same verb on the
 peer's own player (`coop/player/player_hit`), armour and inventory mitigation included, so its health stream
-and hurt flash follow. `[RD]`: read from the code, not yet run on the rig.
+and hurt flash follow. `[RD]`: read from the code, not yet run on the rig. The murder kerfur's spike calls
+`Add Player Damage` itself, which adds no bleeding, and its hit crosses as that verb, the guest's copy as its
+source; a guest shown lying down is passed over `[RD]`.
 
 Death is per peer and runs natively to its end: the sound, the dead flag, the black screen. The
-cut is the last stage, the travel that would unload the world.
+cut is the last stage, the travel that would unload the world. A dead player's pose says health 0,
+whatever its health is: a death that leaves the health (a killer wisp's kill, the game's own `kill`)
+is read dead by every judge of a player's life all the same (`coop/player/local_streams`). `[?]`
 
 The game ends a run by travelling to the menu level, and dying is only one of the ways it gets
 there: a handful of blueprints -- the game-over actor the Evil and the bad sun spawn, the flesh
@@ -344,7 +358,7 @@ text cut where it is, since its own travel to the menu would ask for a second re
 1.5 s: the engine's own camera fade, started as the black screen is taken off (`ue_wrap/engine/camera_fade`).
 A host that dies is revived the same way, so a host death does not
 end the session; a revive that fails returns to the menu, and on a host that ends the lobby.
-Other peers see the death through the ragdoll bit.
+Other peers see the fall through the ragdoll bit and the death through that health of 0.
 
 ### Sleep
 
@@ -354,8 +368,8 @@ world at the normal rate: a watch on the game's sleep call takes the world's dil
 the frame of the call and, while the rest lasts, runs the player's body and the world's effects at
 the game's own factor, with food and coffee settled to the rate they would have had
 (`coop/player/sleep_rest`). What crosses the wire is who rests. Each peer's state (awake, resting
-in a bed or fainted, dreaming in a nightmare) with the bed's class name goes from a client to the
-host, which relays it to every other client; the host's own sleeping flag goes to the clients, which show
+in a bed or fainted, dreaming in a nightmare) with the bed's class name, and whether its player has
+lived through the rest, goes from a client to the host, which relays it to every other client; the host's own sleeping flag goes to the clients, which show
 one chat line naming the host when it rises. A joiner is sent the host's flag and every peer's
 state that is not awake, and a leaver is told to every client as awake.
 
@@ -537,8 +551,8 @@ The roster, kick and ban, the host's commands, the rights a friend is given and 
 | `HandRecord` | each peer to the host; the host to all | a held item's own save record, chunked, for its hand mirrors |
 | `HandItem`, `ItemActivate` | each peer, relayed | the held item's class, its actor's name and its hold slot's item name (the key of the game's item tables); the flashlight state |
 | `FireExtState`, `FireExtIntent` | the host to all; a client to the host | a world extinguisher's thrust and charge, a player's spray; a client's spray on or off, and its damage to a copy asked of the host |
-| `PlayerHit` | host to the hit peer | a parked creature's hit on the peer's puppet: the verb (addDamage or punch) to run on its own player |
-| `SleepState` | a client to the host; the host to all | a rest state with its bed (awake, resting, dreaming); the host's sleeping flag; one peer's rest state relayed |
+| `PlayerHit` | host to the hit peer | a parked creature's hit on the peer's puppet: the verb (addDamage, punch or `Add Player Damage`) to run on its own player |
+| `SleepState` | a client to the host; the host to all | a rest state with its bed (awake, resting, dreaming) and the sleeper's life; the host's sleeping flag; one peer's rest state relayed |
 | `BulkBegin`, `BulkChunk`, `BulkEnd` (the Profile type) | both | the per-player profile (items, what its containers hold, vitals, standing spot), pre-world |
 | `AtvPartIntent` | a client to the host | one piece of work on an ATV's wheels or spare, which the host judges and runs on its copy ([vehicles.md](vehicles.md)) |
 
@@ -549,8 +563,8 @@ preferences are in the set of messages a host may send before the joiner's world
 choice made during the load is not lost. Hand items and item states are replayed to the joiner
 at its ready edge. A joiner is sent the host's sleeping flag and the rest state of every peer
 that is not awake. A joiner that rests before the host holds its world ready has that report refused, and repeats
-it each time the host's sleeping flag reaches it, which the host sends once it holds the joiner ready. The inventory is seeded before the world. A peer's death state is not seeded; a joiner sees a
-dead peer through the ragdoll bit of its next pose. A joiner is sent every chair seat. A joiner who holds a counted item (a gas can, a cement bag, a concrete bucket) is counted from its first profile: the hold arrives in the profile's hand record, an entry stands over any later claim, and a pour before the count exists waits for it (see [fuel-machines.md](fuel-machines.md), What an item holds). A rejoiner finds its entries standing, its stored profile rewritten to them, and the keys the host overrode sent again at its ready edge.
+it each time the host's sleeping flag reaches it, which the host sends once it holds the joiner ready. The inventory is seeded before the world. A peer's death state is not seeded; a joiner reads a
+dead peer from its next pose, the fall from the ragdoll bit and the death from its health of 0. A joiner is sent every chair seat. A joiner who holds a counted item (a gas can, a cement bag, a concrete bucket) is counted from its first profile: the hold arrives in the profile's hand record, an entry stands over any later claim, and a pour before the count exists waits for it (see [fuel-machines.md](fuel-machines.md), What an item holds). A rejoiner finds its entries standing, its stored profile rewritten to them, and the keys the host overrode sent again at its ready edge.
 
 ## Known limits
 

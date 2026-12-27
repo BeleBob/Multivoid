@@ -29,16 +29,15 @@ namespace R = ue_wrap::reflection;
 constexpr wchar_t kClassName[] = L"prop_wMannequin_C";
 constexpr size_t  kRows = 8;
 
-// One walker's row. `actor` is the copy it was applied to (null while the state is held), named by its slot index and serial so a
-// copy that ended is never taken for another born at its address.
+// One walker's row. `actor` is the copy it was applied to (null while the state is held), named by its SlotId so a copy that
+// ended is never taken for another born at its address.
 struct Row {
     bool                used = false;
     coop::net::WireKey  key{};
     uint8_t             looking = 1;
     uint8_t             target = 0xFF;
     void*               actor = nullptr;
-    int32_t             index = -1;
-    int32_t             serial = 0;
+    R::SlotId           slot;
     uint32_t            born = 0;  // the order rows were made in
 };
 Row      g_rows[kRows];
@@ -51,7 +50,7 @@ uint64_t g_setAsked = ~uint64_t{0};
 
 // Unbounded, as the object index keeps its listeners (Source's entity list, entitylist.h:82): a fixed table refuses its
 // next consumer at boot.
-std::vector<HuntFn> g_subs;
+std::vector<CopyFn> g_subs;
 
 bool SameKey(const coop::net::WireKey& a, const coop::net::WireKey& b) {
     return a.len == b.len && std::memcmp(a.data, b.data, a.len) == 0;
@@ -98,10 +97,10 @@ void Drop(Row& r) {
 }
 
 void Notify(const Row& r, bool ended) {
-    for (size_t i = 0; i < g_subs.size(); ++i) g_subs[i](r.key, r.actor, r.target, ended);
+    for (size_t i = 0; i < g_subs.size(); ++i) g_subs[i](r.key, r.actor, ended);
 }
 
-// Write the row's pose onto its copy, and tell the hunt's listeners.
+// Write the row's pose onto its copy, and tell the copies' listeners.
 void Apply(Row& r) {
     if (!r.actor) return;
     if (AC::WriteWalkerStanding(r.actor, r.looking != 0))
@@ -114,12 +113,11 @@ void Apply(Row& r) {
 
 void Attach(Row& r, void* actor) {
     r.actor = actor;
-    r.index = R::InternalIndexOf(actor);
-    r.serial = R::SlotSerial(r.index);
+    r.slot = R::SlotOf(actor);
 }
 
 bool StillThere(const Row& r) {
-    return r.actor && R::SlotSerial(r.index) == r.serial && R::InternalIndexOf(r.actor) == r.index && R::IsLive(r.actor);
+    return R::IsLiveAt(r.actor, r.slot);
 }
 
 // The live copy that wears `key`, or null.
@@ -132,12 +130,13 @@ void* CopyOf(const coop::net::WireKey& key) {
     return nullptr;
 }
 
-// A copy ended: its row goes with it.
+// A copy ended: its row goes with it, unless it streamed out, when the row keeps the host's last state for the copy born again.
 void OnCopyEnd(const DS::ActorEnd& end) {
     for (Row& r : g_rows) {
         if (!r.used || r.actor != end.actor) continue;
         Notify(r, true);
-        Drop(r);
+        if (end.streamedOut) r.actor = nullptr;
+        else Drop(r);
         return;
     }
 }
@@ -188,8 +187,8 @@ bool RowOf(const std::wstring& key, uint8_t& target, bool& looking) {
     return true;
 }
 
-bool SubscribeHunt(HuntFn fn) {
-    UE_ASSERT_GAME_THREAD("walker_state_client::SubscribeHunt");
+bool SubscribeCopies(CopyFn fn) {
+    UE_ASSERT_GAME_THREAD("walker_state_client::SubscribeCopies");
     if (!fn) return false;
     for (size_t i = 0; i < g_subs.size(); ++i)
         if (g_subs[i] == fn) return false;

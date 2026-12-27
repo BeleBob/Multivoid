@@ -147,10 +147,10 @@ void WorldActor::Tick() {
     const uint64_t nowMs = sTrace ? NowMs() : 0;
     const bool trace = sTrace && (nowMs - dbgLastLogMs_ >= 1000);
     void* actor = GetActor();
-    if (!actor || !R::IsLiveByIndex(actor, GetInternalIdx())) {
+    if (!actor || !HoldsLive(actor)) {
         if (trace) { dbgLastLogMs_ = nowMs;
             UE_LOGW("[WA-TRACE client-drive] eid=%u GUARD-FAIL actor=%p idx=%d liveByIdx=0 -- drive dead",
-                    static_cast<uint32_t>(GetId()), actor, GetInternalIdx()); }
+                    static_cast<uint32_t>(GetId()), actor, Slot().index); }
         return;  // unbound / GC'd mirror
     }
     if (!hasPose_) {

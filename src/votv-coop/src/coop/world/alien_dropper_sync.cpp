@@ -55,11 +55,11 @@ constexpr const wchar_t* kPower   = L"I CAN FEEL THE POWER OF HALLOWEEN!!!!!!!!!
 // HOST: what a dropper's graph has done.
 struct Known {
     void* actor;
-    int32_t index;
+    R::SlotId index;
     int hints;
     bool down, power, up;
 };
-struct Due { void* actor; int32_t index; Step step; };
+struct Due { void* actor; R::SlotId index; Step step; };
 struct Waiting { uint32_t eid; Step step; };
 
 N::Session* g_session = nullptr;
@@ -78,7 +78,7 @@ bool Off() {
     return off;
 }
 
-bool Same(void* actor, int32_t index) { return actor && R::IsLiveByIndex(actor, index); }
+bool Same(void* actor, const R::SlotId& slot) { return actor && R::IsLiveAt(actor, slot); }
 
 // The host's record of `dropper`; one first seen past its begin play (a loaded save's) starts from the actor.
 Known& KnownOf(void* dropper) {
@@ -86,12 +86,12 @@ Known& KnownOf(void* dropper) {
     for (Known& k : g_known)
         if (k.actor == dropper) return k;
     const bool power = D::Powered(dropper);
-    g_known.push_back({dropper, R::InternalIndexOf(dropper), power ? 3 : 1, D::Arrived(dropper), power, D::Rising(dropper)});
+    g_known.push_back({dropper, R::SlotOf(dropper), power ? 3 : 1, D::Arrived(dropper), power, D::Rising(dropper)});
     return g_known.back();
 }
 
 void Take(void* dropper, Step s) {
-    if (!Off() && g_session->connected() && g_due.size() < kMaxWaiting) g_due.push_back({dropper, R::InternalIndexOf(dropper), s});
+    if (!Off() && g_session->connected() && g_due.size() < kMaxWaiting) g_due.push_back({dropper, R::SlotOf(dropper), s});
 }
 
 N::EventCuePayload CueOf(Step s, EL::ElementId eid) {
@@ -106,7 +106,7 @@ N::EventCuePayload CueOf(Step s, EL::ElementId eid) {
 sg::Verdict OnBornPre(const sg::Call& c) {
     if (Is(N::Role::Host)) {
         std::erase_if(g_known, [&](const Known& k) { return k.actor == c.object; });
-        g_known.push_back({c.object, R::InternalIndexOf(c.object), 0, false, false, false});
+        g_known.push_back({c.object, R::SlotOf(c.object), 0, false, false, false});
     }
     if (!Is(N::Role::Client)) return sg::Verdict::Run;
     if (WA::MaterializingEid() == 0) g_look = true;

@@ -41,7 +41,7 @@
 #include <atomic>
 #include <cmath>
 #include <string>
-#include <unordered_set>
+#include <unordered_map>
 #include <vector>
 
 namespace coop::level_visit {
@@ -88,12 +88,13 @@ void* g_level = nullptr;
 void* g_controller = nullptr;  // this machine's player controller, kept at the trip's start for the visit's end
 // The world's own actors (its persistent level's) when the visit began: what a map's script spawns lands in that level
 // too, far below the world, and is told apart from them at the end and removed with the map.
-std::unordered_set<void*> g_worldActors;
+std::unordered_map<void*, R::SlotId> g_worldActors;   // each with its SlotId: a script's actor at a dead one's address is new
 // The visitor's own item in hand during the visit (one of the world's), and the one to give back after the end: the
 // game's death drops what the player holds where it dies, which is in the map.
 void* g_carried = nullptr;
 void* g_carriedClass = nullptr;  // its class: the game's drop replaces the held actor with a new one of it
 void* g_return = nullptr;
+R::SlotId g_controllerSlot, g_carriedSlot, g_returnSlot, g_streamingSlot, g_levelSlot;  // each taken with its pointer
 ULONGLONG g_returnSinceMs = 0;
 ue_wrap::FVector g_home{};
 ULONGLONG g_loadAtMs = 0;
@@ -174,7 +175,10 @@ void* HeldActor(void* me) {
     return h && R::IsLive(h) ? h : nullptr;
 }
 
-bool InVisitedLevel(void* obj) { return obj && g_level && R::IsLive(obj) && R::OuterOf(obj) == g_level; }
+void* Streaming() { return R::IsLiveAt(g_streaming, g_streamingSlot) ? g_streaming : nullptr; }
+void* VisitLevel() { return R::IsLiveAt(g_level, g_levelSlot) ? g_level : nullptr; }
+bool OfTheWorld(void* a) { auto it = g_worldActors.find(a); return it != g_worldActors.end() && R::IsSlotStill(a, it->second); }
+bool InVisitedLevel(void* obj) { return obj && VisitLevel() && R::IsLive(obj) && R::OuterOf(obj) == g_level; }
 
 // Whether `obj` belongs to the visited map, for the whole visit: once the level is known, its own objects; while it
 // still loads (its BeginPlay and first ticks run inside the engine's add-to-world, before the tick below sees it), any
@@ -341,12 +345,15 @@ sg::Verdict OnLoadLevelPre(const sg::Call& call) {
                                                                  : L"");
         }
         g_controller = E::GetController(me);  // the placed player takes it as its level begins play: kept now
+        g_controllerSlot = R::SlotOf(g_controller);
         coop::death_screen::ClearBlackScreen();
         g_worldActors.clear();
-        for (void* a : WorldLevelActors()) g_worldActors.insert(a);
+        for (void* a : WorldLevelActors()) g_worldActors[a] = R::SlotOf(a);
         g_carried = HeldActor(me);
+        g_carriedSlot = R::SlotOf(g_carried);
         g_carriedClass = g_carried ? R::ClassOf(g_carried) : nullptr;
         g_streaming = LI::Load(me, g_map, kOrigin);
+        g_streamingSlot = R::SlotOf(g_streaming);
         g_level = nullptr;
         g_loadAtMs = ::GetTickCount64();
         g_endAsked.store(false);
@@ -482,7 +489,7 @@ void Finish(bool revive, const wchar_t* why) {
     if (gi && offFlag >= 0) *(static_cast<uint8_t*>(gi) + offFlag) = 0;
     const int32_t offPass = GiOffset(L"NewVar_6");
     if (gi && offPass >= 0) ue_wrap::field_io::WriteFStringField(gi, offPass, g_pass);
-    if (me && E::GetController(me) == nullptr && g_controller && R::IsLive(g_controller))
+    if (me && E::GetController(me) == nullptr && R::IsLiveAt(g_controller, g_controllerSlot))
         UE_LOGW("level_visit: the player had no controller at the visit's end -- possessed again (ok=%d)",
                 Possess(g_controller, me) ? 1 : 0);
     coop::level_visit_sky::Show();
@@ -491,12 +498,12 @@ void Finish(bool revive, const wchar_t* why) {
     // held, or, when the game's death replaced that one with a new drop, the new one of its class.
     int removed = 0;
     void* held = HeldActor(me);
-    const bool carriedGone = g_carried && !R::IsLive(g_carried);
+    const bool carriedGone = g_carried && !R::IsLiveAt(g_carried, g_carriedSlot);
     void* dropped = nullptr;
     for (void* a : WorldLevelActors()) {
         ue_wrap::FVector at{};
         void* parent = nullptr;
-        if (a == me || a == held || g_worldActors.count(a) || !E::TryGetActorLocation(a, at) || at.Z >= kVisitFloorZ ||
+        if (a == me || a == held || OfTheWorld(a) || !E::TryGetActorLocation(a, at) || at.Z >= kVisitFloorZ ||
             coop::players::Registry::Get().IsPuppetBody(a) || coop::hand_item::IsHandAxisActor(a) ||
             (E::GetAttachParentActor(a, parent) && parent && (parent == me || parent == held)))
             continue;
@@ -513,6 +520,7 @@ void Finish(bool revive, const wchar_t* why) {
     if (dropped) {
         E::TeleportTo(dropped, {g_home.X, g_home.Y, g_home.Z + 50.f}, ue_wrap::FRotator{});
         g_return = dropped;
+        g_returnSlot = R::SlotOf(dropped);
         g_returnSinceMs = ::GetTickCount64();
     }
     UE_LOGI("level_visit: %d actor(s) the map's script spawned removed with it; the visitor's dropped item %hs",
@@ -520,7 +528,7 @@ void Finish(bool revive, const wchar_t* why) {
     g_worldActors.clear();
     g_carried = nullptr;
     g_carriedClass = nullptr;
-    const bool unloaded = LI::Unload(g_streaming);
+    const bool unloaded = LI::Unload(Streaming());
     const bool canRevive = revive && coop::death_revive::ReviveAvailable();
     if (canRevive) coop::death_revive::NoteRunEndCancelled(nullptr, L"the visit's end", false);
     else if (revive && me) Teleport(me, g_home);
@@ -628,7 +636,7 @@ void ApplyVisitHide() {
 // The visitor's item that its death dropped in the map, back in its hand once it is revived (or at its feet).
 void GiveBack() {
     if (!g_return) return;
-    if (!R::IsLive(g_return)) {
+    if (!R::IsLiveAt(g_return, g_returnSlot)) {
         g_return = nullptr;
         return;
     }
@@ -713,8 +721,9 @@ void Tick() {
     }
     void* me = Local();
     g_hookCheckQuit = false;
-    if (void* h = HeldActor(me); h && g_worldActors.count(h)) {
+    if (void* h = HeldActor(me); h && OfTheWorld(h)) {
         g_carried = h;
+        g_carriedSlot = R::SlotOf(h);
         g_carriedClass = R::ClassOf(h);
     }
     // A map that ends before it has loaded ends a visit the player never began: it is still in the world.
@@ -724,12 +733,13 @@ void Tick() {
         // it, but no production code of ours binds an engine delegate (the one binder in the tree, coop/dev/
         // pause_menu_probe_bind, measures a bound pair and not the engine's own broadcast), so nothing announces the
         // load through our substrate yet. A delegate-binding substrate is its own package; the poll goes with it.
-        g_level = LI::LoadedLevel(g_streaming);
+        g_level = LI::LoadedLevel(Streaming());
+        g_levelSlot = R::SlotOf(g_level);
         static ULONGLONG s_said = 0;
         if (!g_level && ::GetTickCount64() - s_said > 5000) {
             s_said = ::GetTickCount64();
             UE_LOGI("level_visit: %ls still loading (%llu ms) -- %hs", g_map.c_str(), ::GetTickCount64() - g_loadAtMs,
-                    LI::DescribeState(g_streaming).c_str());
+                    LI::DescribeState(Streaming()).c_str());
         }
         if (!g_level) {
             if (::GetTickCount64() - g_loadAtMs > kLoadBoundMs) Finish(false, L"the map did not load");
@@ -788,7 +798,7 @@ bool SlotBelow(int slot) { return slot >= 0 && slot < static_cast<int>(coop::pla
 bool Visiting() { return VisitUnderway(); }
 std::wstring CurrentMap() { return g_phase != Phase::None ? g_map : std::wstring(); }
 std::wstring LastEnd() { return g_lastEnd; }
-void* CurrentLevel() { return g_phase == Phase::In ? g_level : nullptr; }
+void* CurrentLevel() { return g_phase == Phase::In ? VisitLevel() : nullptr; }
 bool ReturnPending() { return g_return != nullptr; }
 DrillStats Stats() {
     return {g_tripsStarted.load(), g_clipsHeldClosed.load(), g_clipChecksAsked.load(), g_lastClipWhy.load()};

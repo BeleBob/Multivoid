@@ -1,4 +1,4 @@
-// coop/props/prop_act_goose.cpp -- the goose family (44) of prop_act's registry: a client's goose plush break, run by the host.
+// coop/props/prop_act_goose.cpp -- the goose family (45) of prop_act's registry: a client's goose plush break, run by the host.
 //
 // 0.9.0n. A goose plush broken (a throw, a blast) runs its `broken`, which mints 100 Rufus that run in from 150 m out. On a
 // client that hundred stood on the breaker's machine alone. Now a client's break of a shared goose is cancelled and asked

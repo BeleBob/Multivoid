@@ -63,10 +63,9 @@ constexpr size_t kMaxHeld = 16;
 std::atomic<N::Session*> g_session{nullptr};
 DevCounts g_dev;
 
-// HOST: each Furfur's player, keyed by its address and checked by its slot and serial.
+// HOST: each Furfur's player, keyed by its address and checked by its SlotId.
 struct Haunt {
-    int32_t index = -1;
-    int32_t serial = 0;
+    R::SlotId actorSlot;
     uint8_t slot = 0;
     bool skull = false;
     bool shownSinceChoose = false;
@@ -78,7 +77,7 @@ std::unordered_map<void*, Haunt> g_haunts;
 // HOST: who burned each wend skull, where and when (its ten are born there three seconds later).
 struct Burn {
     void* skull = nullptr;  // read where it lies while it lives; at its end of play its last place is kept
-    int32_t index = -1;
+    R::SlotId actorSlot;
     ue_wrap::FVector at{};
     uint8_t slot = 0;
     uint64_t ms = 0;
@@ -175,7 +174,7 @@ void Apply(void* f, Haunt& h) {
 void OnSkullEnd(const coop::element::death_seam::ActorEnd& end) {
     for (Burn& b : g_burns) {
         if (b.skull != end.actor) continue;
-        if (R::ObjectAt(end.actorIndex) == end.actor) ue_wrap::engine::TryGetActorLocation(end.actor, b.at);
+        if (R::IsSlotStill(end.actor, end.slot)) ue_wrap::engine::TryGetActorLocation(end.actor, b.at);
         b.skull = nullptr;
     }
 }
@@ -184,7 +183,7 @@ uint64_t g_classSetAsked = 0;
 
 bool BurnerOf(const ue_wrap::FVector& at, uint64_t now, uint8_t& slot) {
     for (auto it = g_burns.rbegin(); it != g_burns.rend(); ++it) {
-        if (it->skull && R::IsLiveByIndex(it->skull, it->index)) ue_wrap::engine::TryGetActorLocation(it->skull, it->at);
+        if (it->skull && R::IsLiveAt(it->skull, it->actorSlot)) ue_wrap::engine::TryGetActorLocation(it->skull, it->at);
         if (now - it->ms > kBurnMs || Dist2(it->at, at) > kBurnCm * kBurnCm) continue;
         if (!BodyOf(it->slot)) return false;
         slot = it->slot;
@@ -210,13 +209,12 @@ void Choose(void* f, Haunt& h, const char* why) {
 // HOST: the record of `f`, made (and its player chosen) at the first meeting. A record whose slot now holds another
 // object is the old tenant's and is made afresh.
 Haunt& Meet(void* f) {
-    const int32_t idx = R::InternalIndexOf(f);
+    const R::SlotId idx = R::SlotOf(f);
     auto [it, fresh] = g_haunts.emplace(f, Haunt{});
     Haunt& h = it->second;
-    if (!fresh && h.index == idx && R::SlotSerial(idx) == h.serial) return h;
+    if (!fresh && h.actorSlot == idx) return h;
     h = Haunt{};
-    h.index = idx;
-    h.serial = R::AllocateSlotSerial(idx);
+    h.actorSlot = idx;
     h.skull = F::IsSkullBorn(f);
     coop::world_actor_sync::HostEnroll(f);  // the level's own Furfur too: the haunted client needs a copy
     Choose(f, h, "first met");
@@ -321,7 +319,7 @@ SG::Verdict OnIgnitePre(const SG::Call& call) {
     Burn b;
     b.ms = now;
     b.skull = call.object;
-    b.index = R::InternalIndexOf(call.object);
+    b.actorSlot = R::SlotOf(call.object);
     ue_wrap::engine::TryGetActorLocation(call.object, b.at);
     const char* how = "the player nearest it";
     const uint8_t lighting = coop::prop_act_fire_ask::LightingSlot();
@@ -445,13 +443,13 @@ void NoteFaded(void* copy) { g_fadedMs[copy] = N::NowMs(); }
 
 uint8_t HauntedSlot(void* furfur) {
     auto it = g_haunts.find(furfur);
-    if (it == g_haunts.end() || !R::IsLiveByIndex(furfur, it->second.index)) return 0;
+    if (it == g_haunts.end() || !R::IsLiveAt(furfur, it->second.actorSlot)) return 0;
     return it->second.slot;
 }
 
 void OnPeerLeft(uint8_t slot) {
     for (auto it = g_haunts.begin(); it != g_haunts.end();) {
-        if (!R::IsLiveByIndex(it->first, it->second.index)) {
+        if (!R::IsLiveAt(it->first, it->second.actorSlot)) {
             it = g_haunts.erase(it);
             continue;
         }
@@ -480,7 +478,7 @@ const DevCounts& DevRead() { return g_dev; }
 
 void OnDisconnect() {
     for (auto& [f, h] : g_haunts)
-        if (R::IsLiveByIndex(f, h.index)) {
+        if (R::IsLiveAt(f, h.actorSlot)) {
             SP::Unserve(f);
             F::SetSeenHere(f, true);  // the host's screen shows it again, as single player does
         }

@@ -1,5 +1,5 @@
 # votv-coop/sources_dev_creatures.cmake -- the drills and probes of the creatures (src/coop/dev/): the Octa, the kerfurs, the
-# wisps, the roach, the Furfur, a creature's hits, what its copies show, a copy's pace and a resting creature's stream. One per line. Split from
+# wisps, the roach, the Furfur, a creature's hits, what its copies show, a copy's pace and a resting creature's stream, and the ends of things. One per line. Split from
 # sources_dev.cmake when that list passed the 800-line cap; it includes this one.
 
 list(APPEND VOTVCOOP_DEV_SOURCES
@@ -14,10 +14,13 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/octa_probe.cpp
     src/coop/dev/kerfur_menu_drill.cpp
     src/coop/dev/kerfur_convert_drill.cpp
+    src/coop/dev/kerfur_convert_drill_guest.cpp
+    src/coop/dev/kerfur_convert_drill_host.cpp
     src/coop/dev/kerfur_serve_drill.cpp
     src/coop/dev/kerfur_serve_drill_disc.cpp
     src/coop/dev/kerfur_serve_drill_disc_judge.cpp
     src/coop/dev/kerfur_serve_drill_steps.cpp
+    src/coop/dev/kerfur_serve_drill_task.cpp
     src/coop/dev/kerfur_census.cpp
     src/coop/dev/spawn_npc.cpp
     src/coop/dev/wisp_drill.cpp
@@ -44,6 +47,8 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/erie_drill_walk.cpp
     src/coop/dev/erie_drill_world.cpp
     src/coop/dev/erie_red.cpp
+    src/coop/dev/murderfur_red.cpp
+    src/coop/dev/omega_red.cpp
     src/coop/dev/drill_creature_stage.cpp
     src/coop/dev/show_drill_judge.cpp
     src/coop/dev/show_drill_host.cpp
@@ -61,15 +66,24 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/rows_drill_gunthief_guest.cpp
     src/coop/dev/rows_drill_gunthief_places.cpp
     src/coop/dev/rows_drill_host.cpp
+    src/coop/dev/rows_drill_fur.cpp
+    src/coop/dev/rows_drill_fur_hunt.cpp
+    src/coop/dev/rows_drill_fur_hunt_guest.cpp
+    src/coop/dev/rows_drill_fur_grave.cpp
+    src/coop/dev/rows_drill_fur_grave_guest.cpp
     src/coop/dev/rows_drill_reads.cpp
     src/coop/dev/rows_drill_rob.cpp
     src/coop/dev/end_drill.cpp
     src/coop/dev/end_drill_alone.cpp
+    src/coop/dev/end_drill_burst.cpp
     src/coop/dev/end_drill_cast.cpp
     src/coop/dev/end_drill_guest.cpp
     src/coop/dev/end_drill_npc.cpp
     src/coop/dev/end_drill_owned.cpp
+    src/coop/dev/end_drill_prop.cpp
+    src/coop/dev/end_drill_settle.cpp
     src/coop/dev/end_drill_trash.cpp
+    src/coop/dev/end_drill_wire.cpp
     src/coop/dev/end_red.cpp
     src/coop/dev/gameover_drill.cpp
     src/coop/dev/skin_muffle_drill.cpp
@@ -85,4 +99,22 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/furfur_drill_host.cpp
     src/coop/dev/argy_drill.cpp
     src/coop/dev/kgamer_probe.cpp
+    src/coop/dev/kerfur_colour_drill.cpp
+    src/coop/dev/kerfur_colour_drill_guest.cpp
+    src/coop/dev/kerfur_colour_drill_held_guest.cpp
+    src/coop/dev/kerfur_colour_drill_held_host.cpp
+    src/coop/dev/kerfur_colour_drill_host.cpp
+    src/coop/dev/kerfur_colour_drill_read.cpp
+    src/coop/dev/kerfur_colour_drill_steps.cpp
+    src/coop/dev/self_end_drill.cpp
+    src/coop/dev/self_end_drill_alone.cpp
+    src/coop/dev/self_end_drill_armed.cpp
+    src/coop/dev/self_end_drill_acts.cpp
+    src/coop/dev/self_end_drill_guest.cpp
+    src/coop/dev/self_end_drill_host.cpp
+    src/coop/dev/self_end_drill_impostor.cpp
+    src/coop/dev/self_end_drill_judge.cpp
+    src/coop/dev/self_end_drill_watch.cpp
+    src/coop/dev/kerfur_colour_drill_strike.cpp
+    src/coop/dev/kerfur_colour_drill_alone.cpp
 )

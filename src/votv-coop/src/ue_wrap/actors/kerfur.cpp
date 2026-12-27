@@ -2,15 +2,23 @@
 
 #include "ue_wrap/actors/kerfur.h"
 
+#include "ue_wrap/actors/creature_body.h"  // ComponentOf
 #include "ue_wrap/actors/puppet.h"
 #include "ue_wrap/core/call.h"
+#include "ue_wrap/core/component_calls.h"
+#include "ue_wrap/core/field_io.h"
 #include "ue_wrap/core/kismet_timer.h"
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/core/object_index.h"
 #include "ue_wrap/core/reflection.h"
 #include "ue_wrap/core/sdk_profile.h"
 #include "ue_wrap/engine/engine.h"
+#include "ue_wrap/engine/engine_anim.h"
 #include "ue_wrap/engine/engine_attach.h"
+#include "ue_wrap/engine/engine_component.h"  // SetComponentVisible, ReadStaticMesh, TryGetComponentLocation
+#include "ue_wrap/engine/engine_pawn.h"  // DestroyActor
+#include "ue_wrap/engine/engine_skel_physics.h"  // SetComponentWorldLocation
+#include "ue_wrap/world/world_singleton.h"
 
 #include <cstring>
 #include <cwchar>
@@ -34,7 +42,6 @@ void* ResolveKerfurClass() {
 // FindPropertyOffset returns -1 when absent (>= 0 is a valid offset). The hot reads
 // (ReadKerfurState per tick) never re-walk once these settle.
 int32_t g_offState     = -2;  // TEnumAsByte<enum_kerfurCommand> "State"
-int32_t g_offSpooky    = -2;  // bool "isSpooky"
 int32_t g_offFace      = -2;  // int32 "faceMaterialIndex"
 int32_t g_offKill      = -2;  // bool "kill" (murderfur-mode guard)
 
@@ -42,7 +49,6 @@ void ResolveKerfurOffsets() {
     void* kc = ResolveKerfurClass();
     if (!kc) return;
     if (g_offState  == -2) g_offState  = R::FindPropertyOffset(kc, L"State");
-    if (g_offSpooky == -2) g_offSpooky = R::FindPropertyOffset(kc, L"isSpooky");
     if (g_offFace   == -2) g_offFace   = R::FindPropertyOffset(kc, L"faceMaterialIndex");
     if (g_offKill   == -2) g_offKill   = R::FindPropertyOffset(kc, L"kill");
 }
@@ -91,13 +97,11 @@ bool HasSaveKey(void* actor) {
     return !(w.empty() || w == L"None");  // a non-None key -> this NPC is a save object
 }
 
-bool ReadKerfurState(void* actor, uint8_t& state, bool& spooky, uint8_t& face) {
+bool ReadKerfurState(void* actor, uint8_t& state, uint8_t& face) {
     if (!IsKerfurActor(actor)) return false;
     ResolveKerfurOffsets();
     if (g_offState < 0) return false;
     state  = *reinterpret_cast<const uint8_t*>(reinterpret_cast<const uint8_t*>(actor) + g_offState);
-    spooky = (g_offSpooky >= 0) &&
-             *reinterpret_cast<const bool*>(reinterpret_cast<const uint8_t*>(actor) + g_offSpooky);
     face   = (g_offFace >= 0)
                  ? static_cast<uint8_t>(*reinterpret_cast<const int32_t*>(
                        reinterpret_cast<const uint8_t*>(actor) + g_offFace))
@@ -105,28 +109,229 @@ bool ReadKerfurState(void* actor, uint8_t& state, bool& spooky, uint8_t& face) {
     return true;
 }
 
-void DriveKerfurState(void* actor, uint8_t state, bool spooky) {
+void DriveKerfurState(void* actor, uint8_t state) {
     if (!IsKerfurActor(actor)) return;
     ResolveKerfurOffsets();
     if (g_offState >= 0)
         *reinterpret_cast<uint8_t*>(reinterpret_cast<uint8_t*>(actor) + g_offState) = state;
-    if (g_offSpooky >= 0)
-        *reinterpret_cast<bool*>(reinterpret_cast<uint8_t*>(actor) + g_offSpooky) = spooky;
 }
 
-void NeutralizeAiTimers(void* actor) {
-    if (!IsKerfurActor(actor)) return;
+bool ClearOwnTimers(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
     if (!kismet_timer::Resolved()) {
         static bool sWarned = false;
         if (!sWarned) { sWarned = true;
-            UE_LOGW("kerfur: K2_ClearTimer unresolved -- mirror AI timers NOT neutralized "
-                    "(timer_face/timer_kerf/checkDoor may run local AI on the parked mirror)"); }
-        return;
+            UE_LOGW("kerfur: K2_ClearTimer unresolved -- a copy's timers are NOT cleared (its local AI may run)"); }
+        return false;
     }
-    // K2_ClearTimer(Object, FunctionName) -- the exact inverse of the BP's K2_SetTimerDelegate
-    // ({self, name}) arm (kerfur BeginPlay @8184/@8714/@24444).
-    static const wchar_t* kTimers[3] = {L"timer_face", L"timer_kerf", L"checkDoor"};
-    for (const wchar_t* fn : kTimers) kismet_timer::Clear(actor, fn);
+    // K2_ClearTimer(Object, FunctionName), the inverse of the Blueprint's K2_SetTimerDelegate on {self, name}. Only the
+    // Asmodena arms timerFireball; a class without the function has no such timer.
+    bool ran = true;
+    for (const wchar_t* fn : {L"timer_face", L"timer_kerf", L"checkDoor", L"timerFireball"})
+        ran = kismet_timer::Clear(actor, fn) && ran;
+    return ran;
+}
+
+bool WriteGamemode(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    void* const gamemode = world_singleton::Gamemode();
+    return gamemode && field_io::WriteObjectProperty(actor, L"gamemode", gamemode);
+}
+
+bool SetUpHeadCamera(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    void* const holder = creature_body::ComponentOf(actor, L"cam");
+    void* const camera = holder ? creature_body::ComponentOf(holder, L"ChildActor") : nullptr;
+    void* base = object_index::ClassByName(L"prop_camera_good_C");
+    if (!camera || !base || !R::IsDescendantOfAny(R::ClassOf(camera), &base, 1)) return false;
+    bool ran = field_io::WriteObjectProperty(actor, L"camera", camera);
+    std::vector<void*> parts;
+    engine::OwnWalkStop stop;
+    ran = engine::OwnPrimitiveComponents(camera, parts, stop) > 0 && ran;
+    for (void* part : parts) ran = engine::SetComponentCollisionEnabled(part, 0) && ran;  // 0: none
+    ran = field_io::WriteBoolProperty(camera, L"active", true) && ran;
+    return component_calls::CallParamlessNamed(camera, L"upd") && ran;
+}
+
+bool MakeFace(void* actor) { return IsKerfurActor(actor) && component_calls::CallParamlessNamed(actor, L"makeFace"); }
+
+bool DestroyFace(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    void* const face = creature_body::ComponentOf(actor, L"face");
+    if (!face) return true;
+    const bool destroyed = engine::DestroyActor(face);
+    return field_io::WriteObjectProperty(actor, L"face", nullptr) && destroyed;
+}
+
+bool DropHeld(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    if (!creature_body::ComponentOf(actor, L"holdObject")) return true;
+    return component_calls::CallParamlessNamed(actor, L"dropObject");
+}
+
+namespace {
+
+// The Omega's own fields a held object is shown by, resolved once against its class.
+struct HandFields {
+    int32_t pivot = -2, spot = -2, spot2 = -2, held = -2, anim = -2, forward = -2;
+};
+
+const HandFields& Hands() {
+    static HandFields f;
+    void* const kc = f.held == -2 ? ResolveKerfurClass() : nullptr;
+    if (kc) {
+        f.pivot = R::FindPropertyOffset(kc, L"grabPivot");
+        f.spot = R::FindPropertyOffset(kc, L"grabPivot1");
+        f.spot2 = R::FindPropertyOffset(kc, L"grabPivot2");
+        f.held = R::FindPropertyOffset(kc, L"holdObject");
+        f.anim = R::FindPropertyOffset(kc, L"anim");
+        f.forward = R::FindPropertyOffset(kc, L"meshForw");
+    }
+    return f;
+}
+
+void* ObjectField(void* actor, int32_t off) {
+    if (off < 0) return nullptr;
+    void* const o = *reinterpret_cast<void* const*>(static_cast<const uint8_t*>(actor) + off);
+    return (o && R::IsLive(o)) ? o : nullptr;
+}
+
+// The half-width along X of the static mesh `component` draws, as UStaticMesh::GetBounds gives it.
+bool MeshHalfWidth(void* component, float& half) {
+    void* mesh = nullptr;
+    if (!engine::ReadStaticMesh(component, mesh) || !mesh) return false;
+    static void* sFn = nullptr;
+    if (!sFn) {
+        if (void* cls = R::FindClass(L"StaticMesh")) sFn = R::FindFunction(cls, L"GetBounds");
+    }
+    if (!sFn) return false;
+    ParamFrame f(sFn);
+    if (!f.valid() || !Call(mesh, f)) return false;
+    struct { FVector origin, extent; float radius; } bounds{};  // FBoxSphereBounds
+    static_assert(sizeof(bounds) == 28);
+    if (!f.GetRaw(L"ReturnValue", &bounds, sizeof(bounds))) return false;
+    half = bounds.extent.X;
+    return true;
+}
+
+bool PlayGrab(void* actor, bool forward) {
+    void* const fn = R::FindDispatchFunctionCached(R::ClassOf(actor), L"grabAnimation");
+    if (!fn) return false;
+    ParamFrame f(fn);
+    return f.valid() && f.Set<bool>(L"forward", forward) && Call(actor, f);
+}
+
+bool RightVectorOf(void* component, FVector& out) {
+    void* const fn = R::FindDispatchFunctionCached(R::ClassOf(component), L"GetRightVector");
+    if (!fn) return false;
+    ParamFrame f(fn);
+    if (!f.valid() || !Call(component, f)) return false;
+    out = f.Get<FVector>(L"ReturnValue");
+    return true;
+}
+
+}  // namespace
+
+void* HeldObject(void* actor) {
+    if (!IsKerfurActor(actor)) return nullptr;
+    return ObjectField(actor, Hands().held);
+}
+
+bool HoldShown(void* copy, void* object) {
+    if (!IsKerfurActor(copy) || !object || !R::IsLive(object)) return false;
+    const HandFields& at = Hands();
+    void* const pivot = ObjectField(copy, at.pivot);
+    void* const spot = ObjectField(copy, at.spot);
+    FVector loc{};
+    FRotator turn{};
+    if (!pivot || !spot || !engine::TryGetComponentLocation(spot, loc) ||
+        !engine::TryGetComponentWorldRotation(pivot, turn))
+        return false;
+    bool ran = engine::SetActorRootMovable(object);  // a static root neither moves nor attaches under a movable parent
+    ran = engine::SetActorLocationAndRotation(object, loc, turn) && ran;
+    ran = engine::AttachActorToComponentKeepWorld(object, pivot, /*weld=*/true) && ran;
+    ran = field_io::WriteObjectProperty(copy, L"holdObject", object) && ran;
+    ran = component_calls::CallParamlessNamed(copy, L"bindedHoldObject") && ran;
+    ran = PlayGrab(copy, true) && ran;
+    void* const anim = ObjectField(copy, at.anim);
+    float half = 0.f;
+    if (anim && MeshHalfWidth(engine::RootComponentOf(object), half))
+        ran = field_io::WriteFloatProperty(anim, L"objectSize", half) && ran;
+    return ran;
+}
+
+bool TakeObject(void* kerfur, void* player, void* object) {
+    if (!IsKerfurActor(kerfur) || !player || !object || !R::IsLive(object)) return false;
+    void* const fn = R::FindDispatchFunctionCached(R::ClassOf(kerfur), L"holdObject_kerf");
+    if (!fn) return false;
+    ParamFrame f(fn);
+    if (!f.valid() || !f.Set<void*>(L"player", player) || !f.Set<void*>(L"actor", object) || !Call(kerfur, f))
+        return false;
+    return HeldObject(kerfur) != nullptr;
+}
+
+bool LetGoShown(void* copy) {
+    void* const held = HeldObject(copy);
+    if (!held) return IsKerfurActor(copy);
+    bool ran = component_calls::CallParamlessNamed(copy, L"dest");  // its DestroyedActor is read by nothing
+    ran = engine::DetachActorFromParent(held) && ran;
+    return ran && !HeldObject(copy);
+}
+
+void PoseHands(void* copy) {
+    if (!IsKerfurActor(copy)) return;
+    const HandFields& at = Hands();
+    void* const pivot = ObjectField(copy, at.pivot);
+    void* const spot = ObjectField(copy, at.spot);
+    void* const spot2 = ObjectField(copy, at.spot2);
+    FVector a{}, b{};
+    if (!pivot || !spot || !spot2 || !engine::TryGetComponentLocation(spot, a) ||
+        !engine::TryGetComponentLocation(spot2, b))
+        return;
+    const FVector mid{(a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f, (a.Z + b.Z) * 0.5f};
+    engine::SetComponentWorldLocation(pivot, mid);
+    void* const anim = ObjectField(copy, at.anim);
+    if (!anim) return;
+    static R::InstanceOffset sGrab{L"grabLoc"};
+    static R::InstanceOffset sRight{L"rVec"};
+    uint8_t* const base = static_cast<uint8_t*>(anim);
+    if (const int32_t off = sGrab.Of(anim); off >= 0) std::memcpy(base + off, &mid, sizeof(mid));
+    FVector right{};
+    void* const forward = ObjectField(copy, at.forward);
+    if (const int32_t off = sRight.Of(anim); off >= 0 && forward && RightVectorOf(forward, right))
+        std::memcpy(base + off, &right, sizeof(right));
+}
+
+bool ShowSentient(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    // A zeroed frame: setStyle's `contrcut` is false.
+    bool ran = component_calls::CallParamlessNamed(actor, L"setStyle");
+    ran = component_calls::CallParamlessNamed(actor, L"makeSentient") && ran;
+    void* coloured = object_index::ClassByName(L"kerfurOmega_col_C");
+    if (coloured && R::IsDescendantOfAny(R::ClassOf(actor), &coloured, 1))
+        ran = component_calls::CallParamlessNamed(actor, L"setStyle") && ran;
+    return ran;
+}
+
+bool SetFaceAngry(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    void* const face = creature_body::ComponentOf(actor, L"face");
+    void* const mesh = face ? creature_body::ComponentOf(face, L"face") : nullptr;
+    void* const instance = mesh ? anim::RunningAnimInstance(mesh) : nullptr;
+    return instance && field_io::WriteFloatProperty(instance, L"angy", 1.f);
+}
+
+bool ShowKillMesh(void* actor) {
+    if (!IsKerfurActor(actor)) return false;
+    void* const mesh = creature_body::ComponentOf(actor, L"StaticMesh1");
+    return mesh && engine::SetComponentVisible(mesh, true, false);
+}
+
+bool ReadSentient(void* actor) {
+    int32_t off = -1;
+    uint8_t mask = 0;
+    return IsKerfurActor(actor) && R::FindBoolProperty(R::ClassOf(actor), L"sentient", off, mask) && off >= 0 &&
+           (static_cast<const uint8_t*>(actor)[off] & mask) != 0;
 }
 
 bool ReadKill(void* actor) {
@@ -164,14 +369,14 @@ bool IsInsertPlayerRead(void* callerFunction, const uint8_t* callerLocals, const
     // one: a world that reloads the class brings a new function, possibly at the old class's address.
     static void*   sCls = nullptr;
     static void*   sUber = nullptr;
-    static int32_t sUberIdx = -1;
+    static R::SlotId sUberIdx;
     static int32_t sOff = -1;
     void* kc = ue_wrap::object_index::ClassByName(P::name::NpcClass_KerfurOmega);
     if (!kc) return false;
-    if (kc != sCls || (sUber && (!R::IsLiveByIndex(sUber, sUberIdx) || R::OuterOf(sUber) != kc))) {
+    if (kc != sCls || (sUber && (!R::IsLiveAt(sUber, sUberIdx) || R::OuterOf(sUber) != kc))) {
         sCls = kc;
         sUber = R::FindFunction(kc, L"ExecuteUbergraph_kerfurOmega");
-        sUberIdx = sUber ? R::InternalIndexOf(sUber) : -1;
+        sUberIdx = sUber ? R::SlotOf(sUber) : R::SlotId{};
         sOff = sUber ? R::FindPropertyOffset(sUber, L"CallFunc_getMainPlayer_AsMain_Player_1") : -1;
         if (sOff < 0)
             UE_LOGW("kerfur: the disc insert's player variable did not resolve (ubergraph %p) -- a served "

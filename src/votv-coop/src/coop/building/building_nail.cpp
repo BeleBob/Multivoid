@@ -518,7 +518,7 @@ namespace {
 // on the Landscape or a static mesh); an end with no actor is the world only then, and an unpaired nail's empty end is none.
 struct NailEdge {
     void* nail;
-    int32_t nailIdx;
+    R::SlotId nailIdx;
     void* a;
     void* b;
     bool world;
@@ -528,7 +528,7 @@ constexpr size_t kMaxPinHops = 8;   // props nailed in a chain, walked from the 
 // The cache of Pinned: the edges of every live nail and each asked prop's answer, built at the generation g_pinAt.
 std::vector<NailEdge> g_pinEdges;
 struct PinAnswer {
-    int32_t idx;   // the prop's slot when asked: another object at the same address is asked again
+    R::SlotId idx;   // the prop's SlotId when asked: another object at the same address is asked again
     bool pinned;
 };
 std::unordered_map<void*, PinAnswer> g_pinAnswers;
@@ -547,14 +547,14 @@ void CollectEdge(void* ctx, void* nail) {
     void* b = nullptr;
     if (!NL::EndActors(nail, a, b) || NailBrokenNow(nail) || (!a && !b)) return;
     const bool world = NailFlag(g_nailedOff, nail) && NailFlag(g_staticOff, nail);
-    static_cast<std::vector<NailEdge>*>(ctx)->push_back(NailEdge{nail, R::InternalIndexOf(nail), a, b, world});
+    static_cast<std::vector<NailEdge>*>(ctx)->push_back(NailEdge{nail, R::SlotOf(nail), a, b, world});
 }
 
 bool WalkPinned(void* prop) {
     std::vector<void*> seen{prop};
     for (size_t i = 0; i < seen.size() && i < kMaxPinHops; ++i) {
         for (const NailEdge& e : g_pinEdges) {
-            if (!(e.a == seen[i] || e.b == seen[i]) || !R::IsLiveByIndex(e.nail, e.nailIdx)) continue;
+            if (!(e.a == seen[i] || e.b == seen[i]) || !R::IsLiveAt(e.nail, e.nailIdx)) continue;
             void* const other = e.a == seen[i] ? e.b : e.a;
             if (!other) {
                 if (e.world) return true;   // the world: the Landscape, a static mesh
@@ -578,7 +578,7 @@ bool Pinned(void* prop) {
         if (!NL::ForEachLiveNail(&CollectEdge, &g_pinEdges)) return false;
         g_pinAt = g_pinGen;
     }
-    const int32_t idx = R::InternalIndexOf(prop);
+    const R::SlotId idx = R::SlotOf(prop);
     const auto it = g_pinAnswers.find(prop);
     if (it != g_pinAnswers.end() && it->second.idx == idx) return it->second.pinned;
     const bool pinned = WalkPinned(prop);

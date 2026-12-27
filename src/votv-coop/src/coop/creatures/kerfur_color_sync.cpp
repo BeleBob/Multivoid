@@ -90,7 +90,7 @@ uint32_t EidOf(void* actor) {
 void* ActorOf(uint32_t eid) {
     coop::element::Element* el = coop::element::Registry::Get().Get(static_cast<coop::element::ElementId>(eid));
     void* actor = el ? el->GetActor() : nullptr;
-    if (!actor || !R::IsLiveByIndex(actor, el->GetInternalIdx())) return nullptr;
+    if (!actor || !el || !R::IsLiveAt(actor, el->Slot())) return nullptr;
     return actor;
 }
 

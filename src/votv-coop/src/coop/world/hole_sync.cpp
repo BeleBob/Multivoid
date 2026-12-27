@@ -71,7 +71,7 @@ ue_wrap::CachedObjRef g_igetis;   // HOST: the Igetis whose montage's start is w
 bool g_igetisAnim = false;
 // HOST: shots and rooms made this tick, read on the next (their transform is set at their finish). The slot index
 // captured at catch time validates liveness across the tick, as the birth catch's queue does.
-struct Pending { void* actor; int32_t idx; };
+struct Pending { void* actor; R::SlotId idx; };
 std::vector<Pending> g_shots;
 std::vector<Pending> g_newRooms;
 constexpr float kBodyRadius = 70.f, kShotRange = 50000.f;
@@ -220,7 +220,7 @@ void DeliverCrossing(void* shot, const ue_wrap::FVector& a, const ue_wrap::FRota
 void OnBeginDeferred(void* /*context*/, void* srcObj, void* spawned) {
     if (IsClient() || !spawned) return;
     const auto& name = R::NameOf(R::ClassOf(spawned));
-    const int32_t idx = R::InternalIndexOf(spawned);
+    const R::SlotId idx = R::SlotOf(spawned);
     if (R::NameEquals(name, kGuard)) {
         g_guardBorn = true;            // the patrol's guard: the trace hook arms
     } else if (R::NameEquals(name, kRoom)) {
@@ -291,7 +291,7 @@ void SendShots() {
     shots.swap(g_shots);
     for (const Pending& p : shots) {
         void* const shot = p.actor;
-        if (!R::IsLiveByIndex(shot, p.idx)) continue;
+        if (!R::IsLiveAt(shot, p.idx)) continue;
         ue_wrap::FVector at{};
         ue_wrap::FRotator rot{};
         if (!ue_wrap::engine::TryGetActorLocation(shot, at) || !ue_wrap::engine::TryGetActorRotation(shot, rot))
@@ -352,7 +352,7 @@ void SendNewRooms(N::Session& s) {
     std::vector<Pending> rooms;
     rooms.swap(g_newRooms);
     for (const Pending& p : rooms)
-        if (R::IsLiveByIndex(p.actor, p.idx) && SendRoom(s, p.actor, -1))
+        if (R::IsLiveAt(p.actor, p.idx) && SendRoom(s, p.actor, -1))
             UE_LOGI("hole: the host's Hole's bottom room is born -- its place sent");
 }
 

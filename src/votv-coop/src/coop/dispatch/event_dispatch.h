@@ -146,11 +146,13 @@ bool HandleEconomyEvent(net::Session& session,
 // and answer. PropDriveEnd on the host is a syncing client's End, handed to the claim judge; on a client
 // it is the host's End, applied by the stream's receiver. PropSyncClaim checks role()==Host AND a client
 // sender slot; PropSyncAnswer is the HOST->CLIENT verdict, refused from a client at the host's edge, and
-// PropHoldRefused the host's refusal of a second hold, to every client; SpawnerRollIntent a client's spawner roll for
-// the host to make, dropped on a client; ChipScrapAsk a client's shovel or rake scoop of a trash pile, for the host to
-// judge and run; GroundHoseState a laid garden hose's record or its end, host to all, and GroundHoseIntent a client's
-// hose route or take-up for the host to judge (both chunked blobs, the wrong way dropped here); ItemContentState what
-// the host counts of one item a player owns, host to that player, applied to its held item and its inventory record.
+// PropHoldRefused the host's refusal of a second hold, to every client; PropSelfEnd a prop that ends by its own act,
+// a client's contact or answer to the host and the host's question to a client; SpawnerRollIntent a client's spawner
+// roll for the host to make, dropped on a client; ScoopAsk a client's shovel or rake dig (a trash pile or a grave), for the host
+// to judge and run; GroundHoseState a laid garden hose's record or its end, host to all, and GroundHoseIntent a
+// client's hose route or take-up for the host to judge (both chunked blobs, the wrong way dropped here);
+// ItemContentState what the host counts of one item a player owns, host to that player, applied to its held item and
+// its inventory record.
 bool HandlePropDriveEvent(net::Session& session,
                           const net::Session::ReliableMessage& msg);
 
@@ -160,7 +162,7 @@ bool HandleFoodEvent(net::Session& session,
                      const net::Session::ReliableMessage& msg);
 
 // Ambient family: AmbientTreeState a walking tree's size and landing and AmbientFixtureState a dirt hole's or beehive
-// branch's place, host to all; WalkerSeen whether the player a walker hunts has it on screen, client to host, and
+// branch's place, host to all; WalkerSeen whether a client's player has a walker on screen, client to host, and
 // WalkerState the host's walker's pose and the player it hunts, host to all.
 bool HandleAmbientEvent(net::Session& session,
                         const net::Session::ReliableMessage& msg);

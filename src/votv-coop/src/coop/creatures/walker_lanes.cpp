@@ -36,7 +36,12 @@ void Tick(coop::net::Session& session, bool isHost) {
         coop::hunt_target::Tick(session);
     }
     if (session.role() == coop::net::Role::Client) coop::walker_state_client::Tick();  // CLIENT: the walker copy's end of play is heard once the class resolves (one comparison after)
-    if (session.role() == coop::net::Role::Client) { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:walker_gaze"}; coop::walker_gaze::Tick(); }  // CLIENT: the gaze on each copy that hunts this player, judged each frame, sent on a change (one comparison while none does)
+    // CLIENT: the gaze on each walker copy, judged each frame, sent on a change (one comparison while there is none).
+    if (session.role() == coop::net::Role::Client) {
+        PP::Scope _s{PP::Bucket::Interactable};
+        ue_wrap::ScopedWalkTimer _w{"sync:walker_gaze"};
+        coop::walker_gaze::Tick();
+    }
 }
 
 void OnPeerWorldReady(int slot) {

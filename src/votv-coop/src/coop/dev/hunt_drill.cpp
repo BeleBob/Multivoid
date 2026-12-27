@@ -105,7 +105,7 @@ struct State {
     Step      step = Step::Wait;
     long long stepMs = 0, startMs = 0, nextSampleMs = 0;
     void*     creature = nullptr;  // the creature, or the Grays arm's controller
-    int32_t   index = -1;
+    R::SlotId index{};
     bool      skip = false;
     uint8_t   expect = 0;
     float     d0Host = 0.f, d0Pup = 0.f, minHost = 1e9f, minPup = 1e9f;
@@ -209,7 +209,7 @@ void Spawn(const Arm& arm, void* puppet) {
         }
     }
     g.creature = actor;
-    g.index = R::InternalIndexOf(actor);
+    g.index = R::SlotOf(actor);
     g.startMs = g.nextSampleMs = NowMs();
     g.answered0 = SP::Answered();
     g.delivered0 = coop::player_damage::DeliveredCount();
@@ -234,7 +234,7 @@ void CallDespawn(void* controller) {
 void RunTick(const Arm& arm) {
     const long long now = NowMs();
     const bool gray = arm.cls == nullptr;
-    if (!g.creature || !R::IsLiveByIndex(g.creature, g.index)) {
+    if (!g.creature || !R::IsLiveAt(g.creature, g.index)) {
         Verdict(false, arm.name, "reason=the %s ended before the verdict", gray ? "controller" : "creature");
         To(Step::Done);
         return;

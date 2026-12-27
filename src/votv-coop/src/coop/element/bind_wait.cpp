@@ -9,7 +9,7 @@
 #include "coop/player/players_registry.h" // kMaxPeers: the pool's size
 #include "ue_wrap/core/hot_path_guard.h"  // UE_ASSERT_GAME_THREAD
 #include "ue_wrap/core/log.h"
-#include "ue_wrap/core/reflection.h"      // IsLiveByIndex
+#include "ue_wrap/core/reflection.h"      // IsLiveAt
 
 #include <algorithm>
 #include <unordered_map>
@@ -129,7 +129,7 @@ uint32_t GenOf(uint32_t eid) {
 bool AwaitsRebind(uint32_t eid) {
     const coop::element::Element* e = coop::element::Registry::Get().Get(eid);
     if (!e || !e->GetActor()) return false;
-    return !ue_wrap::reflection::IsLiveByIndex(e->GetActor(), e->GetInternalIdx());
+    return !e->HoldsLive(e->GetActor());
 }
 
 }  // namespace

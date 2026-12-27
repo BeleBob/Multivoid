@@ -2,6 +2,7 @@
 
 #include "coop/interactables/tv_link_resolver.h"
 
+#include "coop/mod_data/data_place.h"
 #include "coop/net/protocol.h"
 #include "coop/session/shutdown.h"
 
@@ -85,11 +86,11 @@ bool HostIs(const std::wstring& host, const wchar_t* domain) {
 }
 
 // tools\yt-dlp.exe in the mod's own folder. Under a mod manager the path a module reports for itself is one the
-// loader maps for file reads only: a program cannot be started from it. The data folder is the real one
-// (ue_wrap/core/paths), so the tool is looked for there first, then beside the folder this module was loaded from.
+// loader maps for file reads only: a program cannot be started from it. The mod's folder is the real one
+// (coop/mod_data/data_place), so the tool is looked for there first, then beside the folder this module was loaded from.
 // Read on every call, not cached: a first call before the data folder is known would pin the mapped path.
 std::wstring ToolPath() {
-    const std::wstring data = ue_wrap::paths::ModDataDir();
+    const std::wstring data = coop::data_place::ModFolder();
     if (!data.empty()) {
         const std::wstring real = data + L"\\tools\\yt-dlp.exe";
         if (::GetFileAttributesW(real.c_str()) != INVALID_FILE_ATTRIBUTES) return real;

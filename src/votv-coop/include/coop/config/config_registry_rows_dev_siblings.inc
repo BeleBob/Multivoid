@@ -72,6 +72,8 @@
 #include "coop/config/config_registry_rows_dev_ufo.inc"
 // The device alerts' drill and red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_alert.inc"
+// The killer wisp hunt's drill and red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_wisp_hunt.inc"
 // The coloured wisps' drill and red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_wisp.inc"
 // The creature births' drill and red arms: their own file, one concept.
@@ -159,6 +161,8 @@
 #include "coop/config/config_registry_rows_dev_class_load.inc"
 // The class-ready drill's rows: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_class_ready.inc"
+// The slot reuse drill's row: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_slot_reuse.inc"
 // The server browser filter drill's red row: its own file, one concept.
 #include "coop/config/config_registry_rows_dev_browser_filter.inc"
 // The Join a game button's click drill and its red arms: their own file, one concept.
@@ -282,6 +286,14 @@
 #include "coop/config/config_registry_rows_dev_own_skin.inc"
 // A model file made into a skin: the drill and its reds, their own file, one concept.
 #include "coop/config/config_registry_rows_dev_skin_import.inc"
+// The Skins screen: its drill and reds, their own file, one concept.
+#include "coop/config/config_registry_rows_dev_skins_screen.inc"
+// The drill of that screen's tab "Model catalog", and its reds: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_catalog_drill.inc"
+// The drill of the folder of the player's files, and its reds: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_data_place.inc"
+// The Skins screen's tab "Convert a model": its drill and reds, their own file, one concept.
+#include "coop/config/config_registry_rows_dev_skins_convert.inc"
 // The skin file a server gives out: the drill and its reds, their own file, one concept.
 #include "coop/config/config_registry_rows_dev_server_skin.inc"
 // The dead player's body drill: its own file, one concept.
@@ -328,8 +340,6 @@
 #include "coop/config/config_registry_rows_dev_join_pose.inc"
 // The look drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_look.inc"
-// The killer wisp hunt's drill and red arms: their own file, one concept.
-#include "coop/config/config_registry_rows_dev_wisp_hunt.inc"
 // The creature copy pace drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_npc_pace.inc"
 // The quit drill and its red arm: their own file, one concept.
@@ -435,6 +445,16 @@
 #include "coop/config/config_registry_rows_dev_prop_blast.inc"
 // The shrimp ritual's spawner drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_argy.inc"
+// The murder kerfur's red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_murderfur.inc"
+// The drill of the props that end themselves: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_self_end.inc"
+// The long half of the selftest of where a player's files lie.
+CFG_FLAG(place_walks, "place_walks", "dev", false, "VOTVCOOP_PLACE_WALKS",
+    "Developer check of the player's chosen folders: the boot selftest also stops a change of place at every write and "
+    "starts a second game beside each one, on scratch folders. Tens of seconds at boot, in a rig's game only.")
+// The model catalog's stand-in address: its own file, one concept.
+#include "coop/config/config_registry_rows_dev_catalog.inc"
 // The television link lane's drill, the media player probe and the drill's red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_tv_link.inc"
 // The gamer/custom-colour kerfur probe's rows: their own file, one concept.

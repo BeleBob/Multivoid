@@ -46,8 +46,8 @@ sg::Verdict OnEndPre(const sg::Call& call) {
     ++g_refused;
     UE_LOGW("super_physgun_guard: the game mode allows no super physgun -- its End is refused and the gun %p goes", gun);
     // Its BeginPlay is still on the stack: the destroy waits for the next game-thread turn.
-    ue_wrap::game_thread::Post([gun, idx = R::InternalIndexOf(gun)] {
-        if (R::IsLiveByIndex(gun, idx)) ue_wrap::engine::DestroyActor(gun);
+    ue_wrap::game_thread::Post([gun, slot = R::SlotOf(gun)] {
+        if (R::IsLiveAt(gun, slot)) ue_wrap::engine::DestroyActor(gun);
     });
     coop::chat_feed::Push(std::string(l10n::T("The Super Physgun is only allowed in Sandbox mode.")),
                           coop::chat_feed::Keep::Transient);

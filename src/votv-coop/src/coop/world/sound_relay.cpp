@@ -79,8 +79,14 @@ void* g_fn = nullptr;
 bool g_installFailed = false;
 bool g_armed = false;
 int32_t g_offSound = -1, g_offLoc = -1, g_offVol = -1, g_offPitch = -1;
-void* g_callerFn[kCallerCount] = {};
-std::unordered_set<void*> g_notCaller;   // functions judged not to be a listed caller
+// The function found for each listed caller, and the functions judged not to be one, each with its SlotId: a class's
+// functions die with it (the church's ubergraph goes when the world is loaded anew) and another takes the address.
+struct Listed {
+    void* fn = nullptr;
+    R::SlotId slot;
+};
+Listed g_callerFn[kCallerCount];
+std::unordered_map<void*, R::SlotId> g_notCaller;
 bool g_cancelSaid[kCallerCount] = {};
 bool g_notReadySaid = false;
 Counts g_counts;
@@ -112,22 +118,25 @@ void* Asset(const wchar_t* path) {
 
 // The listed caller's index, or -1.
 // Every Blueprint's PlaySoundAtLocation reaches the hook, so a function judged not to be a listed caller is remembered: a
-// later call from it costs a hash lookup, not the name renders.
+// later call from it costs a hash lookup and a slot compare, not the name renders.
 int CallerIndex(void* caller) {
     if (!caller) return -1;
     for (int i = 0; i < kCallerCount; ++i)
-        if (g_callerFn[i] == caller) return i;
-    if (g_notCaller.count(caller)) return -1;
+        if (g_callerFn[i].fn == caller && R::IsSlotStill(caller, g_callerFn[i].slot)) return i;
+    const auto judged = g_notCaller.find(caller);
+    if (judged != g_notCaller.end()) {
+        if (R::IsSlotStill(caller, judged->second)) return -1;
+        g_notCaller.erase(judged);
+    }
     void* const owner = R::OuterOf(caller);
     for (int i = 0; i < kCallerCount; ++i) {
-        if (g_callerFn[i]) continue;
         if (owner && R::NameEquals(R::NameOf(caller), kCallers[i].fn) && R::NameEquals(R::NameOf(owner), kCallers[i].cls)) {
-            g_callerFn[i] = caller;
+            g_callerFn[i] = {caller, R::SlotOf(caller)};
             UE_LOGI("sound_relay: %ls::%ls's sounds are relayed", kCallers[i].cls, kCallers[i].fn);
             return i;
         }
     }
-    g_notCaller.insert(caller);
+    g_notCaller[caller] = R::SlotOf(caller);
     return -1;
 }
 
@@ -289,16 +298,16 @@ constexpr int kKeptCancelled = 8;
 CancelledSound g_kept[kKeptCancelled];
 int g_keptCount = 0;
 
-// Actors whose 2D sounds are another player's (Mute2DFrom), each with its index, so a new object at the address is not it.
+// Actors whose 2D sounds are another player's (Mute2DFrom), each with its SlotId, so a new object at the address is not it.
 struct Muted {
     void* actor;
-    int32_t idx;
+    R::SlotId idx;
 };
 std::vector<Muted> g_muted;
 
 bool IsMuted(void* source) {
     if (g_muted.empty() || !source) return false;
-    std::erase_if(g_muted, [](const Muted& m) { return !R::IsLiveByIndex(m.actor, m.idx); });
+    std::erase_if(g_muted, [](const Muted& m) { return !R::IsLiveAt(m.actor, m.idx); });
     return std::any_of(g_muted.begin(), g_muted.end(), [&](const Muted& m) { return m.actor == source; });
 }
 
@@ -385,7 +394,7 @@ const char* RefusalName(Refusal r) {
 Counts GetCounts() { return g_counts; }
 
 void Mute2DFrom(void* actor) {
-    if (actor) g_muted.push_back({actor, R::InternalIndexOf(actor)});
+    if (actor) g_muted.push_back({actor, R::SlotOf(actor)});
 }
 
 ScopedSuppress2D::ScopedSuppress2D() : m_before(g_suppress2DCancelled), m_keptBase(g_keptCount) { ++g_suppress2DDepth; }

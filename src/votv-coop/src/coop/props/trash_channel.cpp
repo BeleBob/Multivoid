@@ -7,7 +7,7 @@
 
 #include "trash_channel_detail.h"  // co-located private header (src tree, not include/)
 
-#include "coop/dev/end_red.h"   // [dev] end_drill's mute of the end handler
+#include "coop/dev/end_red.h"   // [dev] end_drill's mute of the end handler, and its red of the land commit's test
 #include "coop/net/protocol.h"
 #include "coop/net/session.h"
 #include "coop/element/death_seam.h"  // a carried clump's end of play
@@ -19,7 +19,7 @@
 #include "ue_wrap/engine/engine.h"      // the per-form scale and the transform and velocity reads
 #include "ue_wrap/core/log.h"
 #include "ue_wrap/actors/prop.h"        // IsGarbageClump (rest detection)
-#include "ue_wrap/core/reflection.h"  // ClassNameOf / InternalIndexOf / IsLiveByIndex
+#include "ue_wrap/core/reflection.h"  // ClassNameOf / SlotOf / IsLiveAt
 #include "ue_wrap/core/types.h"       // FVector / FRotator / NormalizeAxis
 
 #include <atomic>
@@ -72,7 +72,7 @@ void RebindE(coop::element::ElementId E, void* actor) {
 // a denied grab still converted the world. The index is the clump's object-array index at
 // birth, for the liveness check across the multi-tick TTL; never a raw check on a possibly
 // freed pointer.
-struct ClumpBirth { uint32_t eid = 0; uint8_t chipType = 0; uint32_t bornTick = 0; int32_t idx = -1; };
+struct ClumpBirth { uint32_t eid = 0; uint8_t chipType = 0; uint32_t bornTick = 0; R::SlotId idx; };
 std::unordered_map<void*, ClumpBirth> g_clumpBirths;
 constexpr uint32_t kClumpBirthTtlTicks = 60;  // ~1s; the grab's clump enters the hand within a few frames
 
@@ -97,7 +97,7 @@ struct LandSettle {
     // settle. A committing settle always has a live, settled pile, so the re-read is the
     // authoritative source and the fallback covers a pile that somehow died.
     void*             pileActor = nullptr;
-    int32_t           pileIdx   = -1;
+    R::SlotId           pileIdx;
     ue_wrap::FVector  scale{1.f, 1.f, 1.f};  // FALLBACK scale (clump/default at the thunk; re-read at COMMIT)
     ue_wrap::FVector  loc;                    // FALLBACK loc  (the clump's -- ~radius high; re-read at COMMIT)
     ue_wrap::FRotator rot;                    // FALLBACK rot  (the clump's tumble; re-read at COMMIT)
@@ -141,7 +141,7 @@ coop::net::PropConvertPayload BuildConvert(coop::element::ElementId E, uint8_t k
     if (kind == coop::net::propconvert_kind::kToPile) {
         coop::element::Element* el = coop::element::Registry::Get().Get(E);
         void* pile = el ? el->GetActor() : nullptr;
-        if (pile && R::IsLiveByIndex(pile, el->GetInternalIdx())) {
+        if (pile && el->HoldsLive(pile)) {
             // Absent when E is a clump again by the commit (the fallback land below): that land
             // names no pile, and the next one carries the look.
             p.look = coop::pile_look::Capture(pile);
@@ -188,7 +188,7 @@ void StartSettle(uint32_t eid, void* pile, const ue_wrap::FVector& loc, const ue
     LandSettle ls{};
     ls.countdown = kLandSettleTicks; ls.sincePile = 0;
     ls.chipType  = chipType; ls.loc = loc; ls.rot = rot; ls.cls = cls; ls.scale = scale;
-    ls.pileActor = pile; ls.pileIdx = R::InternalIndexOf(pile);
+    ls.pileActor = pile; ls.pileIdx = R::SlotOf(pile);
     ls.carried = carried;
     ls.fallbackKnown = fallbackKnown;
     g_settle[eid] = ls;
@@ -216,7 +216,8 @@ dev::EndCloseFn g_endCloseObserver = nullptr;   // [dev] end_drill's: told of ea
 // A Prop element's end of play, handed out by the death seam's drain: a carried clump that ended with no
 // land -- consumed, or destroyed with no re-pile rebind -- closes its carry here. A settle in flight owns
 // its own closure (the commit in TickCarry). The drain comes after the frame's spawns, so a re-pile or a
-// re-grab has already moved the element onto its new actor.
+// re-grab has already moved the element onto its new actor. A local element's end is told by
+// coop/props/prop_end; a mirror's is told here.
 void OnPropEnd(const coop::element::death_seam::Death& death) {
     namespace ER = coop::dev::end_red;
     if (ER::Armed() && ER::Is(ER::Red::Prop, death.actor)) return;   // [dev] end_drill's control
@@ -228,9 +229,9 @@ void OnPropEnd(const coop::element::death_seam::Death& death) {
     if (g_settle.find(eid) != g_settle.end()) return;
     coop::element::Element* e = coop::element::Registry::Get().Get(death.eid);
     void* const now = LiveActorOf(death.eid);
-    if (now && (now != death.actor || e->GetInternalIdx() != death.actorIndex)) return;   // the entity lives on
-    // With the element gone, the destroy seam has already told every peer.
-    const bool tell = s->connected() && coop::element::PropMirrors().Get(death.eid) != nullptr;
+    if (now && !e->Names(death.actor, death.slot)) return;   // the entity lives on
+    // An element already gone was told by whoever took it.
+    const bool tell = death.mirror && s->connected() && coop::element::PropMirrors().Get(death.eid) != nullptr;
     const bool bornRow = it->second.bornRow;
     g_carry.erase(it);   // no settle to drop with it: this is ForgetEid's whole work here
     ClearHeldBy(eid);
@@ -348,7 +349,7 @@ void ExpressClumpGeneration(coop::net::Session& s, coop::element::ElementId E, v
 void* LiveActorOf(coop::element::ElementId E) {
     coop::element::Element* e = coop::element::Registry::Get().Get(E);
     void* a = e ? e->GetActor() : nullptr;
-    return (a && R::IsLiveByIndex(a, e->GetInternalIdx())) ? a : nullptr;
+    return (a && e->HoldsLive(a)) ? a : nullptr;
 }
 
 bool IsCarrying(coop::element::ElementId E) {
@@ -362,7 +363,7 @@ bool HasPendingSettle(coop::element::ElementId E) {
 void NoteClumpBorn(void* clump, coop::element::ElementId E, uint8_t chipType) {
     if (!clump || E == 0u || E == coop::element::kInvalidId) return;
     g_clumpBirths[clump] = ClumpBirth{static_cast<uint32_t>(E), chipType, g_tick,
-                                      R::InternalIndexOf(clump)};
+                                      R::SlotOf(clump)};
     // Migration first: identity moves to the successor at birth, before the pile husk's destroy
     // fires microseconds later in the same grab call. Without it the husk died still owning E,
     // the destroy seam treated the morph-husk death as element death (the keyed-prop unmark took
@@ -383,9 +384,9 @@ bool TakeClumpBorn(void* clump, coop::element::ElementId* outE, uint8_t* outChip
     // can match a different actor recycled into the same address. The reaper validates by the
     // stored birth index, and the consume path must too, or a recycled stranger walks off with a
     // dead clump's identity.
-    if (!R::IsLiveByIndex(clump, it->second.idx)) {
+    if (!R::IsLiveAt(clump, it->second.idx)) {
         UE_LOGW("[PILE] TakeClumpBorn: certificate for %p is STALE (actor recycled; "
-                "birth idx=%d dead) -- dropping it unconsumed", clump, it->second.idx);
+                "birth idx=%d dead) -- dropping it unconsumed", clump, it->second.idx.index);
         g_clumpBirths.erase(it);
         return false;
     }
@@ -469,7 +470,7 @@ void TickCarry(coop::net::Session& s, void* localHeldActor) {
         if (g_tick - it->second.bornTick > kClumpBirthTtlTicks) {
             const uint32_t beid = it->second.eid;
             void* clump = it->first;
-            const bool live = R::IsLiveByIndex(clump, it->second.idx);
+            const bool live = R::IsLiveAt(clump, it->second.idx);
             const bool stillOwns =
                 live && coop::element::Registry::Get().EidForActor(clump) ==
                             static_cast<coop::element::ElementId>(beid);
@@ -508,6 +509,17 @@ void TickCarry(coop::net::Session& s, void* localHeldActor) {
         ++ls.sincePile;
         if (--ls.countdown <= 0) {
             const coop::element::ElementId E = static_cast<coop::element::ElementId>(it->first);
+            // Only a local element goes with its pile's end; a mirror's stays and takes the path below. A local
+            // pile that ended inside the window took its element with it, and that end is told: there is
+            // no land to report, and a to-pile sent now would arrive behind the destroy.
+            if (!coop::dev::end_red::Ghost() && !coop::element::PropMirrors().Get(E)) {   // [dev] ghost: test off
+                UE_LOGI("[TRASH-CH] HOST LAND COMMIT eid=%u -- the pile ended inside the window; no convert, "
+                        "settle and carry closed", static_cast<unsigned>(it->first));
+                g_carry.erase(it->first);
+                ClearHeldBy(it->first);
+                it = g_settle.erase(it);
+                continue;
+            }
             // Re-read the pile's real transform now, after the finish, when the pile is positioned;
             // the thunk-captured values are the clump fallback, the pile having been unpositioned
             // at the POST. A committing settle is the real land, so its pile is alive and settled;
@@ -515,7 +527,7 @@ void TickCarry(coop::net::Session& s, void* localHeldActor) {
             ue_wrap::FVector  cloc   = ls.loc;
             ue_wrap::FRotator crot   = ls.rot;
             ue_wrap::FVector  cscale = ls.scale;
-            const bool reread = (ls.pileActor && R::IsLiveByIndex(ls.pileActor, ls.pileIdx));
+            const bool reread = (ls.pileActor && R::IsLiveAt(ls.pileActor, ls.pileIdx));
             if (!reread && !ls.carried) {
                 // An uncarried re-pile whose pile went within the window -- grabbed, or morphed by a
                 // grab the host denied -- has no land to report; whatever took it reports itself.
@@ -578,7 +590,7 @@ void TickCarry(coop::net::Session& s, void* localHeldActor) {
             static_cast<coop::element::ElementId>(eid));
         void* a = e ? e->GetActor() : nullptr;
         // Nothing is read off an actor that is not live; its end of play closes the lane.
-        if (!a || !R::IsLiveByIndex(a, e->GetInternalIdx())) { lane.restTicks = 0; ++it; continue; }
+        if (!a || !e->HoldsLive(a)) { lane.restTicks = 0; ++it; continue; }
         // Rest detection: only a clump lying free counts, not the local player's held clump (a
         // still hold has no velocity) and not a puppet-held one. A hold ends at the let-go, so a
         // thrown clump is free here from the throw on.

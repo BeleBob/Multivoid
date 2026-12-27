@@ -1,9 +1,7 @@
 # Events and weather
 
 ## Purpose
-The shared world's own progression: the clock and the sky, the weather, the ambient spawners
-and who is allowed to roll them, the story and scheduled events and how a client sees one fire,
-the actors an event flies in, the walking pyramid, the base alarm, the emails and the daily
+The shared world's own progression: the clock and the sky, the weather, the ambient spawners and who is allowed to roll them, the story and scheduled events and how a client sees one fire, the actors an event flies in, the walking pyramid, the base alarm, the emails and the daily
 task. The rule under all of it: shared-world randomness is rolled once, on the host, and a
 client never rolls a shared outcome.
 
@@ -154,6 +152,18 @@ last ends (`EventCue` 104, `x` 1 or 0), and a joiner while one runs; a client re
 classes are listed there as each is measured: the vent knocker (`kocker_C`, day 12) so far, whose knocks a client's
 player in its box (a metre cube in front of the main computer) starts on the host. `[V]` on the fork's build of the same
 change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none. The rozital hole's controller (`event_bottomHoleController_C`, save-actor spawned by the `rozitalHole` event) is the host's (`coop/world/rozital_hole_sync`, EventCue 191-192): the host hears its birth and its box overlap; a client mirrors the controller, refuses its own overlap (the beacons and the grate prop ride the prop lane), and on the overlap destroys `holeGrate` and sets `holeFence`'s `StaticMesh` Movable; a joiner is sent the controller and the opened state at its world-ready. `[RD]` the controller's graph; `[?]` `coop/dev/rozital_hole_drill` (red `rozital_hole_off`). The Hole Repair's own lane (`coop/world/hole_sync`, EventCue 204-208) sends the bottom room at its birth and to a joiner, the guards cross on the npc lane and the Igetis on the world-actor lane, each guard shot is sent and one crossing a client's body becomes that client's hit, and the Igetis's montage crosses; a client refuses a Rozital shot's own hit on its player, and a joiner's own save controller ends when the host has none. `[RD]` the controller's graph; `[?]` `coop/dev/hole_repair_drill` (red `hole_repair_off`).
+
+### The sleep events
+
+Three of the eventer's events wait for a sleeper: the bed event (`bedEvent_C`) moves the slept-in bed and its sleeper on the
+next wake, the treehouse sleep (`event_arirTreehouseSleep_C`) sends the next waker to the treehouse's pillow, and a dreamer
+(`dreamer_C` and its child) waits in the gamemode's `dreamers` until a nightmare dreams it. Each stands on the host alone: a
+client's game bears none of them, its save's own included (`coop/world/shared_births`). The first player to take one has it
+(`coop/world/sleep_events`): a client that wakes from its rest alive is ordered to the event's place, the bed of its rest's
+class within 4 m of it moves there and is streamed until it rests, and the event ends. A death or a leave asleep is no wake,
+and a client seated or in a visited map is passed over; the event waits on. The bed the host's own wake moved is streamed too.
+Every client is told the host's first dreamer (`DreamerState`) after each one's begin or end. A client's nightmare dreams
+it and claims it (`DreamerClaim`); the host judges the sender's life and rest, the dream and its day, and ends its dreamer.
 
 ### The actors an event flies in
 The saucers, the mothership, the jellyfish and their kin are not characters, so the character lane
@@ -501,6 +511,7 @@ player eaten once by the host, and all three peers ending on the same 2 shrimps 
 | the basement's pipes and flood | the host | a client's `addDamage`, `addWater` and `setLevel` refused outside the lane's apply; the bit and the level sent as they change; a client's repair asked |
 | the Arirals' shrimp eater | the host | a client's `eat` refused; the host's refused for a shrimp a client's player is near or saw in the last 5 s |
 | emails, the daily task | the host | one reflected append; a change-hash poll |
+| the sleep events: a wake event run for a client, the waiting dreamer, a claim of its dream | the host | a client's wake and nightmare take them; the host runs the event and judges the claim |
 | a host-only event's count | the host | its first begin and last end sent; a client registers one stand-in event |
 
 ## Wire messages
@@ -519,6 +530,7 @@ player eaten once by the host, and all three peers ending on the same 2 shrimps 
 | `EmailAppend`, `EmailDelete`, `TaskNewState` | the host to all; either role; the host to all | an email; a deletion; the task |
 | `FloodState`, `FloodIntent` | the host to all; a client to the host | a pipe's `damaged` or the flood's level; a client's repair |
 | `LakeGlowState` | the host to all | the lake glow's key and its active bit |
+| `DreamerState`, `DreamerClaim` | the host to all; a client to the host | the first dreamer's dream and day, or none; the dream a client's nightmare took |
 | `SoundAt` | either role; the host judges a client's and sends it to the other clients | a sound's index in the sound table, place, volume and pitch, and the sender's table digest |
 | `AgravState` | the host to all | the props the Ariral's float lifted or dropped, by host element id |
 
@@ -529,7 +541,7 @@ and day number; the sky (its eye included), the weather state, the red sky's sta
 clear, and whether a Bad Sun exists are seeded at the joiner's world-ready; the join blob already
 carries a saved Bad Sun copy, and the seed settles it against the host's state.
 The in-flight events arrive as snapshot entries and replay with the override; the live cues are
-re-sent; a live salt pile is replayed with its rotation, place and hidden heart; the rozital hole's controller and its opened state are sent; every tracked event actor is re-spawned on the joiner, an ambient UFO with its rolled path, and the Midas UFO's
+re-sent; a live salt pile is replayed with its rotation, place and hidden heart; the host's waiting dreamer is sent at the ready edge; the rozital hole's controller and its opened state are sent; every tracked event actor is re-spawned on the joiner, an ambient UFO with its rolled path, and the Midas UFO's
 run is re-sent while it flies; the pyramid's gather in flight
 is re-sent after its mirrors exist; the alarm's current flag is sent unconditionally, and the
 joiner runs the native trigger, which is idempotent against a save that already carried it.
@@ -582,6 +594,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum`, `coop/creatures/gray_sync`, `coop/creatures/firetank_sync`, `coop/dev/seventh_week_drill`; `coop/dev/graystank_drill` |
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
+| the sleep events | `coop/world/sleep_events`, `ue_wrap/actors/sleep_event_actors`; `coop/dev/sleep_events_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
 | the Arirals' shrimp | `coop/props/shrimp_eater_authority`; `coop/dev/shrimp_drill` |
 | tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`); the salt event's pile drill, `coop/dev/salt_drill`; the dreambase marker drill, `coop/dev/dreambase_drill`; the prank spawners' drill, `coop/dev/alien_prank_drill` |

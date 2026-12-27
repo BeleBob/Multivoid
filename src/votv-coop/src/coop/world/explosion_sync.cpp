@@ -143,17 +143,17 @@ void DescribeRoot(void* actor, char* out, size_t cap) {
 // A client's own shot of a hosted row (the Erie hold's drag-off) is dissolved as a client's explosion is: the result
 // nulled, the unfinished actor destroyed by a posted task. Its report asks the host, which makes it (coop/shots).
 void DissolveShot(void* result) {
-    const int32_t index = R::InternalIndexOf(result);
+    const R::SlotId index = R::SlotOf(result);
     if (void** r = static_cast<void**>(UH::CurrentResult())) *r = nullptr;
     GT::Post([result, index] {
-        if (R::IsLiveByIndex(result, index)) E::DestroyActor(result);
+        if (R::IsLiveAt(result, index)) E::DestroyActor(result);
     });
 }
 
 // CLIENT: the explosions a shared prop's own graph made here, each held to its begin play.
 struct PropBlast {
     void* actor;
-    int32_t index;
+    R::SlotId index;
     uint32_t eid;
     uint64_t atMs;
 };
@@ -201,9 +201,9 @@ void OnBirth(void* /*context*/, void* sourceObject, void* result) {
             if (it != g_propAskAt.end() && coop::net::NowMs() < it->second + 1500 &&
                 X::ClassIdOf(R::ClassOf(result), byName) >= 0) {
                 if (void** r = static_cast<void**>(UH::CurrentResult())) *r = nullptr;
-                const int32_t index = R::InternalIndexOf(result);
+                const R::SlotId index = R::SlotOf(result);
                 GT::Post([result, index] {
-                    if (R::IsLiveByIndex(result, index)) E::DestroyActor(result);
+                    if (R::IsLiveAt(result, index)) E::DestroyActor(result);
                 });
                 UE_LOGI("[EXPLOSION] HOST: prop eid=%u's own second blast dissolved (its requested one was made)",
                         static_cast<unsigned>(eid));
@@ -238,16 +238,16 @@ void OnBirth(void* /*context*/, void* sourceObject, void* result) {
         if (const uint32_t eid = SharedPropEid(sourceObject);
             eid && ue_wrap::explosion_source::KindOfClass(R::ClassOf(sourceObject)) ==
                        ue_wrap::explosion_source::Kind::None) {
-            g_propBlasts.push_back(PropBlast{result, R::InternalIndexOf(result), eid, coop::net::NowMs()});
+            g_propBlasts.push_back(PropBlast{result, R::SlotOf(result), eid, coop::net::NowMs()});
             UE_LOGI("[EXPLOSION] a shared prop's explosion here (src=%ls eid=%u): asked of the host at its begin play",
                     R::ClassNameOf(sourceObject).c_str(), eid);
             return;
         }
     }
-    const int32_t index = R::InternalIndexOf(result);
+    const R::SlotId index = R::SlotOf(result);
     if (void** r = static_cast<void**>(UH::CurrentResult())) *r = nullptr;
     GT::Post([result, index] {
-        if (!R::IsLiveByIndex(result, index)) return;
+        if (!R::IsLiveAt(result, index)) return;
         if (E::DestroyActor(result)) ++g_counters.destroyedByTask;
     });
     ++g_counters.dissolved;
@@ -310,7 +310,7 @@ SG::Verdict ClientPropBlastPre(coop::net::Session& s, void* actor) {
             s.SendReliable(coop::net::ReliableKind::PropExplosionRequest, &p, sizeof(p));
         UE_LOGI("[EXPLOSION] a shared prop's explosion (eid=%u class=%d) asked of the host", b.eid, classId);
         GT::Post([actor, index = b.index] {
-            if (R::IsLiveByIndex(actor, index)) E::DestroyActor(actor);
+            if (R::IsLiveAt(actor, index)) E::DestroyActor(actor);
         });
         return SG::Verdict::Cancel;
     }

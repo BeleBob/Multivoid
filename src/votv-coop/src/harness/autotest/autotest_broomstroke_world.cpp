@@ -58,7 +58,7 @@ bool g_bodiesRunHere = true;
 // the index each had; game thread.
 std::vector<uint32_t> g_freezeIds;
 bool g_freezeArmed = false;
-struct Silenced { void* clump; int32_t idx; uint32_t eid; };
+struct Silenced { void* clump; R::SlotId idx; uint32_t eid; };
 std::vector<Silenced> g_silenced;
 
 void* LocalPlayer() {
@@ -122,7 +122,7 @@ bool IsStroke(const sg::Call& call) {
 void* ClumpOf(uint32_t eid) {
     coop::element::Element* e = coop::element::Registry::Get().Get(static_cast<coop::element::ElementId>(eid));
     void* a = e ? e->GetActor() : nullptr;
-    return (a && R::IsLiveByIndex(a, e->GetInternalIdx()) && UP::IsGarbageClump(a)) ? a : nullptr;
+    return (a && e->HoldsLive(a) && UP::IsGarbageClump(a)) ? a : nullptr;
 }
 
 // The stroke's push has set each clump's velocity and no physics step has run since, so zeroing it
@@ -138,7 +138,7 @@ void FreezeStruck() {
         if (std::sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z) < kMovingCmS) continue;   // lying there before the stroke
         E::SetActorRootPhysicsVelocity(clump, ue_wrap::FVector{}, ue_wrap::FVector{});
         const bool silenced = E::SetActorRootNotifyRigidBodyCollision(clump, false);
-        if (silenced) g_silenced.push_back(Silenced{clump, R::InternalIndexOf(clump), eid});
+        if (silenced) g_silenced.push_back(Silenced{clump, R::SlotOf(clump), eid});
         UE_LOGI("broom_drill: FREEZE role=%s tick=%lu eid=%u was=(%.0f,%.0f,%.0f) silenced=%d", g_who, tick, eid,
                 v.X, v.Y, v.Z, silenced ? 1 : 0);
     }
@@ -337,7 +337,7 @@ void FreezeNextStroke(const std::vector<uint32_t>& ids) {
 void ThawWhere(const char* who, uint32_t onlyEid) {
     for (auto it = g_silenced.begin(); it != g_silenced.end();) {
         if (onlyEid != 0 && it->eid != onlyEid) { ++it; continue; }
-        const bool live = R::IsLiveByIndex(it->clump, it->idx);
+        const bool live = R::IsLiveAt(it->clump, it->idx);
         const bool restored = live && E::SetActorRootNotifyRigidBodyCollision(it->clump, true);
         UE_LOGI("broom_drill: %s THAW eid=%u live=%d restored=%d", who, it->eid, live ? 1 : 0, restored ? 1 : 0);
         it = g_silenced.erase(it);
@@ -496,7 +496,7 @@ void TrackStep(std::vector<TrackState>& states, const ue_wrap::FVector& center, 
             coop::element::Element* e = coop::element::Registry::Get().Get(
                 static_cast<coop::element::ElementId>(s.eid));
             void* a = e ? e->GetActor() : nullptr;
-            const bool live = a && R::IsLiveByIndex(a, e->GetInternalIdx());
+            const bool live = a && e->HoldsLive(a);
             if (live && s.unreadable.Is(a)) continue;   // its one unread row is out; this actor is not read again
             const int form = !live ? 0 : (UP::IsGarbageClump(a) ? 2 : 1);
             ue_wrap::FVector got{};
@@ -553,7 +553,7 @@ void TrackFinal(const std::vector<TrackState>& states, const char* who, const ch
             coop::element::Element* e = coop::element::Registry::Get().Get(
                 static_cast<coop::element::ElementId>(s.eid));
             void* a = e ? e->GetActor() : nullptr;
-            const bool live = a && R::IsLiveByIndex(a, e->GetInternalIdx());
+            const bool live = a && e->HoldsLive(a);
             ue_wrap::FVector got{};
             const bool read = live && !s.unreadable.Is(a) && E::TryGetActorLocation(a, got);
             const char* formName = !live ? "gone" : (UP::IsGarbageClump(a) ? "clump" : "pile");
@@ -625,7 +625,7 @@ bool PickDispenser(const std::shared_ptr<Dispenser>& out, const char* who, int& 
         }
         out->key = piles[0].key;
         out->pile = piles[0].obj;
-        out->idx = R::InternalIndexOf(out->pile);
+        out->idx = R::SlotOf(out->pile);
         out->pos = piles[0].loc;   // read in the census above
         int trashUnread = 0;
         trash->first = CountTrashNear(out->pos, 300.f, trashUnread);
@@ -642,7 +642,7 @@ bool PickDispenser(const std::shared_ptr<Dispenser>& out, const char* who, int& 
 bool DispenserAlive(const std::shared_ptr<Dispenser>& d) {
     auto alive = std::make_shared<std::atomic<int>>(0);
     GT::RunAndWait([d, alive](std::atomic<int>& done) {
-        alive->store(R::IsLiveByIndex(d->pile, d->idx) ? 1 : 0);
+        alive->store(R::IsLiveAt(d->pile, d->idx) ? 1 : 0);
         done.store(1);
     });
     return alive->load() == 1;
