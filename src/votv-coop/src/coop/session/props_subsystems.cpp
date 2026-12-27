@@ -47,6 +47,7 @@
 #include "coop/props/prop_act_state.h"
 #include "coop/props/prop_act_fire.h"
 #include "coop/props/prop_act_fire_ask.h"
+#include "coop/props/rdrone_sync.h"
 #include "coop/props/prop_act_health.h"
 #include "coop/content_fetch/content_fetch.h"
 #include "coop/custom_picture/custom_picture_names.h"
@@ -105,6 +106,7 @@ void OnDisconnect() {
     COOP_CLEANUP_STEP("disconnect", coop::prop_act_fire::OnDisconnect());  // the copies' fire cancels, counted
     COOP_CLEANUP_STEP("disconnect", coop::prop_act_health::OnDisconnect());  // the marks, the remembered figures and the counts
     COOP_CLEANUP_STEP("disconnect", coop::prop_act_fire_ask::OnDisconnect());  // the light queues and the ask counters
+    COOP_CLEANUP_STEP("disconnect", coop::rdrone_sync::OnDisconnect());  // the drone states held and known, the sled ridden
     COOP_CLEANUP_STEP("disconnect", coop::custom_picture::OnDisconnect());  // the counts said
     COOP_CLEANUP_STEP("disconnect", coop::content_fetch::OnDisconnect());  // the files asked for and owed
     COOP_CLEANUP_STEP("disconnect", coop::roomba_sync::OnDisconnect());  // the cleaners known, the presses and states queued

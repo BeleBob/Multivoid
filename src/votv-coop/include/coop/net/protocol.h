@@ -1970,13 +1970,13 @@ enum class ReliableKind : uint16_t {
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
     LakeGlowState = 512,
-    // CLIENT->HOST: a clump its player's garbage gun fired (coop/props/garbage_gun_sync): its start and speed. The host
-    // checks the sender's body is within 6 m of the start and the sender's 150 ms gap, then makes the clump, whose birth
-    // crosses as any clump's does. Never relayed; not pre-world. Late join: none, a shot is an act. GarbageShotPayload.
-    GarbageShot = 656,
-    // HOST->ALL: a bunny doll's place when it moves and to a joiner; CLIENT->HOST: the place of a doll its player drags
-    // (coop/props/doll_sync). Never relayed; not pre-world. Late join: every doll's place. DollPosePayload.
-    DollPose = 657,
+    // HOST->ALL: a remote drone's switch and energy (coop/props/rdrone_sync), when its switch changes or its energy
+    // crosses a 5% step; to a joiner, every drone; to one asker, a refused switch's state. The host flies the drone and
+    // its pose rides the drive stream. Never relayed; not pre-world. RdroneStatePayload.
+    RdroneState = 654,
+    // CLIENT->HOST: this client's flight of a drone from its laptop (op 1, the sliders' summed moves) or its press of
+    // the drone's switch (op 2, judged by reach). The host runs it on its own copy. Never relayed. RdroneAskPayload.
+    RdroneAsk = 655,
 };
 
 #pragma pack(push, 1)
@@ -2743,6 +2743,8 @@ enum class PropSyncReason : uint8_t {
     DevDrill = 1,
     SwingerParent = 2,   // unused until the swinger-parent feeder
     BodyPush = 3,        // the client's own player walked into the prop and set it moving (coop/props/body_push)
+    Ride = 4,            // the client's own player rides the prop: a sled (coop/props/rdrone_sync)
+    Tool = 5,            // the client's own player's held tool moves the prop: a physgun's beam (coop/props/rdrone_sync)
 };
 
 // A client's request to be a prop's syncer (PropSyncClaim): the prop by its key when it has one and by its host eid,
@@ -3054,6 +3056,24 @@ struct CrematorFuelPayload {
 };
 static_assert(sizeof(CrematorFuelPayload) == 40, "CrematorFuelPayload must be 40 bytes");
 static_assert(sizeof(CrematorFuelPayload) <= 256 - 20 - 8, "CrematorFuelPayload must fit in one reliable datagram");
+
+// A remote drone's state (RdroneState): its element id, its `energy` and whether it is on.
+struct RdroneStatePayload {
+    uint32_t eid;
+    float    energy;  // 0..100
+    uint8_t  active;  // 1 on
+    uint8_t  pad[3];  // zero
+};
+static_assert(sizeof(RdroneStatePayload) == 12, "RdroneStatePayload must be 12 bytes");
+
+// A client's act on a remote drone (RdroneAsk): op 1 flies it by the summed slider moves, op 2 presses its switch.
+struct RdroneAskPayload {
+    uint32_t eid;
+    float    forward, rot, up;  // op 1: the sums of `move`'s arguments since the last ask; op 2: zero
+    uint8_t  op;
+    uint8_t  pad[3];            // zero
+};
+static_assert(sizeof(RdroneAskPayload) == 20, "RdroneAskPayload must be 20 bytes");
 
 // FloodState / FloodIntent. A burst pipe (burstWaterPipe_C) or a flood volume (waterVolume_basementFlooder_C), both placed in
 // the level, is named by its object name. op 0 a pipe's state (`damaged`), op 1 a volume's level (getLevel's units), op 2

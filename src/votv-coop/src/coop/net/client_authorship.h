@@ -49,6 +49,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PhotoFlashAsk:
     case ReliableKind::CraftAsk:
     case ReliableKind::DetectorPulse:  // a client's own detector; the host's passes them on
+    case ReliableKind::RdroneAsk:
     case ReliableKind::CoverIntent:
     case ReliableKind::ChairSeatIntent:
     case ReliableKind::FireExtIntent:
@@ -329,6 +330,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::Ping:          // the host's mark for everybody: a client's copy is a forged ping
     case ReliableKind::CraftRecipe:
     case ReliableKind::CrematorFuel:
+    case ReliableKind::RdroneState:
     case ReliableKind::CoverState:
     case ReliableKind::FireExtState:
     case ReliableKind::DeskShortState:
