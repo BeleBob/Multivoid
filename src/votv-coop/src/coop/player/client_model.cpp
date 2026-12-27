@@ -180,7 +180,8 @@ bool ApplySkinToBody(void* mainPlayerActor, const std::string& name, void* nativ
                 mainPlayerActor, done);
         // Tear down a previous builtin skin's effect rig (face actor / light /
         // particles) -- dr_kel wears none.
-        if (done > 0) coop::skin_effects::Apply(mainPlayerActor, name);
+        // A rig waiting on its class's load is applied again by the caller's retry.
+        if (done > 0 && !coop::skin_effects::Apply(mainPlayerActor, name)) return false;
         return done > 0;
     }
 
@@ -228,7 +229,8 @@ bool ApplySkinToBody(void* mainPlayerActor, const std::string& name, void* nativ
     // variant's effect rig (RT face / alive glow / particles / step FX) --
     // AFTER the material override pass above so the rig's slot writes land on
     // the final material state. Non-builtins tear a previous rig down.
-    if (done > 0) coop::skin_effects::Apply(mainPlayerActor, name);
+    // A rig waiting on its class's load is applied again by the caller's retry.
+    if (done > 0 && !coop::skin_effects::Apply(mainPlayerActor, name)) return false;
     return done > 0;
 }
 

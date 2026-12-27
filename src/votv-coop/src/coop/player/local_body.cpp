@@ -41,6 +41,7 @@ std::string g_backup;           // the shipped skin peers show where g_skin cann
 coop::net::SkinRecord g_record; // what peers are told: RecordOf(g_skin, g_backup)
 std::string g_appliedSkin;      // what's applied to the current pawn generation
 bool        g_applied = false;
+bool        g_applyPending = false;  // the last apply left a rig waiting on its class; the 1 Hz converge retries it
 void*       g_pawn = nullptr;   // current pawn generation
 int32_t     g_pawnIdx = -1;
 void*       g_native = nullptr; // pristine kel mesh of this generation (pre-swap)
@@ -271,6 +272,7 @@ void Tick() {
         g_native = nullptr;
         g_nativeIdx = -1;
         g_applied = false;
+        g_applyPending = false;
         // A miss kept from the load of this world says nothing of the world that stands now.
         coop::client_model::ForgetMisses();
     }
@@ -329,9 +331,10 @@ void Tick() {
         // converge below is what retries it. Leaving it unlatched re-entered this block at
         // pump rate -- ~500 ProcessEvent dispatches a second, plus a flushed error line per
         // component per tick when the cause was an unresolved mesh setter.
-        coop::client_model::ApplySkinToBody(local, worn, g_native);
+        const bool ok = coop::client_model::ApplySkinToBody(local, worn, g_native);
         g_applied = true;
         g_appliedSkin = worn;
+        g_applyPending = !ok;
         g_lastConverge = clock::now();
         return;
     }
@@ -342,6 +345,10 @@ void Tick() {
     const auto now = clock::now();
     if (now - g_lastConverge < std::chrono::seconds(1)) return;
     g_lastConverge = now;
+    if (g_applyPending) {
+        g_applyPending = !coop::client_model::ApplySkinToBody(local, g_appliedSkin, g_native);
+        return;
+    }
     void* expected = coop::client_model::IsNativeSkin(g_appliedSkin)
                          ? g_native
                          : coop::client_model::GetSkinMesh(g_appliedSkin);
@@ -353,6 +360,7 @@ void Tick() {
                 "re-applying skin '%s' (tell the devs WHAT you did just before this line)",
                 cur, expected, g_appliedSkin.c_str());
         g_applied = false;
+        g_applyPending = false;
     }
 }
 

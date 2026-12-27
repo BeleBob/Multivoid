@@ -320,3 +320,5 @@
 #include "coop/config/config_registry_rows_dev_join_pose.inc"
 // The look drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_look.inc"
+// The skin rig drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_skin_rig.inc"

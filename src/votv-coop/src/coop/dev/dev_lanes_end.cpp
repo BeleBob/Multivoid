@@ -209,6 +209,7 @@
 #include "coop/dev/crowbarpry_drill.h"   // [dev] a client pries a board, its crowbar judged on the host
 #include "coop/dev/bucket_drill.h"  // [dev] a bucket's water and a bag's units are the host's: each verb judged on both peers
 #include "coop/dev/skin_load_drill.h"  // [dev] what custom skins cost: making, frame time, memory
+#include "coop/dev/skin_rig_drill.h"  // [dev] a kerfur skin's rig reads only scene templates
 #include "coop/dev/ragdoll_body_drill.h"  // [dev] how a viewer shows a fallen peer: rises, ends, recovers, joins, the receive caps
 #include "coop/net/session.h"
 
@@ -389,6 +390,7 @@ void EndSession() {
     coop::dev::bucket_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::ragdoll_body_drill::OnDisconnect();  // [dev] back to the first step, the auto get-up given back
     coop::dev::skin_load_drill::OnDisconnect();  // [dev] its bodies, pins, mounts and worker taken away, the frame rate given back
+    coop::dev::skin_rig_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::miner_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::fieldmask_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::body_push_drill::OnDisconnect();  // [dev] a rejoin runs the drill again

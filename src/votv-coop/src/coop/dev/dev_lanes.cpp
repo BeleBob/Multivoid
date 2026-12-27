@@ -277,6 +277,7 @@
 #include "coop/dev/nameplate_probe.h"  // [dev] what a native nameplate costs a host once its client has joined
 #include "coop/dev/skin_thumb_probe.h"  // [dev] what a picture of a skin, drawn from the skin on the preview mannequin, costs
 #include "coop/dev/skin_load_drill.h"  // [dev] what custom skins cost: making, frame time, memory
+#include "coop/dev/skin_rig_drill.h"  // [dev] a kerfur skin's rig reads only scene templates
 #include "coop/dev/ragdoll_body_drill.h"  // [dev] how a viewer shows a fallen peer: rises, ends, recovers, joins, the receive caps
 #include "coop/dev/connwords_drill.h"  // [dev] the connection words: the browser rows and pane, and the Players page's link words
 #include "coop/net/session.h"
@@ -314,6 +315,7 @@ void Install(coop::net::Session& session) {
     coop::dev::container_selftest::Install(&session);  // [dev] the container-lane e2e circle (no-op unless container_selftest=1)
     coop::dev::drive_selftest::Install(&session);  // [dev] rack-lane e2e circles (no-op unless drive_selftest=1)
     coop::dev::rack_birth_drill::Install(&session);  // [dev] the rack birth drill (no-op unless rack_birth_drill=1)
+    coop::dev::skin_rig_drill::Install(&session);  // [dev] the skin rig drill (no-op unless skin_rig_drill=1)
     coop::dev::burn_revive_drill::Install(&session);  // [dev] the burn revive drill (no-op unless burn_revive_drill=1)
     coop::dev::rename_drill::Install(&session);  // [dev] the rename drill (no-op unless rename_drill is set)
     coop::dev::gameover_drill::Install(&session);  // [dev] the game-over drill (no-op unless gameover_drill is set)
@@ -610,6 +612,7 @@ void TickProbes(coop::net::Session& session, bool isConnected, bool isHost) {
     coop::dev::nameplate_drill::Tick(session);  // [dev] the native nameplate drill (a latched enum read when off)
     coop::dev::skin_thumb_probe::Tick(session);  // [dev] the skin thumbnail probe (a latched enum read when off)
     coop::dev::skin_load_drill::Tick(session);  // [dev] the custom skins' cost drill (a latched enum read when off)
+    coop::dev::skin_rig_drill::Tick();  // [dev] the skin rig drill (a latched read when off)
     coop::dev::clump_probe::Tick();  // [dev] the probed clumps, their census and the mirrors' second reading (a latched read when off)
     coop::dev::clump_probe::TickRain(session);  // [dev] the host's flesh rain, the burst the probe measures (a latched read when off)
     coop::dev::clump_drill::Tick(session);  // [dev] the clump birth drill: the host's ready line, the client's marks (a latched read when off)
