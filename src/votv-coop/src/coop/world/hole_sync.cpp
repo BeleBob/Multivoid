@@ -75,7 +75,7 @@ struct Pending { void* actor; int32_t idx; };
 std::vector<Pending> g_shots;
 std::vector<Pending> g_newRooms;
 constexpr float kBodyRadius = 70.f, kShotRange = 50000.f;
-ue_wrap::FRotator g_shotRot{};   // CLIENT: the next shot's rotation, which its 203 brings before its place
+ue_wrap::FRotator g_shotRot{};   // CLIENT: the next shot's rotation, which its 206 brings before its place
 uint32_t g_handed = 0, g_visits = 0, g_shotsSent = 0, g_shotsMade = 0, g_refused = 0;
 bool g_guardBorn = false;        // HOST: a guard was born: the trace hook arms
 bool g_roomSent = false;         // HOST: a room's place has gone out to every client

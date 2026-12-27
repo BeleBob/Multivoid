@@ -60,7 +60,6 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::PhotoFlashAsk:
     case ReliableKind::CraftAsk:
     case ReliableKind::DetectorPulse:  // a client's own detector; the host's passes them on
-    case ReliableKind::RdroneAsk:
     case ReliableKind::FlameState:  // a client's own flame; the host's passes them on
     case ReliableKind::CrankCue:    // a client's own crank; the host's passes them on
     case ReliableKind::ArirGun:        // a client's own gun; the host's passes them on
@@ -367,7 +366,6 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::CameraNameState:
     case ReliableKind::TvCameraState:
     case ReliableKind::CrematorFuel:
-    case ReliableKind::RdroneState:
     case ReliableKind::CoverState:
     case ReliableKind::FireExtState:
     case ReliableKind::DeskShortState:

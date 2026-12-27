@@ -1,21 +1,13 @@
-// coop/props/rdrone_sync.h -- the remote drone is the host's: where it flies, whether it is on, and its energy; a
-// ridden sled, a seat, a swing seat or a paddle is its sitter's to sync, and a physgun's held prop its holder's, granted
-// by the host.
-//
-// The drone (prop_rdrone_C) hovers by its own tick while it is `active`, its forces and torque turning it toward its
-// `look`, and drains its `energy` (charged by its cord); the laptop's drone app flies it through `move(forward, rot,
-// up)`, one frame's force per slider change, and shows its camera. Each peer ran that on its own copy, so a client's
-// flight was its own. Here a client refuses the drone's tick, so only the host's copy hovers. A client's `move` is
-// asked of the host (RdroneAsk), its yaw also turned on the client's own copy so the pilot's view answers at once; the
-// asks are summed and sent at most every 50 ms, and the host runs them on its copy. A client's press of the switch
-// (action 8) is asked too, judged by reach. The host claims a running drone's drive, so every copy follows its pose on
-// the drive stream, and sends its `active` and its energy in 5% steps (RdroneState), which a client writes and shows
-// through the drone's own `upd`; a joiner gets every drone at its ready edge.
-// The sled (prop_sled_C) is pushed by its own tick from its rider's keys; the rider's machine claims it through the
-// prop syncer (reason Ride) every tick it rides, so the host grants it and its pose streams to every peer. A swivel seat
-// (prop_seat_C), a swing seat (prop_sitSwingSeat_C) and a prop a player paddles from (a prop_paddle_C in hand) are
-// claimed the same way while the player sits on them. A prop a physgun holds (`objectPickup`) is that player's to sync
-// (reason Tool). [dev] seat_claim_off skips the seat and paddle claim, the red of coop/dev/seat_sync_drill. Game thread.
+// coop/props/rdrone_sync.h -- the remote drone is the host's: where it flies, whether it is on, and its energy; a ridden
+// sled, a seat, a swing seat or a paddle is its sitter's to sync, and a physgun's held prop its holder's, granted by the
+// host. The drone (prop_rdrone_C) hovers by its own tick while `active`, drains its `energy` and is flown through
+// `move(forward, rot, up)` by the laptop's app; a client refuses its tick, asks the summed flight (RdroneAsk) and
+// switch press of the host, and takes the host's switch and energy (RdroneState) through the drone's own `upd`; the
+// host claims a running drone's drive and sends every drone to a joiner. prop_sled_C's tick pushes the rider's keys:
+// the rider's machine claims it through the prop syncer (reason Ride) while it rides. A swivel seat (prop_seat_C), a
+// swing seat (prop_sitSwingSeat_C) and a prop a player paddles from (prop_paddle_C in hand) are claimed the same way
+// while the player sits on them; a prop a physgun holds (`objectPickup`) is that player's to sync (reason Tool).
+// [dev] seat_claim_off skips the seat and paddle claim, the red of coop/dev/seat_sync_drill. Game thread.
 #pragma once
 
 #include <cstdint>

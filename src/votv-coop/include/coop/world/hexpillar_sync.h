@@ -4,7 +4,7 @@
 // (`a`, 0 to 1, drawn by `upd`) and, as it rises, mints the next pillar beside it, `i` times; each machine ran its own,
 // so the host's spread reached no client. HOST: the pillars cross as world-actor mirrors (the stone and each pillar are
 // catch sources), save-loaded ones enrolled at their births (coop/world/ambient_births); a rising pillar's `a` is sent
-// as it moves, and every pillar's to a joiner at its world-ready (EventCue 201 its place, 202 its `a`). CLIENT: a
+// as it moves, and every pillar's to a joiner at its world-ready (EventCue 209 its place, 210 its `a`). CLIENT: a
 // mirror's tick is parked, so it never spreads, and it draws the host's `a` (one that came before its mirror waits for
 // it); its own pillars end at their births. Its dig of the stone is cancelled and asked of the host (AnomalyAsk op 1,
 // coop/world/anomaly_ask); its swing at a pillar is a hit intent (coop/creatures/hit_target_creature), and an
@@ -22,8 +22,8 @@ struct EventCuePayload;
 namespace coop::hexpillar_sync {
 
 // The EventCue ids; the cue registry's ids are append-only.
-inline constexpr uint32_t kCuePillarAt = 201;    // a pillar's place
-inline constexpr uint32_t kCuePillarRise = 202;  // x = its `a`; applies to the pillar 201 named
+inline constexpr uint32_t kCuePillarAt = 209;    // a pillar's place
+inline constexpr uint32_t kCuePillarRise = 210;  // x = its `a`; applies to the pillar 209 named
 
 inline constexpr const wchar_t* kPillarClass = L"hexpillar_C";
 

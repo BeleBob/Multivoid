@@ -68,7 +68,6 @@
 #include "coop/props/prop_act_health.h"  // a prop's health crosses
 #include "coop/props/prop_act_switch.h"  // a beacon whose copy did not take the host's state is offered it again
 #include "coop/props/prop_act_vending.h"  // a vending class listed after the install is declared the state kind's
-#include "coop/props/rdrone_sync.h"  // the remote drone is the host's; a ridden sled its rider's to sync
 #include "coop/props/prop_act_curio.h"  // a woken furfur altar's light goes out after its flash
 #include "coop/custom_picture/custom_picture_names.h"  // a custom picture's file name is the host's
 #include "coop/props/roomba_sync.h"           // the robot cleaner: the host drives it and owns its switch

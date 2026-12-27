@@ -21,7 +21,7 @@ struct EventCuePayload;
 namespace coop::arir_ship_sync {
 
 // The EventCue id of the ship's appearance; the cue registry's ids are append-only.
-inline constexpr uint32_t kCueArirShip = 201;
+inline constexpr uint32_t kCueArirShip = 211;
 
 // Store the session and register the two watches once. Idempotent; called at each session start.
 void Install(coop::net::Session* session);

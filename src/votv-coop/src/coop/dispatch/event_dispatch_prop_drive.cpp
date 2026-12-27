@@ -18,7 +18,6 @@
 #include "coop/props/joint_sync.h"  // a weld, a strut and a glue point, the host's
 #include "coop/items/item_contents.h"      // the host's count of a held item, set on its holder
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
-#include "coop/props/rdrone_sync.h"  // a remote drone's flight, switch and energy, the host's
 #include "coop/interactables/camera_screen_sync.h"  // a camera's name and a TV's camera, the host's
 #include "coop/interactables/camera_aim_sync.h"  // a camera turned by any player, the host's
 #include "coop/interactables/camera_watch_sync.h"  // a camera watched by any player, the host's
