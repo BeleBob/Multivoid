@@ -1,10 +1,12 @@
-// coop/creatures/kerfur_color_sync.h -- a custom-colour Kerfur Omega's and Kerfus's colour is the host's.
+// coop/creatures/kerfur_color_sync.h -- a custom-colour Kerfus's colour is the host's.
 //
-// The colour is the actor's `hsv` (prop_kerfurOmega_col_C, kerfurOmega_col_C, p_kerfus_col_C): the game's picker calls
-// the prop's intComs_applyColor, which stores RGBToHSV of the picked colour and repaints that copy alone, so a colour
-// one player picked was seen by nobody else. HOST: its own pick, a client's asked pick, a kerfur's change of form and a
-// joiner each get the actor's colour (KerfurColorState). CLIENT: its pick is refused on its copy and asked of the host
-// (KerfurColorIntent); it writes the host's colour and repaints with the class's own function. Game thread.
+// The colour is the actor's `hsv` on the Kerfus (`p_kerfus_col_C`): its colour picker calls intComs_applyColor, which
+// stores RGBToHSV of the picked colour and repaints that copy alone, so a colour one player picked was seen by nobody
+// else. (The custom-colour Omega box's colour and picker are coop/props/prop_act_kerfur_colour's, state kind 22, and
+// the Omega creature's colour crosses as its looks, coop/creatures/npc_mirror_families.) HOST: its own Kerfus pick, a
+// client's asked pick and a joiner each get the actor's colour (KerfurColorState). CLIENT: its pick is refused on its
+// copy and asked of the host (KerfurColorIntent); it writes the host's colour and repaints with the class's own
+// function. Game thread.
 
 #pragma once
 

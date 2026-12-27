@@ -420,14 +420,14 @@ bool HandlePropDriveEvent(net::Session& session,
         if (intent) {
             net::KerfurColorIntentPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.eid || !inRange(p.color[0], 64.f) || !inRange(p.color[1], 64.f) || !inRange(p.color[2], 64.f) ||
-                !inRange(p.color[3], 64.f))
+            if (!p.eid || !inRange(p.color[0], 1.f) || !inRange(p.color[1], 1.f) || !inRange(p.color[2], 1.f) ||
+                !inRange(p.color[3], 1.f))
                 break;
             ::coop::kerfur_color_sync::OnIntent(msg.senderPeerSlot, p);
         } else {
             net::KerfurColorPayload p{};
             std::memcpy(&p, msg.payload, sizeof(p));
-            if (!p.eid || !inRange(p.hsv[0], 360.f) || !inRange(p.hsv[1], 1.f) || !inRange(p.hsv[2], 64.f)) break;
+            if (!p.eid || !inRange(p.hsv[0], 360.f) || !inRange(p.hsv[1], 1.f) || !inRange(p.hsv[2], 1.f)) break;
             ::coop::kerfur_color_sync::OnState(p);
         }
         break;

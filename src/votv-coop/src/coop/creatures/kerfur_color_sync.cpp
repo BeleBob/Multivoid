@@ -1,4 +1,4 @@
-// coop/creatures/kerfur_color_sync.cpp -- a custom-colour kerfur's colour, host-owned. See the header.
+// coop/creatures/kerfur_color_sync.cpp -- a custom-colour Kerfus's colour, host-owned. See the header.
 
 #include "coop/creatures/kerfur_color_sync.h"
 
@@ -38,8 +38,8 @@ using ue_wrap::FVector;
 
 std::atomic<N::Session*> g_session{nullptr};
 
-// The picker's apply, on the two props that offer it (the Omega takes its colour from its prop at turn-on).
-UE_FACT_FN(kRowApplyOmega, "kerfur_color_sync", L"prop_kerfurOmega_col_C", L"intComs_applyColor", Declared);
+// The picker's apply, on the Kerfus. The Omega box's picker is coop/props/prop_act_kerfur_colour's (state kind 22),
+// and the Omega's colour crosses as its looks (coop/creatures/npc_mirror_families).
 UE_FACT_FN(kRowApplyKerfus, "kerfur_color_sync", L"p_kerfus_col_C", L"intComs_applyColor", Declared);
 constexpr int kTag = 0x4B4C0001;  // 'KL' 1
 
@@ -54,14 +54,12 @@ struct Painted {
     void* resolved;
 };
 Painted g_classes[] = {
-    {L"prop_kerfurOmega_col_C", L"setColor", nullptr},
-    {L"kerfurOmega_col_C", L"SetStyle", nullptr},
     {L"p_kerfus_col_C", L"upd", nullptr},
 };
 
 uint64_t Now() { return ::GetTickCount64(); }
 
-// Once a second until all three are found; a class, once loaded, lives for the process.
+// Once a second until the class is found; a class, once loaded, lives for the process.
 void ResolveClasses() {
     static bool all = false;
     static uint64_t next = 0;
@@ -222,14 +220,11 @@ bool g_watchesRegistered = false;
 void SettleWatches() {
     if (g_watchesRegistered) return;
     g_watchesRegistered = true;
-    const bool a = sg::WatchName(kRowApplyOmega, kTag, &OnApplyPre, &OnApplyPost);
-    const bool b = sg::WatchName(kRowApplyKerfus, kTag, &OnApplyPre, &OnApplyPost);
-    if (!a || !b) {
-        UE_LOGE("kerfur_color_sync: the gate took no watch on the picker's apply (Omega=%d, Kerfus=%d) -- a colour stays "
-                "on its own copy", a ? 1 : 0, b ? 1 : 0);
+    if (!sg::WatchName(kRowApplyKerfus, kTag, &OnApplyPre, &OnApplyPost)) {
+        UE_LOGE("kerfur_color_sync: the gate took no watch on the Kerfus picker's apply -- a colour stays on its own copy");
         return;
     }
-    UE_LOGI("kerfur_color_sync: the picker's apply watches are registered");
+    UE_LOGI("kerfur_color_sync: the Kerfus picker's apply watch is registered");
 }
 
 }  // namespace

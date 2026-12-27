@@ -2136,11 +2136,11 @@ enum class ReliableKind : uint16_t {
     // play the address as typed. The last address wins. Late join: the host sends each playing set's address and
     // position at the joiner's world-ready. TvLinkPayload.
     TvLink = 698,
-    // HOST->ALL: a custom-colour Kerfur Omega's or Kerfus's colour, its `hsv` (coop/creatures/kerfur_color_sync). An
-    // actor's colour when the host's picker applied one, when a kerfur changed form, and every one to a joiner; a client
-    // writes it and repaints. Not pre-world. KerfurColorPayload. CLIENT->HOST: this client's player picked a colour for
-    // one (the picker's colour, as the game's intComs_applyColor takes it); the host judges the reach and applies it on
-    // its own copy, and its KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
+    // HOST->ALL: a custom-colour Kerfus's colour, its `hsv` (coop/creatures/kerfur_color_sync). A Kerfus's colour when
+    // the host's picker applied one, and every one to a joiner; a client writes it and repaints. Not pre-world.
+    // KerfurColorPayload. CLIENT->HOST: this client's player picked a colour for one (the picker's colour, as the
+    // game's intComs_applyColor takes it); the host judges the reach and applies it on its own copy, and its
+    // KerfurColorState answers. Never relayed. Not pre-world. KerfurColorIntentPayload.
     KerfurColorState = 699,
     KerfurColorIntent = 700,
     // CLIENT->HOST: a soap bar this client's player used on its sponge, one taken on its copy (coop/props/soap_sync).
