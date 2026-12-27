@@ -384,3 +384,5 @@
 #include "coop/config/config_registry_rows_dev_rpg.inc"
 // The garbage gun's clump drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_garbage_gun.inc"
+// The TV spawner and pencil paper drill and its red arms: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_tv_pencil.inc"
