@@ -260,30 +260,29 @@ void PlayIgetis() {
     void* one[1];
     void* const ig = ue_wrap::world_instances::Find(L"igetis_C", one, 1) > 0 ? one[0] : nullptr;
     void* mesh = ig && R::IsLive(ig) ? Field(ig, L"igetis1_animHole7") : nullptr;
-    static void* s_montage = nullptr;
-    static void* s_play = nullptr;
-    static void* s_getAnim = nullptr;
-    if (!s_montage) s_montage = R::FindObject(L"igetis1_animHole7_Skeleton_Montage", L"AnimMontage");
-    if (!s_play)
-        if (void* ai = R::FindClass(L"AnimInstance")) s_play = R::FindFunction(ai, L"Montage_Play");
-    if (!s_getAnim)
-        if (void* sk = R::FindClass(L"SkeletalMeshComponent")) s_getAnim = R::FindFunction(sk, L"GetAnimInstance");
+    // The montage and these engine class functions die with the objects they belong to (a BP anim blueprint and its
+    // class fixture are per-world), so resolve them on each use rather than caching a pointer across a travel.
+    void* const montage = R::FindObject(L"igetis1_animHole7_Skeleton_Montage", L"AnimMontage");
+    void* play = nullptr;
+    if (void* ai = R::FindClass(L"AnimInstance")) play = R::FindFunction(ai, L"Montage_Play");
+    void* getAnim = nullptr;
+    if (void* sk = R::FindClass(L"SkeletalMeshComponent")) getAnim = R::FindFunction(sk, L"GetAnimInstance");
     void* anim = nullptr;
-    if (mesh && s_getAnim) {
-        ue_wrap::ParamFrame g(s_getAnim);
+    if (mesh && getAnim) {
+        ue_wrap::ParamFrame g(getAnim);
         if (g.valid() && ue_wrap::Call(mesh, g)) anim = g.Get<void*>(L"ReturnValue");
     }
     bool played = false;
-    if (anim && s_montage && s_play) {
-        ue_wrap::ParamFrame f(s_play);
+    if (anim && montage && play) {
+        ue_wrap::ParamFrame f(play);
         if (f.valid()) {
-            f.Set<void*>(L"MontageToPlay", s_montage);
+            f.Set<void*>(L"MontageToPlay", montage);
             f.Set<float>(L"InPlayRate", 1.0f);
             played = ue_wrap::Call(anim, f);
         }
     }
     UE_LOGI("hole: the host's Igetis plays its montage, and this copy plays it (mesh=%d anim=%d montage=%d played=%d)",
-            mesh ? 1 : 0, anim ? 1 : 0, s_montage ? 1 : 0, played ? 1 : 0);
+            mesh ? 1 : 0, anim ? 1 : 0, montage ? 1 : 0, played ? 1 : 0);
 }
 
 // HOST: the shots made since the last tick, at their place now.
