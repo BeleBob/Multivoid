@@ -3,6 +3,7 @@
 // drains, the ghost sweep and the per-tick pose drive. See coop/creatures/npc_mirror.h.
 
 #include "coop/creatures/npc_mirror.h"
+#include "coop/creatures/npc_mirror_pace.h"  // Due: how often a far copy is moved
 
 #include "coop/element/mirror_manager.h"
 #include "coop/element/bind_wait.h"       // GiveUp: a spawn cancelled while its class loads
@@ -577,8 +578,10 @@ void StepMirrors() {
     static std::vector<coop::element::Npc*> elems;
     NpcMirrors().Snapshot(elems);
     ue_wrap::ScopedWalkTimer _w{"npc_client:mirrors"};
+    if (!elems.empty()) coop::npc_mirror_pace::BeginFrame();
     for (coop::element::Npc* el : elems)
-        if (el && el->IsMirror()) el->Tick();
+        if (el && el->IsMirror())
+            el->Tick(coop::npc_mirror_pace::Due(static_cast<uint32_t>(el->GetId()), el->TargetPosition()));
 }
 
 void TickClientNpcs() {

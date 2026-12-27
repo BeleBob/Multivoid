@@ -83,8 +83,9 @@ int DestroyUntrackedClientNpcs();
 // or with no mirrors. Every gameplay tick on the game thread.
 void TickClientNpcs();
 
-// The drive alone: every live mirror advanced and driven from its open window, with no batch taken and no adoption or
-// sweep run. A no-op on the host. TickClientNpcs calls it. Game thread.
+// The drive alone: every live mirror advanced every frame and driven from its open window, and moved in the engine on the
+// frames its distance is due (coop/creatures/npc_mirror_pace), with no batch taken and no adoption or sweep run. A no-op
+// on the host. TickClientNpcs calls it. Game thread.
 void StepMirrors();
 
 }  // namespace coop::npc_mirror
