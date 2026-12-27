@@ -72,6 +72,7 @@
 #include "coop/custom_picture/custom_picture_names.h"  // a custom picture's file name is the host's
 #include "coop/props/roomba_sync.h"           // the robot cleaner: the host drives it and owns its switch
 #include "coop/props/rdrone_sync.h"           // the remote drone is the host's; a ridden sled, seat or paddle its sitter's to sync
+#include "coop/interactables/tv_link_sync.h"  // a web video on a television, for every player
 #include "coop/props/fireext_thrust_sync.h"  // an extinguisher in runaway thrust: the host's
 #include "coop/props/dingus_sync.h"            // the dingus found once for every player
 #include "coop/player/puppet_identity.h"  // a puppet's touch never runs this machine's player's effects
@@ -416,6 +417,7 @@ void Install(coop::net::Session& session) {
     coop::content_fetch::Install(&session);  // the files asked for by hash: the File type and the host's queues
     coop::roomba_sync::Install(&session);  // the robot cleaner: a client refuses its tick and pickup, its switch is the host's
     coop::rdrone_sync::Install(&session);  // the remote drone is the host's; a ridden sled, seat or paddle its sitter's to sync
+    coop::tv_link_sync::Install(&session);  // a web video on a television: watches on the set and its remote
     coop::puppet_identity::Install();  // a puppet's touch of a grunt, a trigger box or a dream box acts on no machine's player
     coop::anomaly_ask::Install(&session);    // a client asks the host to run an Anomalous act
     coop::hexpillar_sync::Install(&session); // the basalt pillars are the host's
@@ -754,6 +756,8 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:server_upgrade"}; coop::server_upgrade_sync::Tick(); }  // a parked canonical, applied once the servers resolve
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:slot"}; coop::floppy_slot_sync::Tick(); }  // device slots: 1 Hz digest-gated poll -> HOST canonical, CLIENT claim
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"puppet_identity.settle"}; coop::puppet_identity::Tick(); coop::orb_authority::Tick(); coop::ufo_sync::Tick(); coop::roomba_sync::Tick(); coop::rdrone_sync::Tick(); coop::prop_act_switch::Tick(); coop::prop_act_vending::Tick(); coop::prop_act_curio::Tick(); }  // the per-world pointers follow the class set
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"puppet_identity.settle"}; coop::puppet_identity::Tick(); coop::orb_authority::Tick(); coop::ufo_sync::Tick(); coop::roomba_sync::Tick(); coop::prop_act_switch::Tick(); coop::prop_act_vending::Tick(); coop::prop_act_curio::Tick(); }  // the per-world pointers follow the class set
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:tv_link"}; coop::tv_link_sync::Tick(); }  // a link that waits for its set (returns at once when none does)
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:prop_act_state"}; coop::prop_act_state::Tick(); }  // the state families: HOST tells the props it expressed with a state past the class default
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:prop_act_fire"}; coop::prop_act_fire::Tick(); coop::prop_act_fire_ask::Tick(); }  // a client's lights go out, the host serves each sender's queue
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:prop_act_health"}; coop::prop_act_health::Tick(); }  // the health watches settle; the props marked since the last tick are read once and sent by their author

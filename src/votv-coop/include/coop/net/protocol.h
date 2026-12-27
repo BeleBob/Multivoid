@@ -2115,6 +2115,11 @@ enum class ReliableKind : uint16_t {
     // the answer to a refused FurfurSeen. Only the haunted client is sent a showing; its copy shows or fades. Host authored:
     // a client's copy is refused at the host's receive edge; never relayed; not pre-world. FurfurStatePayload.
     FurfurState = 694,
+    // ANY->ALL, relayed (a client's reaches the host and every client): one television's web video
+    // (coop/interactables/tv_link_sync): the set by key, what was done, the play position it was done at, and for a
+    // play the address as typed. The last address wins. Late join: the host sends each playing set's address and
+    // position at the joiner's world-ready. TvLinkPayload.
+    TvLink = 696,
 };
 
 #pragma pack(push, 1)
@@ -7421,6 +7426,23 @@ struct FileDenyPayload {
     uint8_t why;   // a FileDenyWhy, 0..kFileDenyWhyMax
 };
 static_assert(sizeof(FileDenyPayload) == 34, "FileDenyPayload must be 34 bytes");
+
+// One television's web video (TvLink): the set by key, what was done, the play position it was done at, and for a
+// play the address as typed, ASCII, not terminated. The address's length is what one reliable datagram leaves.
+inline constexpr int kTvLinkMax = 186;
+inline constexpr uint8_t kTvOpPlay = 0;    // open `link`; `posMs` is where the sender's set already is (a joiner's replay)
+inline constexpr uint8_t kTvOpPause = 1;   // the remote's stop button
+inline constexpr uint8_t kTvOpResume = 2;  // the remote's play button, from `posMs`
+inline constexpr uint8_t kTvOpSeek = 3;    // the remote's playback slider, to `posMs`
+struct TvLinkPayload {
+    WireKey  key;               // 32  -- the television's key
+    uint16_t linkLen;           // 2   -- characters of `link` in use (0 unless op is kTvOpPlay)
+    uint8_t  op;                // 1   -- kTvOp*
+    uint8_t  _pad;              // 1   -- zero
+    uint32_t posMs;             // 4   -- the play position, milliseconds
+    char     link[kTvLinkMax];  // 186 -- the address
+};
+static_assert(sizeof(TvLinkPayload) == 226, "TvLinkPayload must be 226 bytes");
 
 #pragma pack(pop)
 

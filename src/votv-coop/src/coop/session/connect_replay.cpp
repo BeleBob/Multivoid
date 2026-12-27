@@ -145,6 +145,7 @@
 #include "coop/interactables/camera_screen_sync.h"  // every camera renamed, every TV set
 #include "coop/interactables/camera_aim_sync.h"  // every camera turned
 #include "coop/interactables/camera_watch_sync.h"  // every watched camera
+#include "coop/interactables/tv_link_sync.h"  // each television's last web address
 #include "coop/world/ground_hose_sync.h"
 #include "coop/interactables/grime_decal_drain.h"
 #include "coop/world/bury/bury_host.h"  // the host's mounds
@@ -319,6 +320,8 @@ void ConnectReplayForSlot(int slot) {
     coop::camera_aim_sync::SendJoinSnapshotForSlot(slot);
     // Every camera renamed and every TV set to a camera this session.
     coop::camera_screen_sync::SendJoinSnapshotForSlot(slot);
+    // Each television's last web address.
+    coop::tv_link_sync::QueueConnectBroadcastForSlot(slot);
     // Every cremator's fuel, valve and nozzle.
     coop::cremator_fuel::SendJoinSnapshotForSlot(slot);
     // Every treasure chest's and bee box's state, as a snapshot.

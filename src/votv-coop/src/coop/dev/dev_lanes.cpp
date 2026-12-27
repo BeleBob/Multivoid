@@ -185,6 +185,8 @@
 #include "coop/dev/lake_glow_drill.h"  // [dev] the lake glow is the host's roll
 #include "coop/dev/event_probe.h"  // [dev] what an event leaves in the world on each peer
 #include "coop/dev/arir_ship_cave_drill.h"  // [dev] the signal-lab Ariral ship and the Antibreather cave's rock
+#include "coop/dev/media_url_probe.h"  // [dev] the game's media player is handed a web address
+#include "coop/dev/tv_link_drill.h"  // [dev] a web video on a television, host to client
 #include "coop/dev/badsun_drill.h"  // [dev] a peer's own Bad Sun copy against its own clock, measured
 #include "coop/dev/event_relay_drill.h"  // [dev] the host's creature event in a client's count, read through the relay
 #include "coop/dev/creature_hit_drill.h"  // [dev] a parked creature's hit delivered to a client, a client's hit on it judged by the host
@@ -414,6 +416,8 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::lake_glow_drill::Tick(&session);  // [dev] the lake glow drill (a latched enum read when off)
     coop::dev::event_probe::Tick(&session);  // [dev] the event census probe (a latched read when off)
     coop::dev::arir_ship_cave_drill::Tick(&session);  // [dev] the Ariral ship and cave rock drill (a latched enum read when off)
+    coop::dev::media_url_probe::Tick();  // [dev] the media player address probe (a single read when off)
+    coop::dev::tv_link_drill::Tick(&session);  // [dev] the television link drill (a single read when off)
     coop::dev::badsun_drill::Tick();  // [dev] the Bad Sun drill's phases (a single enum read when off)
     coop::dev::event_relay_drill::Tick();  // [dev] the creature event relay drill's steps (a single bool read when off)
     coop::dev::creature_hit_drill::Tick();  // [dev] the creature hit drill's steps (a single enum read when off)

@@ -114,6 +114,7 @@
 #include "coop/dev/pause_menu_probe.h"  // [dev] the pause menu's tree, its frame time and the cost of rows in it
 #include "coop/dev/settings_drill.h"  // [dev] the host sets its own rows and the modules show they followed
 #include "coop/dev/mannequin_drill.h"  // [dev] the walking mannequin's spawn and baseline drill
+#include "coop/dev/tv_link_drill.h"  // [dev] a web video on a television, host to client
 #include "coop/dev/fireext_drill.h"  // [dev] a wall-mounted fire extinguisher taken off and carried, watched on both peers
 #include "coop/dev/body_push_drill.h"  // [dev] a client walks into a crate: the copies must rest alike
 #include "coop/dev/setdown_drill.h"  // [dev] a prop a client sets down and stays against: how long its row stays open
@@ -438,6 +439,7 @@ void EndSession() {
     coop::dev::subject_drill::OnDisconnect();  // [dev] the drives and the legs belong to one world
     coop::dev::lookat_aim_drill::OnDisconnect();  // [dev] the held target, which the next world does not have
     coop::dev::fireext_drill::OnDisconnect();  // [dev] back to the first step, the watch emptied
+    coop::dev::tv_link_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::dingus_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::flood_drill::OnDisconnect();  // [dev] back to the first step (the join arm's burst stands)
     coop::dev::agrav_drill::OnDisconnect();  // [dev] back to the first step
