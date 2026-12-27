@@ -186,7 +186,7 @@ last ends (`EventCue` 104, `x` 1 or 0), and a joiner while one runs; a client re
 (which never registers itself), through the game's own `setEvent`, and ends it (`coop/world/host_event_presence`). The
 classes are listed there as each is measured: the vent knocker (`kocker_C`, day 12) so far, whose knocks a client's
 player in its box (a metre cube in front of the main computer) starts on the host. `[V]` on the fork's build of the same
-change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none.
+change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none. The rozital hole's controller (`event_bottomHoleController_C`, save-actor spawned by the `rozitalHole` event) is the host's (`coop/world/rozital_hole_sync`, EventCue 182-183): the host hears its birth and its box overlap; a client mirrors the controller, refuses its own overlap (the beacons and the grate prop ride the prop lane), and on the overlap destroys `holeGrate` and sets `holeFence`'s `StaticMesh` Movable; a joiner is sent the controller and the opened state at its world-ready. `[RD]` the controller's graph; `[?]` `coop/dev/rozital_hole_drill` (red `rozital_hole_off`).
 
 ### The actors an event flies in
 
@@ -487,7 +487,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the Bad Sun's existence | the host | its spawn and its copy's `remove()` sent as they return, a client's own spawn refused; each peer's copy runs by the shared clock and its harm is local |
 | fireflies | each peer | peer-symmetric union |
 | ambient spawners | the host | refused on clients at the script-body gate; the camera-anchored ones per peer |
-| a scheduled or story event | the host | observed at its verb; replayed on the client per row |
+| a scheduled or story event | the host | observed at its verb; replayed on the client per row; the rozital hole's controller is mirrored with its opened state (`coop/world/rozital_hole_sync`) |
 | the in-flight registry | the game, on each peer | mirrored to a joiner as a snapshot |
 | an event's actors | the host | the world-actor mirror; a salt event's saltpile_C on its own lane (`coop/world/saltpile_sync`, EventCue 145-147): the host's pile birth, rotation and dropHeart relayed, a client's own dropHeart refused, and a live pile replayed to a joiner (drill `coop/dev/salt_drill`) |
 | the horde's saucer | the host | its steps sent; each player's own hints, heal and cure |
@@ -528,7 +528,7 @@ and day number; the sky (its eye included), the weather state, the red sky's sta
 clear, and whether a Bad Sun exists are seeded at the joiner's world-ready; the join blob already
 carries a saved Bad Sun copy, and the seed settles it against the host's state.
 The in-flight events arrive as snapshot entries and replay with the override; the live cues are
-re-sent; a live salt pile is replayed with its rotation, place and hidden heart; every tracked event actor is re-spawned on the joiner, an ambient UFO with its rolled path, and the Midas UFO's
+re-sent; a live salt pile is replayed with its rotation, place and hidden heart; the rozital hole's controller and its opened state are sent; every tracked event actor is re-spawned on the joiner, an ambient UFO with its rolled path, and the Midas UFO's
 run is re-sent while it flies; the pyramid's gather in flight
 is re-sent after its mirrors exist; the alarm's current flag is sent unconditionally, and the
 joiner runs the native trigger, which is idempotent against a save that already carried it.
@@ -568,7 +568,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/rozital_hole_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger`; `coop/dev/rozital_hole_drill` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |

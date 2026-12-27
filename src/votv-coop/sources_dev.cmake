@@ -493,6 +493,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/velocity_stick_drill.cpp
     src/coop/dev/pried_drill_fixture.cpp
     src/coop/dev/pry_drill.cpp
+    src/coop/dev/rozital_hole_drill.cpp
     src/coop/dev/recycled_slot_drill.cpp
     src/coop/dev/rehost_rejoin.cpp
     src/coop/dev/join_abort_drill.cpp
