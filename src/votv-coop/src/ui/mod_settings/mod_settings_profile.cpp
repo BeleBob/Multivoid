@@ -143,7 +143,7 @@ Picker* const g_pickers[] = {&g_skinPicker, &g_backupPicker};
 ChangedFn g_changed = nullptr;            // what the watches handed at the build: told when a pick changes a row
 std::string g_wrote;                      // the skin Apply asked the local body for, until the body holds it
 uint32_t g_skinWrites = 0;                // the requests the writer made of the local body
-uint32_t g_filesSerial = 0;               // the skin library's serial the shown rows were filled at
+bool g_filesStale = false;                // the skin folder's view changed while the rows were not shown
 bool g_skipSkinWrite = false;             // the dev red arm: the writer takes the pick and asks for nothing
 bool g_hideBackupRow = false;             // the dev red arm: the backup skin row never stands
 bool g_skipExpansionBind = false;         // the dev red arm: the area's expansion is left unbound
@@ -159,7 +159,7 @@ Picker* PickerAt(size_t index) {
 void ShowPicture(Picker& p) {
     void* const image = p.image.Get();
     if (!image) return;
-    void* const texture = ST::TextureFor(p.token);
+    void* const texture = ST::TextureFor(p.token, ST::Framing::Head);
     if (p.drawnValid && p.drawnToken == p.token && p.drawnTexture == texture) return;
     p.drawnValid = true;
     p.drawnToken = p.token;
@@ -258,7 +258,7 @@ void OpenList(Picker& p) {
         for (const Option& o : offered) {
             if (!in(o)) continue;
             if (o.token == p.token) selected = static_cast<int>(rows.size());
-            add({o.label, ST::TextureFor(o.token)}, o.token);
+            add({o.label, ST::TextureFor(o.token, ST::Framing::Head)}, o.token);
         }
         for (NS::PictureList::Row& note : notes) add(std::move(note), {});
     }
@@ -281,7 +281,7 @@ void OnButton(void* widget, void*) {
 void FeedList(Picker& p) {
     for (size_t i = 0; i < p.names.size(); ++i) {
         if (p.rowHasPicture[i]) continue;
-        if (void* const t = ST::TextureFor(p.names[i])) {
+        if (void* const t = ST::TextureFor(p.names[i], ST::Framing::Head)) {
             p.list.SetTexture(static_cast<int>(i), t);
             p.rowHasPicture[i] = true;
         }
@@ -315,25 +315,30 @@ void AskPictures() {
     std::vector<std::string> names;
     for (const coop::skins::SkinEntry& e : coop::skins::Entries()) names.push_back(e.name);
     for (const LB::Entry& e : ReadyFiles()) names.push_back(e.name);
-    ST::Request(names);
+    ST::Request(names, ST::Framing::Head);
+}
+
+// What the folder's reading changed: new pictures are asked for and the rows' labels and pictures filled again. An open
+// list is left as it is.
+void TakeFiles() {
+    g_filesStale = false;
+    AskPictures();
+    for (Picker* const p : g_pickers)
+        if (p->button.Get() && !p->token.empty()) Fill(*p, p->token);
+}
+
+// The skin library's news: a changed view is taken now when the rows are shown, else when they next are.
+void OnSkinNews(LB::News news) {
+    if (news != LB::News::View) return;
+    if (g_shown) TakeFiles();
+    else g_filesStale = true;
 }
 
 // The section just came on screen: the skin folder is read again, and the pictures are asked for.
 void OnShown() {
     coop::file_skins::Refresh();
-    g_filesSerial = LB::Serial();
-    AskPictures();
-}
-
-// What the folder's reading changed while the section is shown: new pictures are asked for and the rows' labels and
-// pictures filled again. An open list is left as it is.
-void TakeFiles() {
-    const uint32_t serial = LB::Serial();
-    if (serial == g_filesSerial) return;
-    g_filesSerial = serial;
-    AskPictures();
-    for (Picker* const p : g_pickers)
-        if (p->button.Get() && !p->token.empty()) Fill(*p, p->token);
+    if (g_filesStale) TakeFiles();
+    else AskPictures();
 }
 
 }  // namespace
@@ -592,7 +597,6 @@ void Tick() {
     SP::Tick();
     const bool shown = EvaluateShown();
     if (shown && !g_shown) OnShown();
-    else if (shown) TakeFiles();
     if (!shown && g_shown) ST::Hidden();
     g_shown = shown;
     ST::Tick(shown);
@@ -606,6 +610,8 @@ void Tick() {
         p->list.Tick();
     }
 }
+
+void SubscribeSkins() { LB::Subscribe(&OnSkinNews); }
 
 }  // namespace detail::profile
 
@@ -628,6 +634,8 @@ size_t SkinRow(const detail::profile::Picker& p, size_t i) {
 }  // namespace
 
 void TickProfile() { detail::profile::Tick(); }
+
+void InstallProfile() { detail::profile::SubscribeSkins(); }
 
 void DevSkipSkinWrite(bool on) { detail::profile::g_skipSkinWrite = on; }
 

@@ -193,7 +193,8 @@ surface (plate, chat, the Players page) reads from one store (`coop/player/nick_
 
 Every player carries a body-skin name and a backup, one of the shipped skins, kept in the ini,
 announced as one record in the Join and on change (`coop/net/skin_record`), and
-applied through one path to both body slots of a pawn (`coop/player/client_model`). A skin is a
+applied through one path to both body slots of a pawn (`coop/player/client_model`), which also makes both ignore the
+game's sound occlusion channel: no body muffles a sound, the wearer's own or another's. A skin is a
 cooked skeletal mesh on the game's own anthro skeleton, so the animation Blueprint drives any
 skin unchanged; only the mesh and one texture parameter swap. Three sources
 (`coop/player/skin_registry`): the stock body; the game's own kerfur-robot bodies, loaded by
@@ -212,7 +213,9 @@ from another peer. Each machine decides it for itself: for the other players' bo
 A player's own skin file (`.mvskin` in `skins/` of the mod's data folder; `coop/skin_file`) is worn by that player;
 its name, `file-` and 40 hex digits of the file's id, never crosses the wire. The folder is read and checked on its
 own thread when the profile or a skin list is opened; a picked file is built into a pak, mounted, loaded and removed
-(`coop/skin_file/skin_maker`), and the body wears the backup until it is made. [?]
+(`coop/skin_file/skin_maker`), and the body wears the backup until it is made. [?] A worn file that a later read
+of the folder finds gone or refused leaves the body on the backup, said once per file; the pick stays, so a file put back
+is worn again. [?]
 The one file that crosses is the host's (`coop/server_skins`). While the host wears a skin file that does not say it is
 an adult one, it names that file's id and title, and a guest whose "Custom content from servers" choice allows it
 downloads it, checks it as its own files are checked and sees the host in it, under the title the host sent. The
@@ -220,7 +223,7 @@ window at the join lists it as the host's own skin. Until the guest has it the h
 file is not given out, the host is told so once, and a guest refuses one, neither keeping nor showing it. A guest's
 skin file reaches nobody: the others see that guest's backup. [?]
 The Settings > Multiplayer: Profile section lists the skins with a picture of each, shot from a live mannequin
-(`coop/player/skin_preview`, `ui/skin_thumbs`), in three groups, the game's bodies, the scientists and the
+(`coop/player/skin_preview`, `ui/skin_thumbs`, which can also make a whole-figure picture that no screen shows yet [?]), in three groups, the game's bodies, the scientists and the
 player's own (pak skins and skin files; a file still being read, or refused, stands greyed). While the skin picked is one another install may not have, a
 second row under it, "Backup skin", picks the shipped skin seen by players who lack the picked one; a shipped pick
 becomes the backup, and a hidden row keeps its value (`ui/mod_settings/mod_settings_profile`). On the Players
@@ -233,8 +236,9 @@ unsigned ([versioning.md](versioning.md)). Your own card reads both skin lines f
 #### A GoldSrc model as a skin file
 
 `coop/skin_convert` makes a `.mvskin` from a `.mdl` of version 10, with the `<name>T.mdl` beside it
-when the model holds no pictures of its own. Nothing in the game offers it yet; only its boot selftest
-runs it. [?] The model is the player's own file on their own PC and is read as a stranger's: every
+when the model holds no pictures of its own. `coop/skin_import` writes the result into the player's
+`skins/` folder under a name made of its title, never over another file, and renames and removes such a
+skin; a worn one is moved to the new file, or to the backup, first. Nothing in the game offers it yet. [?] The model is the player's own file on their own PC and is read as a stranger's: every
 read is bounded, and the same input gives the same bytes on every PC. [?]
 
 Each bone gets a part of the body by its name ("Bip01 L UpperArm", "Bip01 Pelvis"). Each part is
@@ -553,4 +557,4 @@ dead peer through the ragdoll bit of its next pose. A joiner who holds a counted
 | sleep | `coop/player/sleep_sync`, `coop/player/sleep_rest`, `coop/player/nightmare_roll`, `harness/autotest/autotest_nightmare.cpp` (the drill) |
 | another map (the backrooms) | `coop/player/level_visit`, `ue_wrap/world/level_instance`, `harness/autotest/autotest_level_visit.cpp` (the drill) |
 | inventory | `coop/items/player_inventory_sync` |
-| tests | `harness/autotest/autotest_death.cpp` (the drill) + `death_state_probe.cpp` (the reads it and `autotest_runend.cpp` share), `death_fade_arm.cpp` (the picture after a revive), `autotest_damage.cpp`, `autotest_playerdmg.cpp`, `autotest_ragdoll.cpp`, `autotest_puppetframe.cpp`; the hurt tint drill (`coop/dev/hurt_tint_drill`, two players, red arm); the revive after a Bad Sun's death (`coop/dev/gameover_drill`, arms `guest` and `alone`, red `death_gameover_off`) |
+| tests | `harness/autotest/autotest_death.cpp` (the drill) + `death_state_probe.cpp` (the reads it and `autotest_runend.cpp` share), `death_fade_arm.cpp` (the picture after a revive), `autotest_damage.cpp`, `autotest_playerdmg.cpp`, `autotest_ragdoll.cpp`, `autotest_puppetframe.cpp`; the hurt tint drill (`coop/dev/hurt_tint_drill`, two players, red arm); the revive after a Bad Sun's death (`coop/dev/gameover_drill`, arms `guest` and `alone`, red `death_gameover_off`); a skin's body and the sounds behind it (`coop/dev/skin_muffle_drill`, red `skin_muffle_red`) |
