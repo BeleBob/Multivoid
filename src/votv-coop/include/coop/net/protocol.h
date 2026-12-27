@@ -1951,6 +1951,10 @@ enum class ReliableKind : uint16_t {
     // totals. Never relayed: the host judges each row, applies it to its own and its PhotoProgressState answers. Late join:
     // none. BlobChunkPayload, the rows of coop/photo/photo_progress_wire.
     PhotoProgressAsk = 653,
+    // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
+    // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
+    // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
+    LakeGlowState = 512,
 };
 
 #pragma pack(push, 1)

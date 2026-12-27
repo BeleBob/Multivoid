@@ -112,6 +112,10 @@ UE_FACT_FN(kRowUfoBooGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_boo",
 UE_FACT_FN(kRowUfoPillGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_pill", Declared);
 UE_FACT_FN(kRowUfoJoelGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_joel", Declared);
 UE_FACT_FN(kRowUfoMidasGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_midas", Declared);
+// The gamemode's lake glow roll: on a full-moon night from day 7 a 25% roll turns the glow on, outside those hours off.
+// A client rolled its own glow; the host's crosses on the lake glow lane (coop/interactables/interactable_sync). The
+// roll re-arms its own timer, so a refused client roll is never asked again.
+UE_FACT_FN(kRowLakeGlowGamemode, "spawn_authority", L"mainGamemode_C", L"ticker_lakemonsert", Declared);
 UE_FACT_FN(kRowTickerBodyGamemode, "spawn_authority", L"mainGamemode_C", L"tickerBody", Declared);
 UE_FACT_FN(kRowTickerFunguyGamemode, "spawn_authority", L"mainGamemode_C", L"tickerFunguy", Declared);
 UE_FACT_FN(kRowGenImpostorPropsMaster, "spawn_authority", L"impostorPropsMaster_C", L"gen", Declared);
@@ -277,6 +281,7 @@ constexpr Row kRows[] = {
     {&kRowUfoPillGamemode,                "gamemode.ufo_pill"},
     {&kRowUfoJoelGamemode,                "gamemode.ufo_joel"},
     {&kRowUfoMidasGamemode,               "gamemode.ufo_midas"},
+    {&kRowLakeGlowGamemode,               "gamemode.ticker_lakemonsert"},
     // The Body and the Mushroom Duende: two more timers of the gamemode, each rolling a random map point, minting there
     // and re-arming itself. The host's cross by the spawn catch.
     {&kRowTickerBodyGamemode,             "gamemode.tickerBody"},
@@ -405,6 +410,8 @@ bool LeftOutByRedArm(const char* tag) {
     static const std::string mushroomArm = coop::config::ResolveEnum(::coop::config_registry::rows::mushroom_red);
     static const bool alienArm = coop::config::ResolveFlag(::coop::config_registry::rows::prank_alien_row_off);
     if (alienArm && std::strncmp(tag, "alienJump.", 10) == 0) return true;
+    static const bool lakeGlowArm = coop::config::ResolveFlag(::coop::config_registry::rows::lake_glow_roll_off);
+    if (lakeGlowArm && std::strcmp(tag, "gamemode.ticker_lakemonsert") == 0) return true;
     if (cookierArm && cookierRow) return true;
     static const bool possessorArm = coop::config::ResolveFlag(::coop::config_registry::rows::possessor_rows_off);
     if (possessorArm && std::strncmp(tag, "kerfusPossessor.", 16) == 0) return true;
