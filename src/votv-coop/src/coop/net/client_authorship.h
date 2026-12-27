@@ -214,6 +214,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::OvenProgressState:
     case ReliableKind::ShotReport:
     case ReliableKind::ShotHit:
+    case ReliableKind::GarbageShot:
         return ClientAuthorship::Client;
     // The Host row matches MTA's protected element data, which a client may not write: opt-in there
     // (reference/mtasa-blue/Server/mods/deathmatch/logic/CGame.cpp:2743-2755), the only mode here.

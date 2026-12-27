@@ -1959,6 +1959,10 @@ enum class ReliableKind : uint16_t {
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
     LakeGlowState = 512,
+    // CLIENT->HOST: a clump its player's garbage gun fired (coop/props/garbage_gun_sync): its start and speed. The host
+    // checks the sender's body is within 6 m of the start and the sender's 150 ms gap, then makes the clump, whose birth
+    // crosses as any clump's does. Never relayed; not pre-world. Late join: none, a shot is an act. GarbageShotPayload.
+    GarbageShot = 656,
 };
 
 #pragma pack(push, 1)
@@ -2445,6 +2449,15 @@ struct ChipScrapAskPayload {
 };
 static_assert(sizeof(ChipScrapAskPayload) == 16, "ChipScrapAskPayload must be 16 bytes");
 static_assert(sizeof(ChipScrapAskPayload) <= 256 - 20 - 8, "ChipScrapAskPayload must fit in one reliable datagram");
+
+// A clump a client's garbage gun fired (GarbageShot): where it started and its speed.
+struct GarbageShotPayload {
+    float locX, locY, locZ;   // world cm
+    float velX, velY, velZ;   // cm/s
+};
+static_assert(sizeof(GarbageShotPayload) == 24, "GarbageShotPayload must be 24 bytes");
+static_assert(sizeof(GarbageShotPayload) <= 256 - 20 - 8,
+              "GarbageShotPayload must fit in one reliable datagram");
 
 // What the host counts of one item a player owns (ItemContentState), sent to that player alone. `op` 0 sets the contents of the
 // item named by `key` to `value` (the held item and the record of that key in the inventory); 1 gives back `value` to the item

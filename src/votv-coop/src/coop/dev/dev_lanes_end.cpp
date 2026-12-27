@@ -38,6 +38,7 @@
 #include "coop/dev/atv_spawn_drill.h"  // [dev] a runtime ATV reaches each client once
 #include "coop/dev/throw_drill.h"  // [dev] a thrown container keeps its contents on the host
 #include "coop/dev/garbage_rejoin_drill.h"  // [dev] a second join still cancels the garbage container's body
+#include "coop/dev/garbage_gun_drill.h"  // [dev] a client's garbage gun clump is made by the host
 #include "coop/dev/fall_drill.h"  // [dev] a falling host birth lands on the client where it lands on the host
 #include "coop/dev/remover_drill.h"  // [dev] the tool gun's remover pressed by a client
 #include "coop/dev/prop_act_drill.h"  // [dev] a client's take or use of a shared prop asks the host first
@@ -287,6 +288,7 @@ void EndSession() {
     coop::dev::radar_mods_drill::OnDisconnect();  // [dev] the radar drill's walk ends with its session
     coop::dev::throw_drill::OnDisconnect();  // [dev] the backpack and its copy belong to one session
     coop::dev::garbage_rejoin_drill::OnDisconnect();  // [dev] the second join is what it judges
+    coop::dev::garbage_gun_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::atv_spawn_drill::OnDisconnect();  // [dev] the spawn belongs to one session
     coop::dev::atv_health_drill::OnDisconnect();  // [dev] the phases and the walk belong to one session
     coop::dev::atv_eject_drill::OnDisconnect();  // [dev] the phases and the walk belong to one session
