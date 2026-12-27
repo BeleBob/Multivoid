@@ -50,6 +50,7 @@
 #include "coop/dev/nametag_drill.h"  // [dev] a prop's nametag is the host's, on every peer
 #include "coop/dev/super_physgun_drill.h"  // [dev] a super physgun outside Sandbox
 #include "coop/dev/server_upgrade_drill.h"  // [dev] a client's install and take-out at a server box
+#include "coop/dev/server_alert_drill.h"  // [dev] the desk's Server Alert rings on every console
 #include "coop/dev/alert_drill.h"  // [dev] a server's alert on every player's terminal
 #include "coop/dev/server_drill.h"  // [dev] a server box's break is the host's; a client's repair runs there
 #include "coop/dev/camera_drill.h"  // [dev] a picked-up camera: does it stick to its wall again, and by whose hand
@@ -286,6 +287,7 @@ void EndSession() {
     coop::dev::container_writer_probe::OnDisconnect();  // [dev] the readings belong to one world
     coop::dev::super_physgun_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::server_upgrade_drill::OnDisconnect();  // [dev] the box and the legs belong to one world
+    coop::dev::server_alert_drill::OnDisconnect();  // [dev] the server alert drill starts over with its session
     coop::dev::alert_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::server_drill::OnDisconnect();  // [dev] the same for the server break drill
     coop::dev::camera_drill::OnDisconnect();  // [dev] a rejoin's client walks to the camera again
