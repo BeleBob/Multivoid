@@ -6,6 +6,7 @@
 #include "coop/config/config_registry.h"
 #include "coop/dev/drill_chat.h"
 #include "coop/element/element.h"
+#include "coop/element/quiescence_drain.h"  // HasPendingPosCorrections: the join's snaps drain before the read
 #include "coop/element/registry.h"
 #include "coop/net/session.h"
 #include "coop/player/players_registry.h"
@@ -58,6 +59,7 @@ constexpr uint64_t kBoundMs   = 120000;  // any step to its event; past it the r
 constexpr uint64_t kGlueMs    = 40000;  // the patties' glue: what is not glued by then is not glued
 constexpr uint32_t kLandTicks = 180;    // laid containers to the patties: landed, their tick on (0.5 s after begin play)
 constexpr uint32_t kReadTicks = 240;    // the move to the client's read: the poses have crossed and settled
+constexpr uint32_t kSettleTicks = 24;   // the read holds one pair of masks this long before it is the verdict
 constexpr float    kGridCm    = 160.f;  // the containers' spacing
 constexpr float    kAheadCm   = 350.f;  // the grid's first row before the puppet
 constexpr float    kMoveCm    = 100.f;  // the host's move of each container
@@ -77,6 +79,8 @@ uint32_t g_ticks = 0;
 void*    g_box[kN] = {};
 void*    g_patty[kN] = {};
 uint32_t g_eid[kN] = {};  // CLIENT: the host's containers, by element id
+uint32_t g_lastGlued = 0, g_lastOver = 0;  // CLIENT: the pair the settle count is holding
+uint32_t g_settle = 0;                     // CLIENT: consecutive ticks the pair has stood
 
 void Next(Step s) {
     g_step = s;
@@ -255,6 +259,8 @@ void ClientTick() {
             return;
         }
         if (g_ticks == 0) {
+            g_lastGlued = g_lastOver = 0;
+            g_settle = 0;
             const char* c = eids.c_str();
             for (int i = 0; i < kN && *c; ++i) {
                 g_eid[i] = static_cast<uint32_t>(std::strtoul(c, const_cast<char**>(&c), 10));
@@ -262,6 +268,15 @@ void ClientTick() {
             }
         }
         if (++g_ticks < kReadTicks) return;
+        // The host's join-window snaps may still be armed or draining here: a read taken before they land judges
+        // the copies mid-flight (a container's snap still to come, and the patty on it). Wait for the drain.
+        if (coop::element::quiescence_drain::HasPendingPosCorrections()) {
+            if (Since() > kBoundMs) {
+                ClientSays("done invalid the join corrections never drained");
+                Next(Step::Done);
+            }
+            return;
+        }
         uint32_t glued = 0, over = 0;
         const std::vector<void*> patties = R::FindObjectsByClass(kPatty);
         for (int i = 0; i < kN; ++i) {
@@ -274,6 +289,15 @@ void ClientTick() {
                 if (Over(p, box)) over |= 1u << i;
             }
         }
+        // Hold the verdict until the same pair of masks stands for kSettleTicks running: a snap landing between
+        // two ticks, or a copy still moving, shows as a change and restarts the count.
+        if (glued != g_lastGlued || over != g_lastOver) {
+            g_lastGlued = glued;
+            g_lastOver = over;
+            g_settle = 0;
+            return;
+        }
+        if (++g_settle < kSettleTicks) return;
         char line[64];
         std::snprintf(line, sizeof(line), "exit glued=%x over=%x", glued, over);
         ClientSays(line);
@@ -299,6 +323,8 @@ void OnDisconnect() {
     g_stepMs = 0;
     g_ticks = 0;
     g_hostGlued = 0;
+    g_lastGlued = g_lastOver = 0;
+    g_settle = 0;
     for (int i = 0; i < kN; ++i) {
         g_box[i] = g_patty[i] = nullptr;
         g_eid[i] = 0;
