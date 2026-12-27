@@ -65,6 +65,7 @@
 #include "coop/world/flesh_rain_sync.h"
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/skele_chair_sync.h"
+#include "coop/world/dreambase_sync.h"
 #include "coop/world/alien_dropper_sync.h"
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/craft_sync.h"
@@ -190,6 +191,7 @@ void ConnectReplayForSlot(int slot) {
     coop::printer_sync::SendJoin(slot);                          // and every printed object
     coop::screen_visit_sync::SendJoin(slot);                     // and the main desk's visitors that stand
     coop::skele_chair_sync::SendJoin(slot);                      // and the skeleton in the centre chair
+    coop::dreambase_sync::SendJoin(slot);  // dreamer_dreambase_C presence
     coop::fridge_knock_sync::SendJoin(slot);                     // and the basement fridge, while it is mid-knock
     coop::flesh_rain_sync::SendJoin(slot);                       // and a flesh rain, while one falls
     coop::craft_sync::SendJoin(slot);                            // and every recipe the host's save learned
