@@ -382,3 +382,5 @@
 #include "coop/config/config_registry_rows_dev_skin_rig.inc"
 // The FunGun RPG lane's drills and reds: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_rpg.inc"
+// The television link lane's drill, the media player probe and the drill's red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_tv_link.inc"

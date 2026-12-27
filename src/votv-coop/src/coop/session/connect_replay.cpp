@@ -128,6 +128,7 @@
 #include "coop/interactables/cremator_fuel.h"  // every cremator's fuel, valve and nozzle
 #include "coop/props/prop_act_state.h"  // every prop of the state families (a chest, a hive)
 #include "coop/props/roomba_sync.h"  // every robot cleaner's switch
+#include "coop/interactables/tv_link_sync.h"  // each television's last web address
 #include "coop/world/ground_hose_sync.h"
 #include "coop/interactables/grime_decal_drain.h"
 #include "coop/world/bury/bury_host.h"  // the host's mounds
@@ -285,6 +286,8 @@ void ConnectReplayForSlot(int slot) {
     coop::ufo_sync::SendJoinSnapshotForSlot(slot);
     // Every robot cleaner's switch; one that runs is followed through the drive stream.
     coop::roomba_sync::SendJoinSnapshotForSlot(slot);
+    // Each television's last web address.
+    coop::tv_link_sync::QueueConnectBroadcastForSlot(slot);
     // Every cremator's fuel, valve and nozzle.
     coop::cremator_fuel::SendJoinSnapshotForSlot(slot);
     // Every treasure chest's and bee box's state, as a snapshot.

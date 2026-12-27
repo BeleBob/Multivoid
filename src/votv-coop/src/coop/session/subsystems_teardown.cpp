@@ -45,6 +45,7 @@
 #include "coop/interactables/signal_sync.h"
 #include "coop/creatures/orb_authority.h"    // the black orb's encounter, judged by the host
 #include "coop/world/ufo_sync.h"             // the ambient UFOs: the host's paths and the Midas run
+#include "coop/interactables/tv_link_sync.h"  // a web video on a television, for every player
 #include "coop/player/puppet_identity.h"  // a puppet's touch never runs this machine's player's effects
 #include "coop/player/sleep_rest.h"
 #include "coop/player/nightmare_roll.h"
@@ -348,6 +349,7 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::woodchipper_sync::OnDisconnect();
     coop::atv_host_sync::OnDisconnect();
     coop::flood_sync::OnDisconnect();
+    coop::tv_link_sync::OnDisconnect();  // the parked links and each set's last address
     coop::generator_sync::OnDisconnect();
     coop::atv_spawn_ask::OnDisconnect();  // the asks' pace and tally
     coop::soltomia_sync::OnDisconnect();

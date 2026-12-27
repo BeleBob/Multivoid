@@ -150,6 +150,7 @@ constexpr bool IsClientRelayableReliableKind(ReliableKind k) {
     case ReliableKind::ContainerState:
     case ReliableKind::GarageDoorState:   // symmetric
     case ReliableKind::ApplianceState:    // symmetric
+    case ReliableKind::TvLink:            // symmetric, the last address wins
     // OvenRepairState and OvenProgressState are not relayable: a client's repair and its steps are asks the host judges
     // (oven_repair_judge), and the host sends the state itself.
     case ReliableKind::LockerDoorState:   // symmetric

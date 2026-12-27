@@ -1,4 +1,4 @@
-# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped, siblings: sources_dev_ui/content/creatures/building/world.cmake.
+# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped, siblings: sources_dev_ui/content/creatures/building/world/tv.cmake.
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
     src/coop/dev/delivery_census_probe.cpp
@@ -795,5 +795,6 @@ include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_creatures.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_world.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_tv.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)

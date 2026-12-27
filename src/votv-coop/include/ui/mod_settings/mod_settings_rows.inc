@@ -37,6 +37,9 @@ MS_CHECK_KEPT(net_show_my_name, kProfile, L10N_MARK("Show my name in server list
          L10N_MARK("For you alone: people who look at the list see that you play there, and can find you by name. Hosts can "
                    "turn names off for their game. Works in full from the next game "
                    "you join or host."))
+MS_CHECK_KEPT(tv_links, kProfile, L10N_MARK("Play video links on TVs"),
+         L10N_MARK("Play the web video links players put on a TV, and send yours. Off: your game opens no address another "
+                   "player chose and sends none. Restart the game after changing."))
 
 MS_SECTION(kConnection, L10N_MARK_C("settings section", "Connection"))
 MS_CHECK_KEPT(net_online_services, kConnection, L10N_MARK("Master server and relay"),
@@ -84,6 +87,7 @@ MS_SERVER_ENUM(world_sleep_speedup, kCoopRules, OptionsSleep)
 MS_SERVER_CHECK(net_hunger_shared, kCoopRules)
 MS_SERVER_PICK(world_holidays, kCoopRules, OptionsHolidays)
 MS_SERVER_CHECK(world_backrooms, kCoopRules)
+MS_SERVER_CHECK(net_tv_links_players, kCoopRules)
 MS_SERVER_CHECK(world_ragdoll_plush, kCoopRules)
 // MS_SERVER_OWNED(ident, section, label, desc, options, read, write): a server rule kept outside the config, a combo that
 // stages like a row through its own read and write, which Reset leaves. MS_SERVER_ACTION: an act a guest does not see.

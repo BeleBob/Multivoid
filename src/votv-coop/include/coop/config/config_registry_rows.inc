@@ -266,6 +266,12 @@ CFG_IDENTITY(player_skin, "player_skin", "player",
 CFG_SCOPE(player_skin, Player)
 CFG_PLACE(player_skin, Settings)
 CFG_BOUND(player_skin, Validated, "IsValidSkinName")
+CFG_FLAG(tv_links, "tv_links", "player", true, "VOTVCOOP_TV_LINKS",
+    "Play the web video links players put on a TV, and send yours. 0: your game opens no address another "
+    "player chose and sends none (restart the game after changing).")
+CFG_SCOPE(tv_links, Player)
+CFG_PLACE(tv_links, Settings)
+CFG_BOUND(tv_links, Key, "net.tv_links_players")
 CFG_STRING(player_backup_skin, "player_backup_skin", "player", "", nullptr, false,
     "The built-in skin other players see on you where your own skin is a pak they do not have. Empty: the last "
     "built-in skin you picked, else the stock body. Picking a built-in skin sets it.")
@@ -653,6 +659,13 @@ CFG_SCOPE(world_backrooms, Server)
 CFG_PLACE(world_backrooms, Settings)
 CFG_ROWFLAGS(world_backrooms, kRowServer | kRowReplicated | kRowLive | kRowNotify)
 CFG_LABEL(world_backrooms, L10N_MARK("Allow the backrooms"))
+CFG_FLAG(net_tv_links_players, "net.tv_links_players", "net", true, "VOTVCOOP_NET_TV_LINKS_PLAYERS",
+    L10N_MARK("Let the players in this game put video links on TVs and pause or seek them. Off: only the host's "
+              "links and controls reach everyone. On by default."))
+CFG_SCOPE(net_tv_links_players, Server)
+CFG_PLACE(net_tv_links_players, Settings)
+CFG_ROWFLAGS(net_tv_links_players, kRowServer | kRowReplicated | kRowLive | kRowNotify)
+CFG_LABEL(net_tv_links_players, L10N_MARK("Let players put videos on TVs"))
 // The value is auto (the host's own date decides, as in single player), none, or a comma-separated set of halloween,
 // christmas, easter and april1st. A joiner takes the host's set for the world's holiday decorations, the witch broom, the
 // winter and the ATV's April Fools look; things the host's world decided when it loaded keep the date-based holidays, and

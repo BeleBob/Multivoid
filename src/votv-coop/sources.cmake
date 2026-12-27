@@ -450,6 +450,9 @@ set(VOTVCOOP_SOURCES
     src/coop/interactables/desk_input_sync.cpp
     src/coop/interactables/deck_play_sync.cpp
     src/coop/interactables/physmods_sync.cpp
+    src/coop/interactables/tv_link_sync.cpp
+    src/coop/interactables/tv_link_resolver.cpp
+    src/ue_wrap/devices/tv.cpp
     src/coop/interactables/radar_mods_sync.cpp
     src/coop/interactables/oven_progress_sync.cpp
     src/coop/interactables/oven_repair_judge.cpp

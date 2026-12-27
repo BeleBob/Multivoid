@@ -21,6 +21,9 @@ release page is a drift detector, never the authority ([release.md](release.md))
 Build 299 raised the player cap to sixteen and widened the per-player acknowledgement arrays of the power panel, power grid
 and fuse tower messages, so a peer on an earlier build cannot join one on 299.
 
+Build 419 added the `TvLink` kind (a web video on a television, [tv-links.md](tv-links.md)), so a peer on an
+earlier build cannot join one on 419.
+
 An unsigned build -- any `main.dll` without a valid release signature beside it -- shows
 `(unsigned build)` after the version. A host refuses a player on a build of the other kind -- an
 unsigned build on a release host (MV-H30), a release build on an unsigned host (MV-H31) -- unless
