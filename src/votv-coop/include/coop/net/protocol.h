@@ -7114,11 +7114,12 @@ static_assert(sizeof(AtvExplodeRequestPayload) == 36, "AtvExplodeRequestPayload 
 static_assert(sizeof(AtvExplodeRequestPayload) <= 256 - 20 - 8, "AtvExplodeRequestPayload must fit in one reliable datagram");
 
 // A client's light on a prop (PropIgniteIntent): the prop by its prop key, or by its host eid when it has
-// none, and which verb ran (a salt rocket's attemptIgnite is verb 0, every prop's ignite verb 1). The tool's fuel is not on the wire.
+// none, and which verb ran (a salt rocket's attemptIgnite is verb 0, every prop's ignite verb 1, the ignite a prop's own hit
+// made verb 2). The fuel is not on the wire.
 struct PropIgniteIntentPayload {
     WireKey  key;         // len 0 = keyless: the eid names the rocket
     uint32_t elementId;   // the host's eid of the rocket
-    uint8_t  verb;        // 0 attemptIgnite, 1 ignite
+    uint8_t  verb;        // 0 attemptIgnite, 1 ignite, 2 a prop's own hit
     uint8_t  pad[3];      // zero
 };
 static_assert(sizeof(PropIgniteIntentPayload) == 40, "PropIgniteIntentPayload must be 40 bytes");
