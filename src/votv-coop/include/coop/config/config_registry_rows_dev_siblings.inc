@@ -296,3 +296,5 @@
 #include "coop/config/config_registry_rows_dev_flesh_rain.inc"
 // The drill of a skin's body and the sounds behind it, and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_skin_muffle.inc"
+// The super physgun's drill and red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_super_physgun.inc"
