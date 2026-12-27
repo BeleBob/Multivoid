@@ -52,13 +52,13 @@ CFG_ENUM(prop_act_verb_drill, "prop_act_verb_drill", "dev", "off", "off|chest|hi
     "state 1 with its cloud on, the host's enterWater puts it out and the copy takes 0, and the asker's own hitted is cancelled "
     "on its copy: actverb-nest. dodec: the host's activate wakes it and the copy takes state 1 with its glow on and its tick "
     "off, and the asker's own activate is cancelled: actverb-dodec. rune: the host seeds it active, the asker grabs it at the "
-    "director's stand, the host's rune reads inactive and the copy takes 0: actverb-rune. crate (the asker alone): the host "
+    "director's stand, the host's rune reads inactive and the copy takes 0: actverb-rune. crate (the asker and a witness): the host "
     "spawns an arir crate; the asker presses it at the director's stand, its own entry 2269 is cancelled and its user leg "
-    "(resume 1066) runs on its copy, the host runs the alarm (entry 1955: its alarm set, a slapper or tank shooter born), the "
-    "copy takes alarm 1 with its cue on and, at the host's clear, 0 with the cue off and the stop sound played: actverb-crate. Reds: "
+    "(resume 1066) runs on its copy, the host runs the alarm (entry 1955: its alarm set, a slapper or tank shooter born) and its crate sparks, "
+    "the witness's copy sparks as it takes the alarm live, the asker's copy takes alarm 1 with its cue on and, at the host's clear, 0 with the cue off and the stop sound played: actverb-crate. Reds: "
     "prop_act_hostrun_pre_off (chest, rune, crate), prop_act_commit_off (hive), prop_act_grant_twice (race), prop_act_reach_off "
     "(far), prop_act_state_off (census, nest, dodec, crate), prop_act_snapshot_off (join), prop_act_client_writers_on (nest, "
-    "dodec, crate).")
+    "dodec, crate), prop_act_crate_host_sparks_off and prop_act_crate_copy_sparks_off (crate).")
 CFG_ENUM(pd_measure, "pd_measure", "dev", "off", "off|nest|bottle|skull|bench", "VOTVCOOP_PD_MEASURE",
     "Measure (the host and the first client, the same value; no verdict): what the HOST's own copy of a prop yields when the host "
     "runs the damage on it, as a container's break does, and what reaches the client. The host spawns the prop 3 m before its "
