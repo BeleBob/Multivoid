@@ -31,6 +31,26 @@ const wchar_t* NamesField(Kind kind) { return kind == Kind::Achievement ? L"achi
 const wchar_t* EntriesField(Kind kind) { return kind == Kind::Achievement ? L"achievements" : L"advancements"; }
 const wchar_t* DoneField(Kind kind) { return kind == Kind::Achievement ? L"achievementsCompleted" : L"advancementsCompleted"; }
 
+// struct_achievement is a Blueprint UserDefinedStruct and dies with its world, so neither its pointer nor any offset
+// taken from it may outlive the call: resolve it now and derive the element layout from this listing only.
+struct AchievementStruct {
+    int32_t size = -1;
+    int32_t award = -1, progress = -1, target = -1;
+};
+
+AchievementStruct AchievementLayout() {
+    AchievementStruct g;
+    void* const st = R::FindObject(L"struct_achievement", L"UserDefinedStruct");
+    if (!st || !R::IsLive(st)) return g;
+    // An array's element is the struct padded to its alignment: 76 bytes of members hold an 8-aligned pointer
+    // (the image), so elements sit 80 apart.
+    g.size = (R::StructSize(st) + 7) & ~7;
+    g.award = R::FindPropertyOffsetByPrefix(st, L"award_");
+    g.progress = R::FindPropertyOffsetByPrefix(st, L"progress_");
+    g.target = R::FindPropertyOffsetByPrefix(st, L"progressTarget_");
+    return g;
+}
+
 void* Owner(Kind kind) {
     void* const gm = world_singleton::Gamemode();
     const int32_t off = gm ? R::FindPropertyOffset(R::ClassOf(gm), kind == Kind::Achievement ? L"save_main" : L"saveSlot") : -1;
@@ -58,29 +78,17 @@ bool Entries(Kind kind, std::vector<Entry>& out) {
     const ArrayHead* const entries = ArrayAt(owner, EntriesField(kind));
     const ArrayHead* const done = ArrayAt(owner, DoneField(kind));
     if (!names || !entries) return false;
-    static void* s_struct = nullptr;
-    static int32_t s_size = -1, s_award = -1, s_progress = -1, s_target = -1;
-    if (!s_struct) {
-        s_struct = R::FindObject(L"struct_achievement", L"UserDefinedStruct");
-        if (s_struct) {
-            // An array's element is the struct padded to its alignment: 76 bytes of members hold an 8-aligned pointer
-            // (the image), so elements sit 80 apart.
-            s_size = (R::StructSize(s_struct) + 7) & ~7;
-            s_award = R::FindPropertyOffsetByPrefix(s_struct, L"award_");
-            s_progress = R::FindPropertyOffsetByPrefix(s_struct, L"progress_");
-            s_target = R::FindPropertyOffsetByPrefix(s_struct, L"progressTarget_");
-        }
-    }
-    if (s_size <= 0 || s_award < 0) return false;
+    const AchievementStruct geom = AchievementLayout();
+    if (geom.size <= 0 || geom.award < 0) return false;
     for (int32_t i = 0; i < names->num && i < entries->num; ++i) {
         R::FName n{};
         std::memcpy(&n, names->data + static_cast<size_t>(i) * sizeof(R::FName), sizeof(n));
-        const uint8_t* const e = entries->data + static_cast<size_t>(i) * static_cast<size_t>(s_size);
+        const uint8_t* const e = entries->data + static_cast<size_t>(i) * static_cast<size_t>(geom.size);
         Entry x;
         x.name = R::ToString(n);
-        std::memcpy(&x.award, e + s_award, sizeof(x.award));
-        if (s_progress >= 0) std::memcpy(&x.progress, e + s_progress, sizeof(x.progress));
-        if (s_target >= 0) std::memcpy(&x.target, e + s_target, sizeof(x.target));
+        std::memcpy(&x.award, e + geom.award, sizeof(x.award));
+        if (geom.progress >= 0) std::memcpy(&x.progress, e + geom.progress, sizeof(x.progress));
+        if (geom.target >= 0) std::memcpy(&x.target, e + geom.target, sizeof(x.target));
         x.completed = done && i < done->num && done->data[i] != 0;   // a TArray<bool>: one byte each
         out.push_back(x);
     }
@@ -96,16 +104,14 @@ bool Reopen(Kind kind, const std::wstring& name) {
     const ArrayHead* const done = ArrayAt(owner, DoneField(kind));
     std::vector<Entry> all;
     if (!names || !entries || !done || !Entries(kind, all)) return false;
-    void* const st = R::FindObject(L"struct_achievement", L"UserDefinedStruct");
-    const int32_t size = st ? (R::StructSize(st) + 7) & ~7 : -1;
-    const int32_t progress = st ? R::FindPropertyOffsetByPrefix(st, L"progress_") : -1;
-    if (size <= 0 || progress < 0) return false;
+    const AchievementStruct geom = AchievementLayout();
+    if (geom.size <= 0 || geom.progress < 0) return false;
     for (int32_t i = 0; i < static_cast<int32_t>(all.size()); ++i) {
         if (_wcsicmp(all[static_cast<size_t>(i)].name.c_str(), name.c_str()) != 0) continue;
         if (i >= done->num) return false;
         done->data[i] = 0;
         const int32_t zero = 0;
-        std::memcpy(entries->data + static_cast<size_t>(i) * static_cast<size_t>(size) + progress, &zero, sizeof(zero));
+        std::memcpy(entries->data + static_cast<size_t>(i) * static_cast<size_t>(geom.size) + geom.progress, &zero, sizeof(zero));
         return true;
     }
     return false;
