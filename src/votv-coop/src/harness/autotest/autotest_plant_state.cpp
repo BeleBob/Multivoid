@@ -28,12 +28,15 @@
 #include "ue_wrap/core/object_index.h"
 #include "ue_wrap/core/reflection.h"
 #include "ue_wrap/core/types.h"
+#include "ue_wrap/engine/data_table.h"
 #include "ue_wrap/engine/engine.h"
 
 #include <windows.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -160,6 +163,32 @@ bool WaitGone(const std::string& key, int seconds = 15) {
     }, false);
 }
 
+// The first list_farmPlants row whose plantType is bush (1) and bears a crop: a harvest empties its berries and leaves it
+// standing, which the drill's harvest and crafted-edit checks expect. "" when the table or a bush row is not readable.
+std::string FirstBushRow() {
+    std::string out;
+    OnGameThread([&] {
+        void* table = R::FindObject(L"list_farmPlants", L"DataTable");
+        void* rowStruct = table ? ue_wrap::data_table::RowStruct(table) : nullptr;
+        const int32_t type = rowStruct ? R::FindPropertyOffsetByPrefix(rowStruct, L"plantType_") : -1;
+        const int32_t range = rowStruct ? R::FindPropertyOffsetByPrefix(rowStruct, L"amount_range_") : -1;
+        std::vector<ue_wrap::data_table::RowRef> rows;
+        if (type < 0 || range < 0 || !ue_wrap::data_table::Rows(table, rows, "plant-state")) return;
+        for (const auto& r : rows) {
+            const uint8_t t = r.row[type];
+            if (t != 1) continue;   // bush: its harvest leaves it standing
+            int32_t lo = 0, hi = 0;
+            std::memcpy(&lo, r.row + range, sizeof(lo));
+            std::memcpy(&hi, r.row + range + 4, sizeof(hi));
+            if (lo > 0 || hi > 0) {
+                out = Narrow(R::ToString(r.key));
+                return;
+            }
+        }
+    });
+    return out;
+}
+
 // A plant of `row` by script, beside the host's player, of the class the game's own row plants (what a seed planted there would
 // be). "" when the row, its class or the player's place is not there. The plant the client waters and harvests stands here, and
 // not where the spawner's trace landed: the host judges every edit against the sender's reach.
@@ -262,10 +291,15 @@ void RunHost() {
     if (!Await("sprinkler_done", kStep)) return;
 
     // The plant the client waters and harvests: the drill's own, planted by script beside the met players, since the spawner's
-    // bush stands wherever its trace landed and the host refuses an edit from beyond the sender's reach.
-    const std::string drillPlant = SpawnRowPlant(row, 100.f);
+    // bush stands wherever its trace landed and the host refuses an edit from beyond the sender's reach. Its row is a bush
+    // row of the table: the spawner's own row (deadgrass) names a grass crop, which a harvest takes whole.
+    const std::string bushRow = FirstBushRow();
+    Check(!bushRow.empty(), "a bush row of list_farmPlants is readable");
+    if (bushRow.empty()) return;
+    const std::string drillPlant = SpawnRowPlant(bushRow, 100.f);
     Check(!drillPlant.empty(), "the script planted the drill's own plant beside the host");
     if (drillPlant.empty()) return;
+    UE_LOGI("plant-state: the drill's plant row '%hs'", bushRow.c_str());
     Check(WriteHostWhenListed(drillPlant, 0.5f, 500.f, 0.f), "the drill's plant is listed and written");
     Mark("drill_plant", drillPlant);
 
