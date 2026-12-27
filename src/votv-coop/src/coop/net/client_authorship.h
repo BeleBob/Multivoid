@@ -42,6 +42,12 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::FoodHand:
     case ReliableKind::MediaDeviceState:
     case ReliableKind::PropActState:   // the host's, and one kind a client reports: its authored prop's health (prop_act_state::OnReport)
+    case ReliableKind::WireAsk:
+    case ReliableKind::WireCut:
+    case ReliableKind::WirePulse:
+    case ReliableKind::WeldAsk:
+    case ReliableKind::GstAsk:
+    case ReliableKind::GlueAsk:
     case ReliableKind::PlantEdit:
     case ReliableKind::HandRecord:
     case ReliableKind::RoombaIntent:
@@ -313,6 +319,12 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::FoodState:
     case ReliableKind::PlantState:
     case ReliableKind::RoombaState:
+    case ReliableKind::WireBorn:
+    case ReliableKind::WirePower:
+    case ReliableKind::WireSwitchState:
+    case ReliableKind::WeldBorn:
+    case ReliableKind::GstTie:
+    case ReliableKind::GlueBorn:
     case ReliableKind::PictureId:     // the host's picture table: no client authors a row
     case ReliableKind::FileDeny:      // the host's refusal of a Want: no client authors one
     case ReliableKind::ContentListEnd: // the host has announced every file it offers: no client authors it
