@@ -620,6 +620,8 @@ bool HasPendingWork() {
            coop::kerfur_reconcile::HasPendingRetire() || g_ghostSweepArmed;
 }
 
+bool HasPendingPosCorrections() { return !g_pendingPosCorrection.empty(); }
+
 void RunReconcile() {
     // Order matters: the twin destroy and the kerfur retire around the re-bind, the deferred
     // destroy after the bind so its target resolves, and the position correction last, since it
