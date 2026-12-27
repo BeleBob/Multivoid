@@ -480,8 +480,12 @@ void Tick(coop::net::Session* session) {
         // A torn notebook page is spawned by ui_notebook's graph, not by a player drop verb. It still
         // needs the host-authoritative keyed-prop birth route or it exists only for the client that
         // tore it out. Like a menu prop and unlike a freshBirth it is not born into a hand: it falls
-        // where it was torn, so it goes as an ordinary drop intent and its host copy is not put to sleep.
-        const bool isNotebookSheet = ue_wrap::notebook::IsNotebookSheet(e.actor);
+        // where it was torn, so it goes as an ordinary drop intent and its host copy is not put to sleep. A pencil turns a sheet
+        // into a drawable paper the same way (prop_pencil_C's left use, the sheet ended for everyone): that birth goes too.
+        static const bool s_noDrawablePaper =
+            coop::config::ResolveFlag(coop::config_registry::rows::tv_pencil_paper_off);
+        const bool isNotebookSheet = ue_wrap::notebook::IsNotebookSheet(e.actor) ||
+                                     (!s_noDrawablePaper && ue_wrap::notebook::IsDrawablePaper(e.actor));
         const bool freshBirth = !parked &&
             (isDiscBirth ||
              (ue_wrap::tape_caddy::EnsureResolved() &&

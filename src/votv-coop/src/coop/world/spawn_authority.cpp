@@ -119,6 +119,9 @@ UE_FACT_FN(kRowLakeGlowGamemode, "spawn_authority", L"mainGamemode_C", L"ticker_
 UE_FACT_FN(kRowTickerBodyGamemode, "spawn_authority", L"mainGamemode_C", L"tickerBody", Declared);
 UE_FACT_FN(kRowTickerFunguyGamemode, "spawn_authority", L"mainGamemode_C", L"tickerFunguy", Declared);
 UE_FACT_FN(kRowGenImpostorPropsMaster, "spawn_authority", L"impostorPropsMaster_C", L"gen", Declared);
+// The medium TV's spawner prop spawns its TV (one of two, at random) in its begin play and destroys itself: a client's copy made a
+// second TV of its own beside the host's. The host's TV and the spawner's end both cross.
+UE_FACT_FN(kRowBeginPlayTvSpawner, "spawn_authority", L"prop_tvSpawner_C", L"ReceiveBeginPlay", Declared);
 UE_FACT_FN(kRowMicrowaveWendSkull, "spawn_authority", L"prop_wendSkull_C", L"microwave", Declared);
 UE_FACT_FN(kRowAttemptExplodePuffball, "spawn_authority", L"prop_puffballMature_C", L"attemptExplode", Declared);
 UE_FACT_FN(kRowBeginPlayPuffBurst, "spawn_authority", L"puffballExplosion_C", L"ReceiveBeginPlay", Declared);
@@ -289,6 +292,7 @@ constexpr Row kRows[] = {
     // The Mimic: the level's impostor master mints a prop_impostor_C at a random map point on its looping timer's
     // handler. The host's crosses as a prop.
     {&kRowGenImpostorPropsMaster,         "impostorPropsMaster.gen"},
+    {&kRowBeginPlayTvSpawner,             "tvSpawner.ReceiveBeginPlay"},
     // The wend skull's `microwave` rolls its ignite, whose wendigo and ten cross on the world-actor lane (its ignite is the fire
     // lane's). A mature puffball rolls its own burst on a timer (attemptExplode), and its burst's begin play throws spores; the
     // host's burst and spores cross on the world-actor lane, so a client's copy rolls and throws none.
@@ -394,7 +398,7 @@ std::atomic<bool> g_watched{false};
 // mannequin spawner's, the mushroom drill's (`no_spawner_row`, `no_spore_row`) the mushroom spawner's spawn and the spore's hit,
 // the Cookier drill's (`rows`) the Cookier's two runs, the visitors drill's (`screen_visit_sphere_off`) the TARDIS's
 // sphere, the strike drill's (`own_roll`) the church's lightning roll, the Erie drill's (`erie_rows_off`) the Erie
-// family's. Read once, at the install.
+// family's, the TV spawner drill's (`tv_pencil_tv_row_off`) the TV spawner's. Read once, at the install.
 bool LeftOutByRedArm(const char* tag) {
     const bool fixtureRow = std::strcmp(tag, "hexahiveSpawner.ReceiveTick") == 0 || std::strcmp(tag, "beehiveSpawner.spawn") == 0;
     const bool creatureRow = std::strcmp(tag, "deerSpawner.ReceiveTick") == 0 || std::strcmp(tag, "treeSpawner.ReceiveTick") == 0;
@@ -422,6 +426,8 @@ bool LeftOutByRedArm(const char* tag) {
     if (erieArm && std::strncmp(tag, "erie", 4) == 0) return true;
     static const bool easterArm = coop::config::ResolveFlag(::coop::config_registry::rows::easter_sync_off);
     if (easterArm && std::strncmp(tag, "easter.", 7) == 0) return true;
+    static const bool tvPencilArm = coop::config::ResolveFlag(::coop::config_registry::rows::tv_pencil_tv_row_off);
+    if (tvPencilArm && std::strcmp(tag, "tvSpawner.ReceiveBeginPlay") == 0) return true;
     return (creatureArm && (creatureRow || fixtureRow)) || (fieldArm && fixtureRow) || (mannequinArm && mannequinRow) ||
            (mushroomArm == "no_spawner_row" && mushroomSpawnerRow) || (mushroomArm == "no_spore_row" && mushroomSporeRow) ||
            (tardisArm && tardisRow);
