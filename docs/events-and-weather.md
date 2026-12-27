@@ -335,6 +335,11 @@ run is sent at the trigger's place and run once on each client unless a skeleton
 it while the host's skeleton stands. The skeleton is a plain actor the game does not save, so the cue is its only carrier `[?]`. The drill is `coop/dev/event_cue_drill` (arms `fridge`, `fridge_quiet`, `skeleton`, `join_fridge`, `join_skeleton`;
 red: the client's `event_cue_send_off`); its rig proof is owed `[?]`.
 
+### The hill roller
+
+The `hillRoller` prank's spawner (`hillRollerSpawner_C`) stands on the host alone; a player at its box sets it off. The props it rolls ride the prop lane;
+its rumble is sent as `EventCue` 173 and played on each client at the spawner's place, by the class's own sound and falloff (`coop/world/hill_roller_sync`). A joiner is sent none. The drill is `coop/dev/hill_roller_drill` (red: the client's `event_cue_send_off`); its rig proof is owed `[?]`.
+
 ### The horde's saucer
 The Halloween horde's alien summoner lands and mints a saucer (`ufoAlienDropper_C`): three hints, a blackout, then a power that heals and a cure for bleeding, all of them player 0's. It is a world actor of the host's (`coop/world/alien_dropper_sync`): its graph runs on the host alone, each step goes to every player (`EventCue` 181), and a client's copy shows the step and helps that client's player. A joiner is told whether it is down and whether its power is on. Its alien zombies are the creature lane's. `[V]` (`dropper_drill`: run, join).
 
@@ -559,7 +564,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/hill_roller_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |
