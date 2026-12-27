@@ -2,10 +2,10 @@
 //
 // On overlap, event_bottomHoleController_C spawns prop_rozitalBeacon_C actors and a static grate prop
 // (both ride the prop lane), destroys holeGrate, and sets holeFence's StaticMesh mobility to Movable.
-//   HOST   -- hears each event_bottomHoleController_C birth (EventCue 182) and watches the overlap
-//             trigger (EventCue 183). SendJoin replays a live controller, and the opened state.
+//   HOST   -- hears each event_bottomHoleController_C birth (EventCue 191) and watches the overlap
+//             trigger (EventCue 192). SendJoin replays a live controller, and the opened state.
 //   CLIENT -- refuses its own overlap (no second beacons or grate prop); spawns the mirror controller
-//             on 182 and destroys holeGrate, setting holeFence's StaticMesh Movable, on 183.
+//             on 191 and destroys holeGrate, setting holeFence's StaticMesh Movable, on 192.
 //   RED    -- the [dev] rozital_hole_off row silences both sides, as before the lane.
 
 #pragma once
@@ -21,8 +21,8 @@ struct EventCuePayload;
 
 namespace coop::rozital_hole_sync {
 
-inline constexpr uint32_t kCueRozitalHoleAt   = 182;  // x, y, z = the controller's world location
-inline constexpr uint32_t kCueRozitalHoleFire = 183;  // x, y, z = the host's overlap fired
+inline constexpr uint32_t kCueRozitalHoleAt   = 191;  // x, y, z = the controller's world location
+inline constexpr uint32_t kCueRozitalHoleFire = 192;  // x, y, z = the host's overlap fired
 
 void Install(coop::net::Session* session);
 void Tick();

@@ -3,7 +3,7 @@
 //
 //   run:  the host spawns a hillRollerSpawner_C and an alienJump_C beside itself; slot 1 must hold one cutout copy of each at
 //         the host's places and turns, its own overlap call must be refused, and both copies must go when the host fires
-//         their overlaps (EventCue 185).
+//         their overlaps (EventCue 199).
 //   join: slot 2, joining after the host's spawners exist, must be sent both by SendJoin and hold the same copies.
 // The host says `rig: VERDICT alien-prank PASS|FAIL|INVALID`; a bound says INVALID. Red: alien_prank_sync_off.
 #pragma once

@@ -103,7 +103,7 @@ so every peer keeps its own and shares each spawn, and the union is fireflies ne
 In game mode 5 the gamemode's `halloweenMaster_C` puts a pumpkin at every pumpkin place as the game begins; a take counts it
 and the thirteenth starts the zombie horde. The pumpkins and the count are the host's (`coop/world/halloween_sync`): each
 pumpkin is a world actor, so a joiner gets those that are left; a client's own are refused at birth or end as they are minted;
-a client's take is asked of the host (`PumpkinTakeAsk`), which runs it; and each count goes to every player (`EventCue` 182),
+a client's take is asked of the host (`PumpkinTakeAsk`), which runs it; and each count goes to every player (`EventCue` 200),
 whose own master says it. `[V]` (`halloween_drill`: run, join) on a master made in a story world.
 
 ### Holidays
@@ -180,7 +180,7 @@ is computed from the local camera, render state or player 0 (the killer wisp, th
 the emitter's identity and position, a joiner's snapshot reads the live emitters from the object
 index, and a client spawns the same emitter (`coop/world/event_cue_sync`). A cue no row announces is taken
 at its emitter's birth: the host sees the particle component born, reads its template at the next tick and
-sends the component's own place (the growth area's glow at the plant it fertilizes) `[?]`. A host-only event's save-actor marker is mirrored the same way: `dreamer_dreambase_C`, which `runEvent("dreambase")` spawns on the host alone, is sent at its birth as EventCue 182 and to a joiner at its ready edge (`coop/world/dreambase_sync`; drill `coop/dev/dreambase_drill`, red `dreambase_off`) `[?]`.
+sends the component's own place (the growth area's glow at the plant it fertilizes) `[?]`. A host-only event's save-actor marker is mirrored the same way: `dreamer_dreambase_C`, which `runEvent("dreambase")` spawns on the host alone, is sent at its birth as EventCue 195 and to a joiner at its ready edge (`coop/world/dreambase_sync`; drill `coop/dev/dreambase_drill`, red `dreambase_off`) `[?]`.
 
 An event whose actor stands on the host alone never registers on a client, and the game's `activeEvents` count is what
 its threat music, the meta paranoia, plays on: while any event is registered, `mainGamemode.threatMusic` fades the threat
@@ -189,7 +189,7 @@ last ends (`EventCue` 104, `x` 1 or 0), and a joiner while one runs; a client re
 (which never registers itself), through the game's own `setEvent`, and ends it (`coop/world/host_event_presence`). The
 classes are listed there as each is measured: the vent knocker (`kocker_C`, day 12) so far, whose knocks a client's
 player in its box (a metre cube in front of the main computer) starts on the host. `[V]` on the fork's build of the same
-change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none. The rozital hole's controller (`event_bottomHoleController_C`, save-actor spawned by the `rozitalHole` event) is the host's (`coop/world/rozital_hole_sync`, EventCue 182-183): the host hears its birth and its box overlap; a client mirrors the controller, refuses its own overlap (the beacons and the grate prop ride the prop lane), and on the overlap destroys `holeGrate` and sets `holeFence`'s `StaticMesh` Movable; a joiner is sent the controller and the opened state at its world-ready. `[RD]` the controller's graph; `[?]` `coop/dev/rozital_hole_drill` (red `rozital_hole_off`).
+change: slot 1 counted one event more from the knocker's spawn to the host's end; before, none. The rozital hole's controller (`event_bottomHoleController_C`, save-actor spawned by the `rozitalHole` event) is the host's (`coop/world/rozital_hole_sync`, EventCue 191-192): the host hears its birth and its box overlap; a client mirrors the controller, refuses its own overlap (the beacons and the grate prop ride the prop lane), and on the overlap destroys `holeGrate` and sets `holeFence`'s `StaticMesh` Movable; a joiner is sent the controller and the opened state at its world-ready. `[RD]` the controller's graph; `[?]` `coop/dev/rozital_hole_drill` (red `rozital_hole_off`).
 
 ### The actors an event flies in
 The saucers, the mothership, the jellyfish and their kin are not characters, so the character lane
@@ -230,12 +230,12 @@ host's notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_wo
 the Ariral stood on all three peers; before, on slot 1 alone, with the notepad gone everywhere. The eventer's salt pile (`saltpile_C`) and jumping alien (`alienJump_C`) are catch outputs, and the
 oil prank's spawners (`oilStainSpawn_C`) a catch source for their stains (`grime_oil_C`), so each crosses on the world-actor lane (`coop/creatures/npc_world_enum`). A client's copy of the alien
 runs none of its begin play, box or throw (`coop/world/spawn_authority`), so its hidden flag is the host's: each run of the host's box, begin play or throw sends a change of it
-(`coop/world/prank_sync`, EventCue 182 a show, 183 a hide, at its place), and a joiner is sent every shown alien at its world-ready; a client's copy there shows, humming, or hides, and a cue that
+(`coop/world/prank_sync`, EventCue 193 a show, 194 a hide, at its place), and a joiner is sent every shown alien at its world-ready; a client's copy there shows, humming, or hides, and a cue that
 comes before its copy is made waits for it. Drill: `coop/dev/prank_drill` (`alien`, `join`, `salt`, `oil`; reds `prank_alien_off`, `prank_alien_row_off`, `prank_join_off`, `prank_catch_off`).
 The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor allowlist: the host's catch enrols all three, a client's own spawn is refused,
 and their pose, end and a joiner's place cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each held three blips, moving, and a
 joiner after the event had them.
-The hillRoller and alienJump prank spawners (`hillRollerSpawner_C`, `alienJump_C`) stood on the host alone: the host catches each birth and its Box overlap (`coop/world/alien_prank_sync`), sends the spawner's turn and place and the overlap as EventCue 182-185, and replays the live ones to a joiner. A client refuses its own overlap and `spawn()`, makes the cutout copy at the host's place and turn, and plays the matching `outsideAlien-*` sound and ends it at the host's fire. `[?]` (`alien_prank_drill`: run, join; red `alien_prank_sync_off`).
+The hillRoller and alienJump prank spawners (`hillRollerSpawner_C`, `alienJump_C`) stood on the host alone: the host catches each birth and its Box overlap (`coop/world/alien_prank_sync`), sends the spawner's turn and place and the overlap as EventCue 196-199, and replays the live ones to a joiner. A client refuses its own overlap and `spawn()`, makes the cutout copy at the host's place and turn, and plays the matching `outsideAlien-*` sound and ends it at the host's fire. `[?]` (`alien_prank_drill`: run, join; red `alien_prank_sync_off`).
 The picnic's two Ariral warp arrows (day 8, `arirShipVanishing_C`) are not world actors either: the picnic is a
 `trigger_spawnProp_C`, which spawns its prop row's class, and an arrow is a saved actor that stands where it is put and
 fades for whoever comes near. It ran on the host alone, so a client saw only arrows its save already held, and kept them
@@ -490,9 +490,9 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | ambient spawners | the host | refused on clients at the script-body gate; the camera-anchored ones per peer |
 | a scheduled or story event | the host | observed at its verb; replayed on the client per row; the rozital hole's controller is mirrored with its opened state (`coop/world/rozital_hole_sync`) |
 | the in-flight registry | the game, on each peer | mirrored to a joiner as a snapshot |
-| an event's actors | the host | the world-actor mirror; a salt event's saltpile_C on its own lane (`coop/world/saltpile_sync`, EventCue 145-147): the host's pile birth, rotation and dropHeart relayed, a client's own dropHeart refused, and a live pile replayed to a joiner (drill `coop/dev/salt_drill`); the dreamer's dreambase marker (`dreamer_dreambase_C`) is sent at its birth and to a joiner at its ready edge (`coop/world/dreambase_sync`, EventCue 182; drill `coop/dev/dreambase_drill`, red `dreambase_off`) |
+| an event's actors | the host | the world-actor mirror; a salt event's saltpile_C on its own lane (`coop/world/saltpile_sync`, EventCue 188-190): the host's pile birth, rotation and dropHeart relayed, a client's own dropHeart refused, and a live pile replayed to a joiner (drill `coop/dev/salt_drill`); the dreamer's dreambase marker (`dreamer_dreambase_C`) is sent at its birth and to a joiner at its ready edge (`coop/world/dreambase_sync`, EventCue 195; drill `coop/dev/dreambase_drill`, red `dreambase_off`) |
 | the horde's saucer | the host | its steps sent; each player's own hints, heal and cure |
-| the hillRoller and alienJump prank spawners | the host | each birth and overlap sent as EventCue 182-185; a client's copy at its place and turn, its own overlap and spawn refused, ended on the fire cue; a joiner sent the live ones |
+| the hillRoller and alienJump prank spawners | the host | each birth and overlap sent as EventCue 196-199; a client's copy at its place and turn, its own overlap and spawn refused, ended on the fire cue; a joiner sent the live ones |
 | the picnic's warp arrows | the host | each by its place and its end, on the fixture lane; a loaded one bound by place |
 | the garage Soltomia | the host | its show, its opened and its end sent, and a joiner answered at its ready edge; a client's copy shows, throws and ends, its gameplay refused |
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |

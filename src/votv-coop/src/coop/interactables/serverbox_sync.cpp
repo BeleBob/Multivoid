@@ -192,11 +192,11 @@ bool SendStateTo(coop::net::Session* s, int slot) {
 // ---- client apply ---------------------------------------------------------------------------------
 // The SAT console's server alarm (its `serverDown`): the console's own Server Alert starts it when a server breaks while the
 // desk is on and holds the Server Alert module (byte 1). Only the host breaks servers, so it rang there alone; its e-mail
-// reaches the client by the mail lane (Ghezra/Multivoid issue 73). The host's alert that rang is told as event cue 145, and each
+// reaches the client by the mail lane (Ghezra/Multivoid issue 73). The host's alert that rang is told as event cue 187, and each
 // client rings its own console's. Only the start is told: the alarm is a one-shot (the SoundWave `serverDown`, 1.3 s, not
 // looping, read on the rig), and no game function stops it (the Server Alert's Activate and the terminal's alert entries' Play
 // are its only calls), so a fix or the desk turned off leaves it to play out on the host as on a client.
-constexpr uint32_t kCueServerAlert = 145;
+constexpr uint32_t kCueServerAlert = 187;
 // A console's `serverDown` component; the offset is resolved once for the console's class.
 ue_wrap::CachedObjRef g_alarmCls;
 int32_t g_offServerDown = -1;

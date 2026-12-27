@@ -24,7 +24,7 @@ struct PumpkinTakeAskPayload;
 
 namespace coop::halloween_sync {
 
-inline constexpr uint32_t kCuePumpkins = 182;  // x = the host's count after a take
+inline constexpr uint32_t kCuePumpkins = 200;  // x = the host's count after a take
 
 // Every pump tick: the watches once, and after a mint the host's pumpkins enrolled or a client's own ended.
 void Install(coop::net::Session* session);

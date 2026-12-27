@@ -2,7 +2,7 @@
 //
 // dreamer_dreambase_C derives from actor_save_C with no functions or tick. Because runEvent("dreambase")
 // is host-only (kNoReplayRows), clients never received the marker actor.
-//   HOST   -- hears each dreamer_dreambase_C birth and sends EventCue 182 (location); SendJoin replays
+//   HOST   -- hears each dreamer_dreambase_C birth and sends EventCue 195 (location); SendJoin replays
 //             them to late joiners.
 //   CLIENT -- spawns a mirror dreamer_dreambase_C at the host's location unless one is already nearby.
 
@@ -17,7 +17,7 @@ struct EventCuePayload;
 
 namespace coop::dreambase_sync {
 
-inline constexpr uint32_t kCueDreambaseAt = 182;  // x, y, z = world location
+inline constexpr uint32_t kCueDreambaseAt = 195;  // x, y, z = world location
 
 void Install(coop::net::Session* session);
 void Tick();

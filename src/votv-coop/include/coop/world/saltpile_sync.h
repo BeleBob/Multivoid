@@ -5,12 +5,12 @@
 // runEvent("salt") is host-only (kNoReplayRows) and no lane carries saltpile_C, clients never saw
 // the piles.
 //   HOST   -- hears each saltpile_C's birth from the object index and sends its rotation and
-//             location (EventCue 145 then 146); watches dropHeart and relays EventCue 147 so
+//             location (EventCue 188 then 189); watches dropHeart and relays EventCue 190 so
 //             clients hide the heart (the dropped goregib_o prop rides the prop lane). SendJoin
 //             replays live piles (and hidden-heart state) to a joiner.
 //   CLIENT -- refuses local dropHeart so no duplicate goregib_o prop spawns; spawns a mirror
-//             saltpile_C at the host's transform on cue 146 (unless one is already within 50 cm)
-//             and hides its heart component on cue 147. Game thread.
+//             saltpile_C at the host's transform on cue 189 (unless one is already within 50 cm)
+//             and hides its heart component on cue 190. Game thread.
 
 #pragma once
 
@@ -24,9 +24,9 @@ struct EventCuePayload;
 namespace coop::saltpile_sync {
 
 // Append-only EventCue ids.
-inline constexpr uint32_t kCueSaltPileRot       = 145;  // x = pitch, y = yaw, z = roll (sent before At)
-inline constexpr uint32_t kCueSaltPileAt        = 146;  // x, y, z = world location; spawns copy if absent
-inline constexpr uint32_t kCueSaltPileDropHeart = 147;  // x, y, z = world location; hides heart component
+inline constexpr uint32_t kCueSaltPileRot       = 188;  // x = pitch, y = yaw, z = roll (sent before At)
+inline constexpr uint32_t kCueSaltPileAt        = 189;  // x, y, z = world location; spawns copy if absent
+inline constexpr uint32_t kCueSaltPileDropHeart = 190;  // x, y, z = world location; hides heart component
 
 void Install(coop::net::Session* session);
 

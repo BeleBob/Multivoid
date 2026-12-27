@@ -41,7 +41,7 @@ void OnReliable(const coop::net::ServerStatePayload& payload);
 // Game thread (event_feed drain). HOST: a client's finished repair of a box; run, or answered with the state.
 void OnRepair(const coop::net::ServerRepairPayload& payload, int senderPeerSlot);
 
-// CLIENT: event cue 145, the host's console server alarm that rang: this console's rings. True when the cue was this one.
+// CLIENT: event cue 187, the host's console server alarm that rang: this console's rings. True when the cue was this one.
 bool OnCue(const coop::net::EventCuePayload& p);
 
 // Teardown: the poll baseline and the session.
@@ -62,7 +62,7 @@ struct Counts {
     bool     lastPaidLol = false; // HOST: the lol flag that repair carried
     bool     lastSentLol = false; // CLIENT: the lol flag of the last repair it sent
     uint32_t alertsRangHere = 0;  // HOST: its console's server alarm rang (the Server Alert ran with the alarm on)
-    uint32_t alertsSent = 0;      // HOST: of those, told to every client (event cue 145)
+    uint32_t alertsSent = 0;      // HOST: of those, told to every client (event cue 187)
     uint32_t alertsRung = 0;      // CLIENT: the host's cue rang this console's alarm
 };
 Counts LaneCounts();

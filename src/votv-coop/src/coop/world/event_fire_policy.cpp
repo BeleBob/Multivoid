@@ -91,9 +91,9 @@ const NoReplayRow kNoReplayRows[] = {
     { "boarwar", "prop/npc/world-actor lanes (grayboar_C, grayboarPawn_C, npc_ariral_shooter_C, firetank_C); rumble in boar_war_sync" },
     { "soltoClean", "soltomiaCleaning_C's show, throw and end ride soltomia_sync (EventCue 110-112 and 131) on a copy; "
                     "a joiner is answered by its SendJoin" },
-    { "salt", "saltpile_sync (EventCue 145-147; dropped heart rides the prop lane)" },
-    { "rozitalHole", "rozital_hole_sync (EventCue 182-183; the beacons and the grate prop ride the prop lane)" },
-    { "dreambase", "dreambase_sync (EventCue 182)" },
+    { "salt", "saltpile_sync (EventCue 188-190; dropped heart rides the prop lane)" },
+    { "rozitalHole", "rozital_hole_sync (EventCue 191-192; the beacons and the grate prop ride the prop lane)" },
+    { "dreambase", "dreambase_sync (EventCue 195)" },
     { "fallbody_0", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114); its falling body is a listed world actor" },
     { "fallbody_1", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114); its falling body is a listed world actor" },
     { "fallcar_0", "world-actor lane (eventer EX-catch); its deploy rides flyover_sync (EventCue 114)" },
@@ -106,8 +106,8 @@ const NoReplayRow kNoReplayRows[] = {
     { "begos", "prank special (prop lane)" }, { "gascans", "prank special (prop lane)" },
     { "bombBox", "prank special (prop lane)" },
     { "rockThrow", "prop lane (rockThrower_C is a pure prop_rock_C velocity spawner)" },
-    { "hillRoller", "prank spawner; alien_prank_sync (EventCue 182-183, 185) and its rumble hill_roller_sync (EventCue 176); props ride the prop lane" },
-    { "alienJump", "alien_prank_sync (EventCue 182, 184-185; props ride the prop lane)" },
+    { "hillRoller", "prank spawner; alien_prank_sync (EventCue 196-197, 199) and its rumble hill_roller_sync (EventCue 176); props ride the prop lane" },
+    { "alienJump", "alien_prank_sync (EventCue 196, 198-199; props ride the prop lane)" },
     { "trashBase", "garbage_sync guards arirTrasher.trash; thrown props ride the prop lane" },
 };
 

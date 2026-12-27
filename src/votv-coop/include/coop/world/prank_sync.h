@@ -17,8 +17,8 @@ struct EventCuePayload;
 
 namespace coop::prank_sync {
 
-inline constexpr uint32_t kCueAlienShow = 182;   // the jumping alien at x, y, z shows
-inline constexpr uint32_t kCueAlienHide = 183;   // it hides
+inline constexpr uint32_t kCueAlienShow = 193;   // the jumping alien at x, y, z shows
+inline constexpr uint32_t kCueAlienHide = 194;   // it hides
 
 void Install(coop::net::Session* session);
 
