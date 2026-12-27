@@ -195,6 +195,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"erieRise_C",
     L"fire_white_C",
     L"cookier_C",                  // the Cookier, placed in the map: the host's, enrolled for its walk (coop/world/cookier_sync)
+    L"fallingBody_C",              // the body saucer's falling body (fallbody), a host-minted world actor whose impact's blood and props stay the host's
 };
 inline constexpr size_t kWorldActorAllowlistSize =
     sizeof(kWorldActorAllowlist) / sizeof(kWorldActorAllowlist[0]);
