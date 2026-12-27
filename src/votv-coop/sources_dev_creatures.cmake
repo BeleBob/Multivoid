@@ -75,4 +75,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/falling_body_drill.cpp
     src/coop/dev/rename_drill.cpp
     src/coop/dev/look_drill.cpp
+    src/coop/dev/alien_prank_drill.cpp
 )

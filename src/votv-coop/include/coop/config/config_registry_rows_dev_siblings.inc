@@ -356,3 +356,5 @@
 #include "coop/config/config_registry_rows_dev_prank.inc"
 // The dreambase marker drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_dreambase.inc"
+// The alien prank drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_alien_prank.inc"

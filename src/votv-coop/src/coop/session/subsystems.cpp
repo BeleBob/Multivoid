@@ -288,6 +288,7 @@
 #include "coop/world/flesh_rain_sync.h"    // the host's flesh rain on every player
 #include "coop/world/screen_visit_sync.h"  // the main desk's TARDIS and toilet Duende
 #include "coop/world/alien_dropper_sync.h"  // the horde's saucer, the host's
+#include "coop/world/alien_prank_sync.h"  // hillRoller and alienJump cutouts
 #include "coop/world/skele_chair_sync.h"   // the skeleton in the centre chair for every player
 #include "coop/creatures/wisp_zap_sync.h"   // the Thunder Wisp's zap for every player
 #include "coop/world/hill_roller_sync.h"   // the hill roller's rumble
@@ -519,6 +520,7 @@ void Install(coop::net::Session& session) {
     coop::flesh_rain_sync::Install(&session);    // the flesh rain is the host's roll, and rains on every player
     coop::screen_visit_sync::Install(&session);  // the main desk's visitors: the TARDIS's appear and the Duende's birth
     coop::alien_dropper_sync::Install(&session);  // the horde's saucer: its steps told, its help each player's
+    coop::alien_prank_sync::Install(&session);  // hillRoller and alienJump cutouts
     coop::skele_chair_sync::Install(&session);  // the skeleton in the centre chair for every player
     coop::wisp_zap_sync::Install(&session);  // the Thunder Wisp's zap for every player
     coop::hill_roller_sync::Install(&session);  // the hill roller's rumble
@@ -716,6 +718,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:saltpile_sync"}; coop::saltpile_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:rozital_hole_sync"}; coop::rozital_hole_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:dreambase_sync"}; coop::dreambase_sync::Tick(); }
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:alien_prank_sync"}; coop::alien_prank_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:woodchipper_chip_sync"}; coop::woodchipper_chip_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:craft_sync"}; coop::craft_sync::Tick(); }
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:detector_sync"}; coop::detector_sync::Tick(); }

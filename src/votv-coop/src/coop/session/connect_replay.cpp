@@ -73,6 +73,7 @@
 #include "coop/world/dreambase_sync.h"
 #include "coop/world/alien_dropper_sync.h"
 #include "coop/world/story_trigger_sync.h"
+#include "coop/world/alien_prank_sync.h"
 #include "coop/interactables/woodchipper_chip_sync.h"
 #include "coop/props/craft_sync.h"
 #include "coop/interactables/woodchipper_sync.h"
@@ -203,6 +204,7 @@ void ConnectReplayForSlot(int slot) {
     coop::saltpile_sync::SendJoin(slot);                         // and every live saltpile_C actor
     coop::rozital_hole_sync::SendJoin(slot);                     // and the rozital hole's controller, and its grate/fence opening
     coop::dreambase_sync::SendJoin(slot);  // dreamer_dreambase_C presence
+    coop::alien_prank_sync::SendJoin(slot);                      // and the hillRoller and alienJump cutouts
     coop::fridge_knock_sync::SendJoin(slot);                     // and the basement fridge, while it is mid-knock
     coop::prank_sync::SendJoin(slot);                            // and every jumping alien that shows
     coop::flesh_rain_sync::SendJoin(slot);                       // and a flesh rain, while one falls
