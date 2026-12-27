@@ -103,6 +103,7 @@
 #include "coop/items/item_contents.h"  // the keys the host corrected for the joiner
 #include "coop/world/cover_sync.h"  // the desk's plates and every station's door
 #include "coop/props/fireext_sync.h"  // every spray, thrust and partly spent extinguisher
+#include "coop/props/fishing_sync.h"  // every rod's bait, line and catch
 #include "coop/props/miner_sync.h"   // every mining rig's counts and points
 #include "coop/world/alarm_sync.h"  // base radar alarm shared-world toggle
 #include "coop/interactables/serverbox_sync.h"  // host-authoritative signal-server sim state
@@ -272,6 +273,8 @@ void ConnectReplayForSlot(int slot) {
     coop::cover_sync::SendJoinSnapshotForSlot(slot);
     // Every spray, every thrusting extinguisher and every partly spent charge.
     coop::fireext_sync::SendJoinSnapshotForSlot(slot);
+    // Every rod's bait, every line out and every catch on one.
+    coop::fishing_sync::SendJoinSnapshotForSlot(slot);
     // Every GPU mining rig's counts, points and heat.
     coop::miner_sync::SendJoinSnapshotForSlot(slot);
     // Every hit door's leaves, where the host's hits left them.

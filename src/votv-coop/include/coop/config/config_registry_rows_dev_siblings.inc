@@ -338,3 +338,5 @@
 #include "coop/config/config_registry_rows_dev_story_trigger.inc"
 // The resting creature drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_npc_rest.inc"
+// The fishing rod drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_fishing_rod.inc"

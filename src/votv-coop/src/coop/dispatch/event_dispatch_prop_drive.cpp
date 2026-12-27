@@ -25,6 +25,7 @@
 #include "coop/props/prop_pry_host.h"      // a client's pry ask, judged by the host
 #include "coop/props/prop_pry_sync.h"      // the host's pried-prop state, applied by a client
 #include "coop/props/velocity_stick.h"     // a blade's stick: the host's state, a client's ask
+#include "coop/props/fishing_sync.h"  // a fishing rod's line, bait and catch, every player's
 #include "coop/player/hand_record_sync.h"  // a held item's own record on its hand mirrors
 #include "coop/world/cover_sync.h"  // the desk's back plates and the stations' doors
 #include "coop/props/prop_syncer.h"        // the client's answer receiver
@@ -56,6 +57,15 @@ void DropFlood(const net::Session::ReliableMessage& msg) {
     const uint64_t n = ++s_dropped;
     if ((n & (n - 1)) == 0)
         UE_LOGW("event_feed: a flood message dropped (the wrong way, of %zu bytes or malformed), from slot %d: %llu so far",
+                static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot, static_cast<unsigned long long>(n));
+}
+
+// Every fishing message the dispatcher drops (the wrong way, the wrong length or out of range), one counter.
+void DropFish(const net::Session::ReliableMessage& msg) {
+    static uint64_t s_dropped = 0;
+    const uint64_t n = ++s_dropped;
+    if ((n & (n - 1)) == 0)
+        UE_LOGW("event_feed: a fishing message dropped (the wrong way, of %zu bytes or out of range), from slot %d: %llu so far",
                 static_cast<size_t>(msg.payloadLen), msg.senderPeerSlot, static_cast<unsigned long long>(n));
 }
 
@@ -194,6 +204,24 @@ bool HandlePropDriveEvent(net::Session& session,
         net::BlobChunkPayload c{};
         std::memcpy(&c, msg.payload, sizeof(c));
         ::coop::hand_record_sync::OnChunk(c, static_cast<uint8_t>(msg.senderPeerSlot));
+        break;
+    }
+    case net::ReliableKind::FishAsk:
+    case net::ReliableKind::FishState: {
+        // FishAsk CLIENT->HOST, FishState HOST->ALL (coop/props/fishing_sync). Exact length, fields checked by the lane.
+        const bool ask = msg.kind == net::ReliableKind::FishAsk;
+        net::FishPayload p{};
+        if (ask != (session.role() == net::Role::Host) || msg.payloadLen != sizeof(net::FishPayload)) {
+            DropFish(msg);
+            break;
+        }
+        std::memcpy(&p, msg.payload, sizeof(p));
+        if (!::coop::fishing_sync::WellFormed(ask, p)) {
+            DropFish(msg);
+            break;
+        }
+        if (ask) ::coop::fishing_sync::OnAsk(msg.senderPeerSlot, p);
+        else ::coop::fishing_sync::OnState(p);
         break;
     }
     case net::ReliableKind::CoverState:

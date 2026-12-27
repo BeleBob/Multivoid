@@ -131,6 +131,7 @@
 #include "coop/items/item_contents.h"  // the host's count of the items a player owns
 #include "coop/world/cover_sync.h"  // the desk's back plates and the stations' doors are the host's
 #include "coop/props/fireext_sync.h"  // a fire extinguisher's foam shown on every peer, and a client's damage asked of the host
+#include "coop/props/fishing_sync.h"  // a fishing rod's line, bait and catch, every player's
 #include "coop/props/miner_sync.h"            // a GPU mining rig: its counts and points are the host's
 #include "coop/world/plant_gate.h"  // the plant bodies a client refuses: its counts end with the session
 #include "coop/interactables/woodchipper_gate.h"  // the chipper bodies a client refuses: its counts end with the session
@@ -439,6 +440,7 @@ void Install(coop::net::Session& session) {
     coop::item_contents::Install(&session);  // what a player's items hold is the host's count, by the item's key
     coop::cover_sync::Install(&session);  // the desk's plates and the stations' doors: a client's changes are asked of the host
     coop::fireext_sync::Install(&session);  // an extinguisher: a spray is told the host, a client's damage asks it, every peer shows the foam
+    coop::fishing_sync::Install(&session);  // a fishing rod: every player's line, its bait and its catch, the rolls the host's
     coop::miner_sync::Install(&session);  // a mining rig: a client refuses its tick, its uses and claims are asked of the host
     coop::plant_sync::Install(&session);  // the host runs every plant
     coop::media_device_sync::Install(&session);  // a placed radio's track and play state
@@ -683,6 +685,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     coop::item_contents::Tick();  // the bound of a held pour: one test while none is held
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:cover"}; coop::cover_sync::Tick(); }  // the host's asks and fresh plate prop, the client's put-back touch
     { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:fireext"}; coop::fireext_sync::Tick(); }  // the host's sprays' counts, every peer's rays and display of the other players' sprays
+    { PP::Scope _s{PP::Bucket::Interactable}; ue_wrap::ScopedWalkTimer _w{"sync:fishing_sync"}; coop::fishing_sync::Tick(); }
     coop::miner_sync::Tick();  // the host's owed states, the client's waiting ones
     coop::dingus_sync::Tick();  // the class table; the host's dingus births read (a read of one atomic while none is queued)
     coop::plant_sync::Tick();  // the plants' poll
