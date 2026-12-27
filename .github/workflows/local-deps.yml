@@ -102,3 +102,5 @@ jobs:
           path: ${{ env.BUILD_DIR }}/vcpkg_installed
           retention-days: 7
           if-no-files-found: error
+
+# trigger
