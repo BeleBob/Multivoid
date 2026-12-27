@@ -1648,6 +1648,11 @@ enum class ReliableKind : uint16_t {
     // mends its copy (FloodIntent). Not pre-world. FloodPayload.
     FloodState = 285,
     FloodIntent = 286,
+    // The Ariral's float (trigger_agrav_C, coop/world/agrav_sync). HOST->ALL: the bodies the host's event set rising, each
+    // with the rise the host measured, and those whose gravity came back on, by host element id; a client switches its
+    // own copy the same way. Never relayed. Not pre-world. Late join: none, the float lasts seconds and its props rest
+    // where the joiner's world loads them. AgravStatePayload.
+    AgravState = 667,
     // Client to host: this client's player took an ATV or the witch broom from the spawn menu (atv_spawn_ask). The
     // client's own ATV is removed and the host, judging the sender (world ready, the place within 20 m of its
     // body, one ask per 3 s), spawns the ATV there, which the ATV lane's AtvSpawn brings to every peer, the asker's
@@ -3204,6 +3209,24 @@ struct ChargerGivePayload {
     float    charge;   // 4 -- the battery's charge as the host's slot held it
 };
 static_assert(sizeof(ChargerGivePayload) == 12, "ChargerGivePayload must be 12 bytes");
+// AgravState. `lifted` 1: these bodies were seen rising on the host (lift them at `vz`); 0: their gravity came back on
+// (drop them; `vz` is zero).
+struct AgravRow {
+    uint32_t eid;     // 4 -- host element id
+    int16_t  vz;      // 2 -- the host body's rise, in tenths of a cm/s
+    uint16_t _pad;    // 2 -- zero
+};
+static_assert(sizeof(AgravRow) == 8, "AgravRow must be 8 bytes");
+inline constexpr int kAgravRowsMax = 28;   // 228 bytes in all, the reliable payload's most
+struct AgravStatePayload {
+    uint8_t  lifted;                // 1 -- 1 lifted, 0 dropped
+    uint8_t  _pad;                  // 1 -- zero
+    uint16_t count;                 // 2 -- 1..kAgravRowsMax
+    AgravRow row[kAgravRowsMax];    // 224 -- only the first `count` are read
+};
+static_assert(sizeof(AgravStatePayload) == 228, "AgravStatePayload must be 228 bytes");
+static_assert(sizeof(AgravStatePayload) <= 256 - 20 - 8,
+              "AgravStatePayload must fit in one reliable datagram (kMaxReliablePayload)");
 
 // AtvSpawnAsk: where the client's spawn menu put its ATV, its yaw, and which: 0 an ATV (ATV_C), 1 the witch broom
 // (car1_witch_C, an ATV's subclass).

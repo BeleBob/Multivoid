@@ -63,6 +63,7 @@
 #include "coop/world/flood_sync.h"
 #include "coop/creatures/gray_sync.h"
 #include "coop/world/hexpillar_sync.h"
+#include "coop/world/agrav_sync.h"
 #include "coop/world/soltomia_sync.h"
 #include "coop/world/host_event_presence.h"
 #include "coop/world/flyover_sync.h"
@@ -306,6 +307,8 @@ void ConnectReplayForSlot(int slot) {
     coop::rdrone_sync::SendJoinSnapshotForSlot(slot);
     // The desk's back plates and every transformer station's door.
     coop::cover_sync::SendJoinSnapshotForSlot(slot);
+    // The Ariral float's show, while it floats.
+    coop::agrav_sync::SendJoinSnapshotForSlot(slot);
     // Every spray, every thrusting extinguisher and every partly spent charge.
     coop::fireext_sync::SendJoinSnapshotForSlot(slot);
     // Every GPU mining rig's counts, points and heat.

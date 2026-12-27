@@ -450,6 +450,21 @@ A tool's use goes the same way: the welder, the saw, the toolbox and the tape, t
 
 A client's sound is an ask, not a state: the host judges it (`coop/world/sound_judge`) before any peer plays it. The entry must be a player's own sound, its melee hit, its scrub, its held item's use or its body's (a knock, a bell or a spark is refused whatever the client names), the sender needs a body on the host within a melee swing's reach of the place named (500 cm and the authority's allowance for the puppet's lag), and each client holds a budget of eight asks refilled at four a second. Each refusal is counted by reason. The host then plays the sound and sends it to every client but the asker; its own sounds go to every client. A client's own copy of the knocker or the church plays nothing, so the host's sound is the only one it hears, and its relayed play has no Blueprint caller, so nothing echoes `[?]`. The sparks a lightning analyzer throws over its point before it strikes are one more sound of the host's world (`lightningHeightAnalyzer_C`, fifty in seven seconds), and each log line about them is said at most once in ten seconds, the rest counted `[?]`. The wandering church (`church_C`) is on the list as the host's world: its tick moves it, unseen, to a random place on the navigation mesh and rings its bell there. Whether a client's puppet in the vent trips the host's knocker is not measured `[?]`. A sound is a one-shot, so a joining peer has nothing to be given: a sound it missed is gone, as it is for a player who was not near. The drill is `coop/dev/sound_drill` (`sound_drill`: a crowbar hit, the knock, a scrubbed decal's squelch, a drowning breath, a saw's stroke, and a far, a church-bell and a past-the-table sound the host must refuse); the hit, the body and the tool have run on the rig, the rest is owed `[?]`.
 
+### The Ariral's float
+
+The Ariral's float (`trigger_agrav_C`, the `agrav` event) runs on the host alone: five seconds in, the trigger gathers
+the physics bodies within 100 m of the host's camera into its `comps`, shuffles them, turns each one's gravity off and sets it rising at 10 cm/s (added to its own velocity) with a random spin, and after its time turns each back on, one a
+tick. A client ran none of it, so only the host saw the room float. The host now watches each body in a live trigger's
+`comps` that simulates (a frozen prop does not move), five times a second while any waits or is lifted and once a second
+otherwise: one whose gravity went off and that it then sees rise 3 cm is sent as an `AgravState` lifted row with the
+speed it rose at, and one sent whose gravity comes back on as a dropped row, by host element id; a body that never rises
+(blocked, or asleep) is not sent. A client switches its own copy's gravity the same way and sets it rising at the host's
+speed, and once a second sets a lifted copy rising again when it has stopped and no drive row holds it (a host coast of
+a body the float knocked ends with its copy asleep where the host's was); a dropped copy falls by its own physics. The
+spin is not sent: each copy turns by its own `[?]` (`coop/world/agrav_sync`; `VOTVCOOP_AGRAV_TRACE=1` for each body's
+height at its lift and drop on every peer). Drill: `coop/dev/agrav_drill` (`VOTVCOOP_AGRAV_DRILL=1`, host and slot 1;
+reds `VOTVCOOP_AGRAV_SYNC_OFF` and `VOTVCOOP_AGRAV_SHOW_OFF` on the host).
+
 ### Emails and the daily task
 Every email producer funnels through one gamemode function into the save's list; the host owns
 the append, and a receiver reproduces the whole thing in one reflected call, the row, the ding
@@ -529,6 +544,7 @@ player eaten once by the host, and all three peers ending on the same 2 shrimps 
 | the stolen radio tower | the host | its ticker refused on a client; the hidden state on the radio tower's fuse tower row |
 | the pyramid's brain | the host | its four bodies refused on a client at the script gate; the gather relayed |
 | the base alarm | whoever transitions | the trigger's own run watched at the script gate; the host canonicalises |
+| the Ariral's float | the host | the bodies its trigger lifts and drops sent as each switches; a client's copy switched the same way |
 | the basement's pipes and flood | the host | a client's `addDamage`, `addWater` and `setLevel` refused outside the lane's apply; the bit and the level sent as they change; a client's repair asked |
 | the Arirals' shrimp eater | the host | a client's `eat` refused; the host's refused for a shrimp a client's player is near or saw in the last 5 s |
 | emails, the daily task | the host | one reflected append; a change-hash poll |
@@ -550,6 +566,7 @@ player eaten once by the host, and all three peers ending on the same 2 shrimps 
 | `FloodState`, `FloodIntent` | the host to all; a client to the host | a pipe's `damaged` or the flood's level; a client's repair |
 | `LakeGlowState` | the host to all | the lake glow's key and its active bit |
 | `SoundAt` | either role; the host judges a client's and sends it to the other clients | a sound's index in the sound table, place, volume and pitch, and the sender's table digest |
+| `AgravState` | the host to all | the props the Ariral's float lifted or dropped, by host element id |
 
 ## Late join
 
@@ -605,6 +622,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |
 | the alarm, emails, the task | `coop/world/alarm_sync`, `coop/world/email_sync`, `coop/world/daily_task_sync`, `ue_wrap/world/email` |
+| the Ariral's float | `coop/world/agrav_sync`, `ue_wrap/engine/engine_physics` (the gravity switch) |
 | the basement flood | `coop/world/flood_sync`; `coop/dev/flood_drill` |
 | the garage Soltomia | `coop/world/soltomia_sync` |
 | the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum`, `coop/creatures/gray_sync`, `coop/creatures/firetank_sync`, `coop/dev/seventh_week_drill`; `coop/dev/graystank_drill` |

@@ -61,6 +61,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/creature_event_relay_host.cpp
     src/coop/world/creature_event_relay_client.cpp
     src/coop/world/alarm_sync.cpp
+    src/coop/world/agrav_sync.cpp
     src/coop/world/ambient_births.cpp
     src/coop/world/ambient_fixture_sync.cpp
     src/coop/world/world_actor_sync.cpp
