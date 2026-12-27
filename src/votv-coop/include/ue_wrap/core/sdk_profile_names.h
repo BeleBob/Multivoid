@@ -191,6 +191,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"fireball_C",                 // the fireball gun's fireball, held the same way. The krampus's throwFireball,
                                    // the asmodena's fireball and the dev pawn's fire spawn it too, from brains a
                                    // mirror does not run (npc_mirror.cpp), so on the host alone
+    L"ceilingstars_C",             // the star spawner's ceiling stars, stuck by the host from a judged report (coop/shots/shot_hosted)
     L"erieDrag_C",                 // the Erie hold's drag-off: the evil one's at its 100th hit (coop/shots/shot_hosted)
     L"erieDrag_evil_C",            // the dragged Erie's forms, the chop, a dug Erie's rise and the white fire of its
                                    // descent (coop/creatures/erie_sync): each loads only with its family, so each is

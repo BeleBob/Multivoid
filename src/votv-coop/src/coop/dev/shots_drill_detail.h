@@ -60,7 +60,7 @@ enum class Use : uint8_t { Gun, Hand, Hit, Throw };
 // one of the kavotia's with its dir against its aim, hosted_wall one from behind the floor; hosted_noready fires with the
 // shooter's READY off, so its shot plays locally.
 enum class Arm : uint8_t { Pistol, Crossbow, Rpg, Shotgun, Sticky, NotHolder, ImpactOver, Join, ForgedKey, ExtraHits, Flare,
-                           Fireball, Kavotia, Igetis, Doohickey, Sonic, Erie, HostedForged, Plunger, HostedHit, HostedRate, HostedDir, HostedWall,
+                           Fireball, Kavotia, Igetis, Doohickey, Sonic, Erie, HostedForged, Stars, StarsJoin, Plunger, HostedHit, HostedRate, HostedDir, HostedWall,
                            HostedNoReady, HostedCook, HostedZerog, HostedDisint, HostedEffectDir };
 
 // hosted_cook, hosted_zerog and hosted_disint are the effect rows (coop/shots/shot_effect.h): the shooter uses the item once at a
@@ -94,6 +94,7 @@ struct Spec {
     // shooter finds as a mirror and aims at; null for an arm with none.
     const wchar_t* targetPath = nullptr;
     const wchar_t* targetClass = nullptr;
+    float          groundCm = 0.f;         // a ground arm's distance ahead, when not the rpg's 20 m
 };
 
 // ---- the hosted arms (shots_drill_hosted.cpp) ----

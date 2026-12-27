@@ -77,6 +77,14 @@ constexpr Spec kSpecs[] = {
      nullptr, false, false, nullptr, false, nullptr, Use::Hand, true},
     {"erie", Arm::Erie, 13, nullptr, L"prop_erieHold_evil_C", L"/Game/objects/prop_erieHold_evil.prop_erieHold_evil_C", 1,
      Show::Made, L"erieDrag_C", false, false, nullptr, false, nullptr, Use::Hit, true},
+    // The star spawner aimed at the ground 1.5 m ahead, within its player's look: the host sticks the stars there, a world
+    // actor every peer shows. stars_join is the same with a new watcher joined between two shots, which must find the first.
+    {"stars", Arm::Stars, 14, nullptr, L"prop_ceilingstarsSpawn_C",
+     L"/Game/objects/prop_ceilingstarsSpawn.prop_ceilingstarsSpawn_C", 1, Show::Made, L"ceilingstars_C", false, true, nullptr,
+     false, nullptr, Use::Hand, true, false, false, false, nullptr, nullptr, 150.f},
+    {"stars_join", Arm::StarsJoin, 14, nullptr, L"prop_ceilingstarsSpawn_C",
+     L"/Game/objects/prop_ceilingstarsSpawn.prop_ceilingstarsSpawn_C", 1, Show::Made, L"ceilingstars_C", false, true, nullptr,
+     true, nullptr, Use::Hand, true, false, false, false, nullptr, nullptr, 150.f},
     // A plunger thrown level 15 m ahead: the host flies it and the plunger it leaves where it lands stands here.
     {"plunger", Arm::Plunger, 15, nullptr, L"prop_plunger_C", L"/Game/objects/prop_plunger.prop_plunger_C", 1, Show::Made,
      L"prop_plunger_C", false, false, nullptr, false, nullptr, Use::Throw, true},

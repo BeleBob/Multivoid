@@ -40,8 +40,9 @@ CFG_FLAG(shots_fireball_body_off, "shots_fireball_body_off", "dev", false, "VOTV
     "opened'.")
 CFG_FLAG(shots_hosted_cancel_off, "shots_hosted_cancel_off", "dev", false, "VOTVCOOP_SHOTS_HOSTED_CANCEL_OFF",
     "Developer red arm of the shots drill: set on the SHOOTER, never in play. A client's fire body of a cancel row (the "
-    "kavotia, Igetis and doohickey guns) is not cancelled, so its shot actor is made on the client too, and the drill's "
-    "kavotia arm must say '[SHOTS-DRILL] FAIL shooter arm=kavotia a hosted shot was made on this client (1)'.")
+    "kavotia, Igetis and doohickey guns, the star spawner) is not cancelled, so its shot actor is made on the client "
+    "too, and the drill's kavotia arm must say '[SHOTS-DRILL] FAIL shooter arm=kavotia a hosted shot was made on this client "
+    "(1)': the stars arm FAILs on 'a hosted body ran on this client' or 'a hosted shot was made on this client'.")
 CFG_FLAG(shots_beam_off, "shots_beam_off", "dev", false, "VOTVCOOP_SHOTS_BEAM_OFF",
     "Developer red arm of the shots drill: set on BOTH clients, never in play. The kavotia's and the Igetis's beam is not drawn: "
     "not on a client shooter's own gun, whose fire body that drew it is cancelled, nor on the shooter's hand mirror on a "
@@ -94,7 +95,7 @@ CFG_FLAG(shots_effect_apply_off, "shots_effect_apply_off", "dev", false, "VOTVCO
     "is not cooked).")
 CFG_ENUM(shots_drill, "shots_drill", "dev", "off",
     "off|pistol|crossbow|rpg|shotgun|sticky|not_holder|impact_over|join|forged_key|extra_hits|flare|fireball|kavotia|igetis|doohickey"
-    "|sonic|erie|hosted_forged|plunger|hosted_rate|hosted_hit|hosted_dir|hosted_wall|hosted_noready|hosted_cook|hosted_zerog|hosted_disint|hosted_effect_dir",
+    "|sonic|erie|hosted_forged|stars|stars_join|plunger|hosted_rate|hosted_hit|hosted_dir|hosted_wall|hosted_noready|hosted_cook|hosted_zerog|hosted_disint|hosted_effect_dir",
     "VOTVCOOP_SHOTS_DRILL",
     "Drill, the shot mechanism's arms, on THREE peers (--observer): the host, the client in slot 1 that shoots and the client "
     "in slot 2 that watches. Set on every peer; each reads its role from its slot. The host holds the gamemode's gun rule and "
@@ -115,7 +116,9 @@ CFG_ENUM(shots_drill, "shots_drill", "dev", "off",
     "Erie hold set one hit short of its drag-off, then hit at its holder: the drag-off born on the shooter is dissolved). "
     "The host says DONE PASS once each shot is judged, cued and made by the host; the shooter FAILs at once on a hosted "
     "shot made on its own machine; the watcher passes at the host's DONE on one cue a shot (erie: on the drag-off's mirror "
-    "having stood here; it flies until it lands, then is the game's own plush). hosted_forged reports the hold's drag-off from an empty hand: refused 'gun not held', nothing made. "
+    "having stood here; it flies until it lands, then is the game's own plush). stars is the star spawner aimed at the ground 1.5 m ahead: "
+    "the host sticks the stars where the aim strikes, and the watcher passes on their mirror standing here; stars_join is stars twice with a "
+    "new watcher joined between, which must find the first. hosted_forged reports the hold's drag-off from an empty hand: refused 'gun not held', nothing made. "
     "hosted_rate reports it three times, one more than its bucket holds: the third is refused 'rate'. hosted_dir and hosted_wall forge a kavotia report whose aim is reversed or whose origin lies behind the floor: "
     "refused 'not facing' and 'no sight'. hosted_noready fires the kavotia gun with shots_hosted_ready_off on the shooter: the shot "
     "plays there, nothing is reported, the host judges nothing. hosted_hit fires the "

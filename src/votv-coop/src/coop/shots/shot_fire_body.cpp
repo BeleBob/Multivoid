@@ -49,8 +49,9 @@ namespace SG = ue_wrap::script_gate;
 using ue_wrap::FRotator;
 using ue_wrap::FVector;
 
-// The twelve bodies: the base class's, which the pistol, the shotgun and the minigun run, the crossbow's own, the three
-// launchers' and the seven hosted rows' (the fireball gun's among them). The rpg, the sticky launcher, the fireball gun, the kavotia gun, the Igetis gun
+// The sixteen bodies: the base class's, which the pistol, the shotgun and the minigun run, the crossbow's own, the three
+// launchers' and the eleven hosted rows' (the fireball gun's, the guns', the sonic gun's, the Erie hold's, the star spawner's,
+// the plunger's and the three effect items'). The rpg, the sticky launcher, the fireball gun, the kavotia gun, the Igetis gun
 // and the doohickey each override the base's fire function without calling it; the witch car has no gun, its left mouse button spawns the
 // rocket inline in its input event.
 UE_FACT_FN(kRowFireGun,      "shots", L"prop_funGun_C",          L"fireBulletPrimary", Declared);
@@ -65,6 +66,7 @@ UE_FACT_FN(kRowFireIgetis,   "shots", L"prop_funGun_igetis_C",    L"fireBulletPr
 UE_FACT_FN(kRowFireDoohickey, "shots", L"prop_funGun_doohickey_C", L"fireBulletPrimary", Declared);
 UE_FACT_FN(kRowSonicUse,     "shots", L"prop_sonicGun_C",         L"playerHandUse_LMB", Declared);
 UE_FACT_FN(kRowEvilHit,      "shots", L"prop_erieHold_evil_C",    L"playerHitWith", Declared);
+UE_FACT_FN(kRowStarsUse,     "shots", L"prop_ceilingstarsSpawn_C", L"playerHandUse_LMB", Declared);
 UE_FACT_FN(kRowPlungerThrow, "shots", L"prop_plunger_C",          L"playerHandUse_RMB", Declared);
 // The effect rows' bodies: the left use of the inator the cookinator inherits (prop_inator_C owns it), the zero-g gun and the
 // disintegrator. Each runs on a client as the game made it, and its effect is refused by what the call means (shot_effect.h).
@@ -74,7 +76,7 @@ UE_FACT_FN(kRowDisintegrateUse, "shots", L"prop_arirDisint_C",    L"playerHandUs
 
 constexpr int kTagFire = 0x53484652;  // 'SHFR'
 
-constexpr int kBodies = 15;
+constexpr int kBodies = 16;
 
 // One watched body, every per-body fact in one place (kDefs, below): its function row, the class name the log says, the row
 // it fires for by id (0 where the gun's class names it: the base body is the pistol's, the shotgun's and the minigun's; a
@@ -362,7 +364,7 @@ SG::Verdict OnFirePre(const SG::Call& call) {
     // the game made it and reports nothing: the shot plays locally and is not lost, and no judged copy is made beside it.
     b.ask = b.row->kind == Kind::Hosted && IsClient() && hosted::HostWillJudge() && b.viewRead &&
             (b.row->hosted != HostedMode::Effect || effect::Ready());
-    if (b.ask && b.row->hosted == HostedMode::Cancel) {
+    if (b.ask && (b.row->hosted == HostedMode::Cancel || b.row->hosted == HostedMode::Surface)) {
         if (!hosted::CancelOff()) return CancelHosted(b);
         ++coop::shots::detail::MutCounters().hostedOwnRan;   // the red: the body runs here
     }
@@ -517,7 +519,7 @@ bool RouteShotCall(const SG::Call& c, SG::Verdict& verdict) {
     return true;
 }
 
-// The twelve bodies, one row each: the count is asserted against kBodies, which sizes every per-body array, so a body added
+// The sixteen bodies, one row each: the count is asserted against kBodies, which sizes every per-body array, so a body added
 // here and not there (or the reverse) does not build.
 constexpr BodyDef kDefs[] = {
     {&kRowFireGun,      L"prop_funGun_C",                0, &OnFirePre<0>, &OnFirePost<0>},
@@ -536,6 +538,7 @@ constexpr BodyDef kDefs[] = {
     {&kRowCookUse,      L"prop_inator_C",                0, &OnFirePre<12>, &OnFirePost<12>},
     {&kRowZeroGravityUse, L"prop_zerogun_C",            17, &OnFirePre<13>, &OnFirePost<13>},
     {&kRowDisintegrateUse, L"prop_arirDisint_C",        18, &OnFirePre<14>, &OnFirePost<14>},
+    {&kRowStarsUse,     L"prop_ceilingstarsSpawn_C",    14, &OnFirePre<15>, &OnFirePost<15>},
 };
 static_assert(sizeof(kDefs) / sizeof(kDefs[0]) == kBodies, "every watched body has one row of kDefs");
 

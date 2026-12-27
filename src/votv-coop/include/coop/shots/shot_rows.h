@@ -24,8 +24,9 @@ enum class Kind : uint8_t { Hitscan, Spawn, Launcher, Hosted };
 // body that made none reports nothing), reach (its body runs with its world reach cut: the sonic gun's overlap finds
 // nothing, and the host runs the push), effect (its body runs as the game made it, its sound and its aim; the EFFECT it would have
 // on the world, a component added to what it hits or a cook, is refused on the client by what the call means and made by the
-// host from the report, coop/shots/shot_effect.h). None for every other kind.
-enum class HostedMode : uint8_t { None, Cancel, Dissolve, Reach, Effect };
+// host from the report, coop/shots/shot_effect.h), surface (cancelled as a cancel row's; the host traces the aim and makes the
+// shot actor on the surface it strikes: the star spawner's ceiling stars). None for every other kind.
+enum class HostedMode : uint8_t { None, Cancel, Dissolve, Reach, Effect, Surface };
 
 // What an effect row does to what its trace hits.
 enum class EffectKind : uint8_t { AddComponent, Cook };
@@ -237,6 +238,14 @@ inline constexpr Row kRows[] = {
      .hitsPerShot = 0, .damageCap = 0.f, .speedCmS = 0.f, .entryLifeMs = 500, .maxLifeMs = kHeldLifeMs, .maxFlightMs = 0,
      .shotClass = L"erieDrag_C", .shotClassAlt = nullptr, .blastSrc = 0, .blastModel = BlastModel::None,
      .hosted = HostedMode::Dissolve, .hostFlag = L"followVelocity"},
+    // The star spawner sticks ceiling stars (a save actor, a world actor here) on the surface its holder looks at, unless that
+    // surface is a loose prop's. Its range bounds the host's trace along the report's aim from its origin (the game's own use
+    // reads the player's look trace).
+    {.id = 14, .heldClass = L"prop_ceilingstarsSpawn_C", .seat = false, .kind = Kind::Hosted, .fungunRule = false, .heldIsGun = false,
+     .bulletReload = 0.5f, .burst = 4, .reachCm = 400.f, .rangeCm = 500.f, .coneDeg = 0.f,
+     .hitsPerShot = 0, .damageCap = 0.f, .speedCmS = 0.f, .entryLifeMs = 500, .maxLifeMs = 0, .maxFlightMs = 0,
+     .shotClass = L"ceilingstars_C", .shotClassAlt = nullptr, .blastSrc = 0, .blastModel = BlastModel::None,
+     .hosted = HostedMode::Surface},
     // A thrown plunger: its right use spawns a plungerProjectile_C at the plunger, leaving along the aim at 2500 cm/s (its
     // `vel`), and the plunger is gone from the hand; the projectile flies and, landed, leaves a frozen plunger where it
     // struck. The projectile is the host's, a world actor every peer mirrors; the frozen plunger is the host's prop.

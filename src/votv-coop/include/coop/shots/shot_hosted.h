@@ -9,7 +9,7 @@
 //   - the Erie hold's drag-off (erieDrag_C) and a thrown plunger's projectile (plungerProjectile_C, its `vel` the aim at
 //     the row's speed) are spawned as their item's own spawn writes them and enrolled in the world-actor lane, which
 //     mirrors them to every peer and to a joiner; the plunger the projectile leaves where it lands is the host's prop;
-//   - the sonic gun's blast pushes and damages the host's physics props around the origin as the gun's own left use does.
+//   - the sonic gun's blast pushes and damages the host's physics props around the origin as the gun's own left use does; the star spawner's ceiling stars stick to the surface the aim strikes (a loose prop refuses), a world actor.
 // It runs inside the asker's requester-feedback scope, so a hint or a 2D sound it makes reaches the asker; a refusal of a
 // hosted report plays the deny sound for the asker. The watchers see the shot's flash on the shooter's hand mirror
 // (shot_show.h, as a trace row's). Game thread.
