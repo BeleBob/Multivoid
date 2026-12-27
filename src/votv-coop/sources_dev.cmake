@@ -4,7 +4,6 @@
 # drill. sources.cmake includes this and appends VOTVCOOP_DEV_SOURCES to VOTVCOOP_SOURCES. The drills of the mod's own
 # screens are in sources_dev_ui.cmake, those of custom content in sources_dev_content.cmake, the creatures' in
 # sources_dev_creatures.cmake, the building pieces' in sources_dev_building.cmake.
-
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
     src/coop/dev/delivery_census_probe.cpp
