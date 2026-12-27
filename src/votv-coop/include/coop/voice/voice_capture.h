@@ -36,8 +36,12 @@ struct CaptureConfig {
     float       thresholdDb = -50.0f;    // activation-mode peak threshold
     float       gainDb = 0.0f;           // manual mic gain (-40..+24)
     std::string device;                  // capture device name substring ("" = system default)
-    bool        echoCancellation = true;  // voice.echo_cancellation (nor is a test tone's echo looked for)
+    bool        echoCancellation = true;  // voice.echo_cancellation (a test tone's sine never runs the canceller; a clip with echoReference does)
     std::string echoDevice;              // the output the echo comes from: a device name substring ("" = system default)
+    // dev: the echo drill's speaker signal (coop/dev/echo_drill), interleaved stereo at 48 kHz, one 20 ms frame per frame of the
+    // clip: with testTone and echoCancellation the tick feeds it to the canceller, and the clip takes the microphone's place.
+    // Empty: no echo canceller runs in tone mode.
+    std::vector<float> echoReference;
     bool        noiseSuppression = true;  // voice.noise_suppression (the sine of a test tone is never suppressed)
     bool        testTone = false;        // dev: a sine instead of a mic (no device opened)
     int         toneHz = 440;            // dev: the test tone's frequency
@@ -83,6 +87,10 @@ public:
     const std::vector<TestFrame>& TestRecord() const { return testRecord_; }
     // [dev] Whether the noise model is loaded, in tone mode or with the device open. The starting thread.
     bool SuppressorRunning() const { return suppressor_.Running(); }
+    // [dev] Whether the echo canceller is loaded, in tone mode or with the device open. The starting thread.
+    bool EchoRunning() const { return echo_.Running(); }
+    // [dev] How far the echo was behind the speakers in ms, -1 while none was found. The starting thread.
+    int EchoDelayMs() const { return echo_.DelayMs(); }
 
     // UI surface (any thread; atomics).
     bool  IsTransmitting() const { return transmitting_.load(std::memory_order_relaxed); }

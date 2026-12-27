@@ -113,7 +113,8 @@ default or by a level threshold, with a gain and a rolling-peak limiter
 (`coop/voice/voice_capture`). First the echo canceller takes out what the player's own speakers put into the microphone, the other
 players' voices and the game (`coop/voice/echo_canceller`, an adaptive filter of our own; `coop/voice/speaker_tap` hears the output
 device by WASAPI loopback, which Proton 11 gives as well), by the setting `voice.echo_cancellation`, on by default. It adds 30
-milliseconds, and leaves a voice in headphones as it came `[?]`. Before the gain the noise suppressor takes the room out of the microphone
+milliseconds, and leaves a voice in headphones as it came: `[V]` for made-up rooms (`echo_drill`, red `echo_drill_red=bypass`),
+`[?]` with a real output device and speakers. Before the gain the noise suppressor takes the room out of the microphone
 (`coop/voice/noise_suppressor`: RNNoise, a small recurrent network, and a gate on its voice probability; its weights are embedded in
 the DLL), by the setting `voice.noise_suppression`, on by default. It adds 20 milliseconds, and the level threshold opens only on a frame
 the network takes for a voice, so a key press does not open the microphone: `[V]` for made-up
@@ -332,4 +333,4 @@ frame and told when their world is up; everyone else who joins reads the mute in
 | mute | `coop/moderation/mute`, `coop/moderation/mute_list`, `coop/comms/mute_notice`, `coop/commands/mute_commands` |
 | pings | `coop/comms/ping`, `ui/ping_marks`, `ui/ping_key`, `coop/input/key_token` |
 | text | `coop/text/utf8_codec`, `coop/text/repertoire`, `coop/text/drawn_set` |
-| tests | the `chatdrill` scenario (arms `history`, `seed` and `i18n`, each with a must-fail injection, `circle`, with two `[?]`, `words`, with one `[?]`, and `tabs`, with one `[?]`); the voice lines drill (`coop/dev/voice_lines_drill`, two players, red included); the voice key drill (`coop/dev/voice_key_drill`, two players, a red `[?]`); the ping drill (`coop/dev/ping_drill`, two players, a red per piece) and its frame measure (`coop/dev/ping_perf`) |
+| tests | the `chatdrill` scenario (arms `history`, `seed` and `i18n`, each with a must-fail injection, `circle`, with two `[?]`, `words`, with one `[?]`, and `tabs`, with one `[?]`); the voice lines drill (`coop/dev/voice_lines_drill`, two players, red included); the voice key drill (`coop/dev/voice_key_drill`, two players, a red `[?]`); the ping drill (`coop/dev/ping_drill`, two players, a red per piece) and its frame measure (`coop/dev/ping_perf`); the microphone's noise and echo drills (`coop/dev/noise_drill`, `coop/dev/echo_drill`, one peer each, a red each) |

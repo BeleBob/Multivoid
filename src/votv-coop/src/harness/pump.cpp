@@ -28,6 +28,7 @@
 #include "coop/dev/ping_drill.h"
 #include "coop/dev/voice_key_drill.h"
 #include "coop/dev/noise_drill.h"
+#include "coop/dev/echo_drill.h"
 #include "coop/dev/ping_perf.h"
 #include "coop/dev/perf_probe.h"
 #include "coop/dev/host_tools_drill.h"
@@ -291,6 +292,7 @@ void TickFrameTail() {
     coop::dev::ping_drill::Tick(g_session.load(std::memory_order_acquire));   // [dev] after the marks' own tick (a no-op when off)
     coop::dev::voice_key_drill::Tick(g_session.load(std::memory_order_acquire));   // [dev] a no-op when off
     coop::dev::noise_drill::Tick();   // [dev] the microphone's noise drill, no session needed (a no-op when off)
+    coop::dev::echo_drill::Tick();   // [dev] the microphone's echo drill, no session needed (a no-op when off)
     coop::dev::ping_perf::Tick(g_session.load(std::memory_order_acquire));   // [dev] a no-op when off
     coop::dev::bug_report_drill::TickFrame(g_session.load(std::memory_order_acquire));   // [dev] the names arm, at the menu too
     // The prop key index's watches' names, driven to resolve (the install itself is harness::Start's first
