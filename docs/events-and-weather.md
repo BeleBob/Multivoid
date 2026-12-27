@@ -221,18 +221,18 @@ timeline, and the swing through the engine's own transform math, so the vent sto
 starts the crawl with its own player; its door closes and loses its power, 23 sounds and the burst play, and the
 doors, keypads and vent end as the host's).
 
-The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the
-buildings by the Hole; they are props, and cross as any prop. Any use of the notepad swaps it for a plain notebook and
-sends an Ariral at the door (`arirSlapper_C`, a follower child). A client's use ran on its own copy: the notepad went
-for everyone through the destroy seam, and the Ariral stood on that client alone. A client's use is now asked of the
-host, which runs it on its own copy as it converts a raw patty (`coop/props/prop_act_host`), and the Ariral the host's
-notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_world_enum`). `[V]` on the fork's build of the
-same change: slot 1's use was granted and converted on the host, and the Ariral stood on all three peers; before, on
-slot 1 alone, with the notepad gone everywhere.
-The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor
-allowlist: the host's catch enrols all three, a client's own spawn is refused, and their pose, end and a joiner's place
-cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each
-held three blips, moving, and a joiner after the event had them.
+The lantern prank (day 15, `arirBuster`) leaves two crates and a notepad (`prop_notebook_busterSpawner_C`) at the buildings by the Hole; they are props, and cross as any prop. Any use of the
+notepad swaps it for a plain notebook and sends an Ariral at the door (`arirSlapper_C`, a follower child). A client's use ran on its own copy: the notepad went for everyone through the destroy
+seam, and the Ariral stood on that client alone. A client's use is now asked of the host, which runs it on its own copy as it converts a raw patty (`coop/props/prop_act_host`), and the Ariral the
+host's notepad mints is caught at its spawn and mirrored (`coop/creatures/npc_world_enum`). `[V]` on the fork's build of the same change: slot 1's use was granted and converted on the host, and
+the Ariral stood on all three peers; before, on slot 1 alone, with the notepad gone everywhere. The eventer's salt pile (`saltpile_C`) and jumping alien (`alienJump_C`) are catch outputs, and the
+oil prank's spawners (`oilStainSpawn_C`) a catch source for their stains (`grime_oil_C`), so each crosses on the world-actor lane (`coop/creatures/npc_world_enum`). A client's copy of the alien
+runs none of its begin play, box or throw (`coop/world/spawn_authority`), so its hidden flag is the host's: each run of the host's box, begin play or throw sends a change of it
+(`coop/world/prank_sync`, EventCue 182 a show, 183 a hide, at its place), and a joiner is sent every shown alien at its world-ready; a client's copy there shows, humming, or hides, and a cue that
+comes before its copy is made waits for it. Drill: `coop/dev/prank_drill` (`alien`, `join`, `salt`, `oil`; reds `prank_alien_off`, `prank_alien_row_off`, `prank_join_off`, `prank_catch_off`).
+The prank's three moving radar blips (`fakeRadarWalker_C`, minted by `propSpawner_editor_C`) are on the world-actor allowlist: the host's catch enrols all three, a client's own spawn is refused,
+and their pose, end and a joiner's place cross on the world-actor lane (`coop/world/world_actor_sync`). `[V]` on the fork's build: the host and a client each held three blips, moving, and a
+joiner after the event had them.
 The picnic's two Ariral warp arrows (day 8, `arirShipVanishing_C`) are not world actors either: the picnic is a
 `trigger_spawnProp_C`, which spawns its prop row's class, and an arrow is a saved actor that stands where it is put and
 fades for whoever comes near. It ran on the host alone, so a client saw only arrows its save already held, and kept them

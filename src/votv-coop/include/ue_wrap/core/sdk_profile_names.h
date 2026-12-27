@@ -195,6 +195,9 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"erieRise_C",
     L"fire_white_C",
     L"cookier_C",                  // the Cookier, placed in the map: the host's, enrolled for its walk (coop/world/cookier_sync)
+    L"alienJump_C",                // the eventer's jumping alien prank; its show rides coop/world/prank_sync
+    L"saltpile_C",                 // the salt event's pile, its heart a prop
+    L"grime_oil_C",                // the oil prank's stains, minted by its spawners (oilStainSpawn_C)
 };
 inline constexpr size_t kWorldActorAllowlistSize =
     sizeof(kWorldActorAllowlist) / sizeof(kWorldActorAllowlist[0]);

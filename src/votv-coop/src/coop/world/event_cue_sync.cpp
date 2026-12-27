@@ -26,6 +26,7 @@
 #include "coop/world/vent_crawler_sync.h"
 #include "coop/world/wanderer_sync.h"
 #include "coop/world/fridge_knock_sync.h"
+#include "coop/world/prank_sync.h"
 #include "coop/world/flesh_rain_sync.h"
 #include "coop/world/screen_visit_sync.h"
 #include "coop/world/alien_dropper_sync.h"
@@ -298,6 +299,7 @@ void OnReliable(const coop::net::EventCuePayload& payload) {
     if (coop::sirenpost_sync::OnCue(payload)) return;  // the siren post in one place for every player
     if (coop::wanderer_sync::OnCue(payload)) return;  // the Anomalous wanderers' places
     if (coop::fridge_knock_sync::OnCue(payload)) return;  // the basement fridge's knocks
+    if (coop::prank_sync::OnCue(payload)) return;  // the jumping alien shows or hides
     if (coop::flesh_rain_sync::OnCue(payload)) return;  // the host's flesh rain
     if (coop::screen_visit_sync::OnCue(payload)) return;  // the main desk's TARDIS and toilet Duende
     if (coop::alien_dropper_sync::OnCue(payload)) return;  // the horde's saucer
