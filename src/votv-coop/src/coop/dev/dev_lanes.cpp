@@ -76,6 +76,7 @@
 #include "coop/dev/camera_state_drill.h"  // [dev] a security camera's two bits are the host's: the camera drill's acceptance arms
 #include "coop/dev/doll_sync_drill.h"  // [dev] a bunny doll is the host's on every peer
 #include "coop/dev/rdrone_sync_drill.h"  // [dev] a remote drone is the host's
+#include "coop/dev/camera_sync_drill.h"  // [dev] a security camera's watched light, aim and name are the host's
 #include "coop/dev/sat_box_drill.h"  // [dev] another player at a SAT console leaves this terminal alone
 #include "coop/dev/sat_console_drill.h"  // [dev] a client's SAT console commands run on the host
 #include "coop/dev/sat_print_drill.h"  // [dev] what a SAT console prints is read by everyone at it
@@ -526,6 +527,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::camera_state_drill::Tick(&session);  // [dev] the camera state arms (a latched string compare when off)
     coop::dev::doll_sync_drill::Tick(&session);  // [dev] the doll sync drill (a latched enum read when off)
     coop::dev::rdrone_sync_drill::Tick(&session);  // [dev] the drone sync arms (a latched string compare when off)
+    coop::dev::camera_sync_drill::Tick(&session);  // [dev] the camera sync arms (a latched string compare when off)
     coop::dev::sat_print_drill::Tick(&session);  // [dev] the SAT print drill (a string compare when off)
     coop::dev::sat_box_drill::Tick(&session);  // [dev] the SAT box drill (a latched read when off)
     coop::dev::sat_console_drill::Tick(&session);  // [dev] the SAT console drill (two short string compares when off)

@@ -43,6 +43,10 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::MediaDeviceState:
     case ReliableKind::PropActState:   // the host's, and one kind a client reports: its authored prop's health (prop_act_state::OnReport)
     case ReliableKind::PlantEdit:
+    case ReliableKind::CameraWatchAsk:  // a client's watched camera, reported to the host
+    case ReliableKind::CameraAimAsk:    // a client's camera turn, asked of the host
+    case ReliableKind::CameraNameAsk:   // a client's camera rename, asked of the host
+    case ReliableKind::TvCameraAsk:     // a client's TV camera pick, asked of the host
     case ReliableKind::HandRecord:
     case ReliableKind::RoombaIntent:
     case ReliableKind::FileWant:      // a client asks for a file the host announced
@@ -340,6 +344,10 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::LakeGlowState: // the host's lake glow
     case ReliableKind::Ping:          // the host's mark for everybody: a client's copy is a forged ping
     case ReliableKind::CraftRecipe:
+    case ReliableKind::CameraWatchState:
+    case ReliableKind::CameraAimState:
+    case ReliableKind::CameraNameState:
+    case ReliableKind::TvCameraState:
     case ReliableKind::CrematorFuel:
     case ReliableKind::RdroneState:
     case ReliableKind::CoverState:

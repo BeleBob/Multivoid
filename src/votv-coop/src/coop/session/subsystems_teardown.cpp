@@ -209,6 +209,10 @@
 #include "coop/interactables/car_charger_sync.h"
 #include "coop/world/weather_sync.h"
 #include "coop/world/easter_sync.h"  // the Easter event, the host's
+#include "coop/creatures/kerfur_camera.h"   // a client's Omega camera on its laptop list
+#include "coop/interactables/camera_watch_sync.h"
+#include "coop/interactables/camera_aim_sync.h"
+#include "coop/interactables/camera_screen_sync.h"
 #include "coop/world/fridge_knock_sync.h"  // the basement fridge's knocks are the host's
 #include "coop/world/prank_sync.h"         // the jumping alien
 #include "coop/world/halloween_sync.h"  // the Halloween mode's pumpkins, the host's
@@ -439,6 +443,9 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::content_policy::host_list::OnDisconnect();  // the joiners owed the end of the list
     coop::save_notice::OnDisconnect();  // drop the save count and the once-said latch
     coop::easter_sync::OnDisconnect();
+    coop::camera_watch_sync::OnDisconnect();
+    coop::camera_aim_sync::OnDisconnect();
+    coop::camera_screen_sync::OnDisconnect();
     coop::fridge_knock_sync::OnDisconnect();
     coop::prank_sync::OnDisconnect();
     coop::halloween_sync::OnDisconnect();

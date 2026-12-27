@@ -136,6 +136,9 @@
 #include "coop/props/prop_act_state.h"  // every prop of the state families (a chest, a hive)
 #include "coop/props/rdrone_sync.h"  // every remote drone's switch and energy
 #include "coop/props/roomba_sync.h"  // every robot cleaner's switch
+#include "coop/interactables/camera_screen_sync.h"  // every camera renamed, every TV set
+#include "coop/interactables/camera_aim_sync.h"  // every camera turned
+#include "coop/interactables/camera_watch_sync.h"  // every watched camera
 #include "coop/world/ground_hose_sync.h"
 #include "coop/interactables/grime_decal_drain.h"
 #include "coop/world/bury/bury_host.h"  // the host's mounds
@@ -299,6 +302,12 @@ void ConnectReplayForSlot(int slot) {
     coop::ufo_sync::SendJoinSnapshotForSlot(slot);
     // Every robot cleaner's switch; one that runs is followed through the drive stream.
     coop::roomba_sync::SendJoinSnapshotForSlot(slot);
+    // Every camera some player watches.
+    coop::camera_watch_sync::SendJoinSnapshotForSlot(slot);
+    // Every camera turned this session, as it points.
+    coop::camera_aim_sync::SendJoinSnapshotForSlot(slot);
+    // Every camera renamed and every TV set to a camera this session.
+    coop::camera_screen_sync::SendJoinSnapshotForSlot(slot);
     // Every cremator's fuel, valve and nozzle.
     coop::cremator_fuel::SendJoinSnapshotForSlot(slot);
     // Every treasure chest's and bee box's state, as a snapshot.

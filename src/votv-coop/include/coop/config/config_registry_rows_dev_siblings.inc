@@ -409,3 +409,5 @@
 #include "coop/config/config_registry_rows_dev_agrav.inc"
 // The arir gun drill and its red arm: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_arir_gun.inc"
+// The camera sync drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_camera_sync.inc"
