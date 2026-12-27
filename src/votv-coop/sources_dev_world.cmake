@@ -1,0 +1,10 @@
+# votv-coop/sources_dev_world.cmake -- the world and session drills (src/coop/dev/): alerts, join pose, the horde's saucer,
+# the hill roller and the story triggers. One per line; split from sources_dev.cmake at its 800-line cap; it includes this.
+
+list(APPEND VOTVCOOP_DEV_SOURCES
+    src/coop/dev/alert_drill.cpp
+    src/coop/dev/join_pose_drill.cpp
+    src/coop/dev/dropper_drill.cpp
+    src/coop/dev/story_trigger_drill.cpp
+    src/coop/dev/hill_roller_drill.cpp
+)

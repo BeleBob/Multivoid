@@ -1,4 +1,4 @@
-# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped, siblings: sources_dev_ui/content/creatures/building.cmake.
+# votv-coop/sources_dev.cmake -- developer drills and probes (src/coop/dev/), one per line; 800-line capped, siblings: sources_dev_ui/content/creatures/building/world.cmake.
 set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/force_overdestroy_test.cpp
     src/coop/dev/delivery_census_probe.cpp
@@ -329,7 +329,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/log_drill.cpp
     src/coop/dev/server_upgrade_drill.cpp
     src/coop/dev/server_drill.cpp
-    src/coop/dev/alert_drill.cpp
     src/coop/dev/camera_drill.cpp
     src/coop/dev/sleepingbag_drill.cpp
     src/coop/dev/notebook_drill.cpp
@@ -487,7 +486,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/chamber_drill.cpp
     src/coop/dev/fake_trigger_drill.cpp
     src/coop/dev/flesh_rain_drill.cpp
-    src/coop/dev/join_pose_drill.cpp
     src/coop/dev/cookier_drill.cpp
     src/coop/dev/open_container_drill.cpp
     src/coop/dev/possessor_drill.cpp
@@ -498,7 +496,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/velocity_stick_drill.cpp
     src/coop/dev/pried_drill_fixture.cpp
     src/coop/dev/pry_drill.cpp
-    src/coop/dev/dropper_drill.cpp
     src/coop/dev/recycled_slot_drill.cpp
     src/coop/dev/rehost_rejoin.cpp
     src/coop/dev/join_abort_drill.cpp
@@ -655,7 +652,6 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/bulk_record_drill.cpp
     src/coop/dev/bulk_record_drill_put.cpp
     src/coop/dev/drive_deny_drill.cpp
-    src/coop/dev/story_trigger_drill.cpp
     src/coop/dev/a1_drill.cpp
     src/coop/dev/lobby_facts_drill.cpp
     src/coop/dev/dingus_drill.cpp
@@ -795,10 +791,10 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/pd_measure.cpp
     src/coop/dev/super_physgun_drill.cpp
     src/coop/dev/add_component_probe.cpp
-    src/coop/dev/hill_roller_drill.cpp
 )
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_ui.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_content.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_creatures.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_world.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/sources_dev_building.cmake)  # then per-developer gitignored local sources (OPTIONAL, absent = no-op)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../ignore_folder/local_dev/local/sources.local.cmake OPTIONAL)
