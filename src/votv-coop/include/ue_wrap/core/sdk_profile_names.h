@@ -157,6 +157,7 @@ inline constexpr size_t kNpcAllowlistSize = sizeof(kNpcAllowlist) / sizeof(kNpcA
 inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufoDropper_body_C",          // ufoDropper delivery saucer body (the gray "drop pod")
     L"ufoDropper_car_C",           // ufoDropper car variant
+    L"ufoDropper_tank_C",          // ufoDropper tank variant (the graystank event's saucer)
     L"rozitBorg_C",                // Rozital mothership (borgRozital event)
     L"jellyfish_C",                // space jellyfish
     L"morningUfo_C",               // morningGay event UFO
@@ -165,6 +166,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufo_pillfo_C",               // the pill,
     L"ufo_joel_C",                 // and Joel over the radio tower
     L"superEgger_C",               // super egger
+    L"firetank_C",                 // the graystank tank saucer's crate mints it: a plain APawn, a transform-only mirror
     L"fakeRadarWalker_C",          // the lantern prank's radar blips (three a prank), minted by propSpawner_editor_C
     L"ufoAlienDropper_C",          // the Halloween horde's saucer, minted by its alien summoner (coop/world/alien_dropper_sync)
     L"HoelUfo_C",                  // the super fog's "Thunder Wisp", minted by superFog_C

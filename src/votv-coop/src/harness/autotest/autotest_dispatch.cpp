@@ -25,6 +25,7 @@
 #include "coop/dev/hill_roller_drill.h"
 #include "coop/dev/story_trigger_drill.h"
 #include "coop/dev/npc_rest_drill.h"
+#include "coop/dev/graystank_drill.h"
 #include "coop/dev/roll_drill.h"
 #include "coop/dev/rows_drill.h"
 #include "coop/dev/access_drill.h"
@@ -339,6 +340,8 @@ void SpawnEnvGatedTests(coop::net::Role role) {
     SpawnIfEnum(coop::config_registry::rows::story_trigger_drill, "story trigger drill", &coop::dev::story_trigger_drill::Thread, role);
     // A creature standing still, and its one step, on the pose stream.
     SpawnIfRow(coop::config_registry::rows::npc_rest_drill, "resting creature drill", &coop::dev::npc_rest_drill::Thread, role);
+    // The graystank event's tank saucer and firetank, born on the host and followed on a client.
+    SpawnIfRow(coop::config_registry::rows::graystank_drill, "graystank drill", &coop::dev::graystank_drill::Thread, role);
     // The a1 drill: the main effects of the script gate's loop naming, the fog's noise, the skin lines' switches and the
     // refused trip to a sub-level.
     SpawnIfEnum(coop::config_registry::rows::a1_drill, "a1 drill", &coop::dev::a1_drill::Thread, role);

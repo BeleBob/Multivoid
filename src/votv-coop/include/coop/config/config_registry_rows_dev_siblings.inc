@@ -370,3 +370,5 @@
 #include "coop/config/config_registry_rows_dev_photo.inc"
 // The arir crate's press sparks red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_prop_act_crate.inc"
+// The graystank drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_graystank.inc"
