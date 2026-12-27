@@ -304,7 +304,7 @@ a chamber and a gun of its own beside the host's. A client's run keeps its show 
 (`event_box_authority`; drill `chamber_drill`, red `chamber_refuse_off`). `[V]`
 
 The sixth week's flyovers, the peeping UFO (`morningUfo_C`), the Rozital mothership (`rozitBorg_C`) and the drop
-saucers (`ufoDropper_body_C`, `ufoDropper_car_C`), are spawned by the dispatcher on the host alone, and reached no
+saucers (`ufoDropper_body_C`, `ufoDropper_car_C`, `ufoDropper_tank_C`), are spawned by the dispatcher on the host alone, and reached no
 client. They are now among its mirrored outputs, and `coop/world/flyover_sync` carries what the actor pose does not.
 The mothership's copy runs its own tick, which flies its ships, and takes the host's `alpha` every 2 s (`EventCue` 115).
 The UFO's box is refused on a client, and the host sends its show (113); the UFO's look at player 0 is served the
@@ -313,7 +313,7 @@ at the host's deploy (114) it shows and plays its timeline, which lowers it and 
 car or body it drops is the host's. A client ends a saucer it loaded from its save where the host's copy stands or the
 host has none (116: the host's saucers, sent to a joiner at its world-ready, then an end marker). `[V]` on the fork's build of the same change: before, slot 1 had none of the four;
 with the lane off, its mothership stood at alpha 0 and its saucers never showed; after, its mothership tracked the host's
-alpha, its UFO showed and flew, its saucers showed and blinked its lights, and the host's car reached it.
+alpha, its UFO showed and flew, its saucers showed and blinked its lights, and the host's car reached it. The graystank event's tank saucer (`ufoDropper_tank_C`) deploys the same way, and the crate it drops opens on the host and mints `firetank_C` onto the world-actor lane at the host's place; the falling crate itself stays the host's alone (`coop/dev/graystank_drill`, red `graystank_off`; its rig proof is owed `[?]`).
 
 The Cookier (`cookier_C`, the eventer's `cookier` row) stands placed in the map and walks a path once, dropping
 cookies. The game hides the whole actor and never shows it, so nobody sees it walk, in single player either. The eventer runs
@@ -487,7 +487,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |
 | the warning obelisk's fall | the host | its begin play sent; a client's own copy falls and lands, its push off and its prop births ended |
 | a story box whose walk-in makes shared props | the host | the host's box sees a client's puppet; a client's own copy of a listed box refused |
-| the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent |
+| the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent; the tank saucer's deploy and the firetank its crate mints too |
 | the ambient UFOs | the host | its timers refused on a client; its UFOs on the world-actor mirror with the host's rolled path; the Midas run relayed |
 | the stolen radio tower | the host | its ticker refused on a client; the hidden state on the radio tower's fuse tower row |
 | the pyramid's brain | the host | its four bodies refused on a client at the script gate; the gather relayed |
@@ -566,7 +566,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the alarm, emails, the task | `coop/world/alarm_sync`, `coop/world/email_sync`, `coop/world/daily_task_sync`, `ue_wrap/world/email` |
 | the basement flood | `coop/world/flood_sync`; `coop/dev/flood_drill` |
 | the garage Soltomia | `coop/world/soltomia_sync` |
-| the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum` |
+| the sixth week's flyovers | `coop/world/flyover_sync`, `coop/creatures/npc_world_enum`; `coop/dev/graystank_drill` |
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
