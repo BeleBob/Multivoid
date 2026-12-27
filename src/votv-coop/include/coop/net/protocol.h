@@ -1939,6 +1939,13 @@ enum class ReliableKind : uint16_t {
     // (coop/world/world_speed_sync). Host authored: a client's copy is refused at the host's receive edge; never relayed;
     // not pre-world. Late join: sent at the joiner's world-ready while the clock's speed stands. WorldSpeedPayload.
     WorldSpeed = 647,
+    // HOST->ALL: a remote drone's switch and energy (coop/props/rdrone_sync), when its switch changes or its energy
+    // crosses a 5% step; to a joiner, every drone; to one asker, a refused switch's state. The host flies the drone and
+    // its pose rides the drive stream. Never relayed; not pre-world. RdroneStatePayload.
+    RdroneState = 648,
+    // CLIENT->HOST: this client's flight of a drone from its laptop (op 1, the sliders' summed moves) or its press of
+    // the drone's switch (op 2, judged by reach). The host runs it on its own copy. Never relayed. RdroneAskPayload.
+    RdroneAsk = 649,
     // HOST->ALL: the shared photo album (coop/photo/album_sync): the numbering step every peer's own photographs follow, and
     // the numbers of the pictures a player deleted. The pictures themselves cross on the bulk transfer's Album type. Not
     // relayed; not pre-world. Late join: the step, and what changed since the joiner's save was cut. BlobChunkPayload:
@@ -2715,6 +2722,7 @@ enum class PropSyncReason : uint8_t {
     DevDrill = 1,
     SwingerParent = 2,   // unused until the swinger-parent feeder
     BodyPush = 3,        // the client's own player walked into the prop and set it moving (coop/props/body_push)
+    Ride = 4,            // the client's own player rides the prop: a sled, a seat or a swing seat (coop/props/rdrone_sync)
 };
 
 // A client's request to be a prop's syncer (PropSyncClaim): the prop by its key when it has one and by its host eid,
@@ -3016,6 +3024,24 @@ struct CrematorFuelPayload {
 };
 static_assert(sizeof(CrematorFuelPayload) == 40, "CrematorFuelPayload must be 40 bytes");
 static_assert(sizeof(CrematorFuelPayload) <= 256 - 20 - 8, "CrematorFuelPayload must fit in one reliable datagram");
+
+// A remote drone's state (RdroneState): its element id, its `energy` and whether it is on.
+struct RdroneStatePayload {
+    uint32_t eid;
+    float    energy;  // 0..100
+    uint8_t  active;  // 1 on
+    uint8_t  pad[3];  // zero
+};
+static_assert(sizeof(RdroneStatePayload) == 12, "RdroneStatePayload must be 12 bytes");
+
+// A client's act on a remote drone (RdroneAsk): op 1 flies it by the summed slider moves, op 2 presses its switch.
+struct RdroneAskPayload {
+    uint32_t eid;
+    float    forward, rot, up;  // op 1: the sums of `move`'s arguments since the last ask; op 2: zero
+    uint8_t  op;
+    uint8_t  pad[3];            // zero
+};
+static_assert(sizeof(RdroneAskPayload) == 20, "RdroneAskPayload must be 20 bytes");
 
 // FloodState / FloodIntent. A burst pipe (burstWaterPipe_C) or a flood volume (waterVolume_basementFlooder_C), both placed in
 // the level, is named by its object name. op 0 a pipe's state (`damaged`), op 1 a volume's level (getLevel's units), op 2

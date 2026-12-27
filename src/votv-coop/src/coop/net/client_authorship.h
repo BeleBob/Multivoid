@@ -209,6 +209,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::VelocityStickAsk:
     case ReliableKind::ChildPropHitAsk:
     case ReliableKind::PumpkinTakeAsk:
+    case ReliableKind::RdroneAsk:      // a client's flight of a remote drone or its press of its switch
     case ReliableKind::EasterAsk:
     case ReliableKind::ChipScrapAsk:
     case ReliableKind::OvenProgressState:
@@ -313,6 +314,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::FoodState:
     case ReliableKind::PlantState:
     case ReliableKind::RoombaState:
+    case ReliableKind::RdroneState:  // the host's remote drone: its switch and its energy
     case ReliableKind::PictureId:     // the host's picture table: no client authors a row
     case ReliableKind::FileDeny:      // the host's refusal of a Want: no client authors one
     case ReliableKind::ContentListEnd: // the host has announced every file it offers: no client authors it

@@ -218,6 +218,7 @@
 #include "coop/dev/bulk_drill.h"  // [dev] the bulk transfer's rules, each judged at its event
 #include "coop/dev/dropper_drill.h"  // [dev] the horde's saucer helps every player
 #include "coop/dev/falling_body_drill.h"  // [dev] the body saucer's falling body on every player
+#include "coop/dev/seat_sync_drill.h"  // [dev] a seat its player sits on is that player's to sync
 #include "coop/dev/rozital_hole_drill.h"  // [dev] the rozital hole's controller and its opening reach the client
 #include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/alien_prank_drill.h"  // [dev] the hillRoller and alienJump prank spawners on every peer
@@ -456,6 +457,7 @@ void EndSession() {
     coop::dev::jointed_damage_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::dropper_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::falling_body_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::seat_sync_drill::OnDisconnect();  // [dev] back to the first step, the seat and sit box forgotten
     coop::dev::rozital_hole_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::dreambase_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::alien_prank_drill::OnDisconnect();  // [dev] back to the first step

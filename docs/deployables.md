@@ -150,3 +150,9 @@ built reach a joiner only through the save.
 | the props a tie claims for the driven-prop channel | `coop/items/hook_prop_claim` |
 | an anchored hook taken back with the use key | `coop/items/hook_retrieve` |
 | the garden hose lane | `coop/world/ground_hose_sync`; the hose, its faucet and sprinkler `ue_wrap/actors/ground_hose` |
+
+A swivel seat or a swing seat a player sits on, and the prop a player paddles from, is that player's to sync while it
+sits (`coop/props/rdrone_sync`, a `Ride` claim through `coop/props/prop_syncer` as the sled's): the seat's turn, the
+swing's push and the paddle's stroke were that player's forces on its copy the host's pose then overwrote. `[?]` Built to
+that design; the drill `coop/dev/seat_sync_drill` (row `seat_sync_drill`, red `seat_claim_off`) stages a `prop_seat_C`
+beside slot 1 and has its sitter's claim granted by the host.
