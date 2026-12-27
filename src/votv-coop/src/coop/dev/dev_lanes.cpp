@@ -250,6 +250,7 @@
 #include "coop/dev/join_pose_drill.h"  // [dev] a joiner is seen while the host streams births
 #include "coop/dev/look_drill.h"  // [dev] a Gray and a scout ball look and sound on a client
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
+#include "coop/dev/salt_drill.h"  // [dev] the salt event's piles and dropped heart on every peer
 #include "coop/dev/possessor_drill.h"  // [dev] a client's kerfus possessor digs and possesses nothing
 #include "coop/dev/screen_visit_drill.h"  // [dev] the main desk's visitors on every machine
 #include "coop/dev/child_prop_drill.h"  // [dev] a bunkhouse door breaks on every machine
@@ -421,6 +422,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::join_pose_drill::Tick(&session);  // [dev] the join pose drill (a latched read when off)
     coop::dev::look_drill::Tick(&session);  // [dev] the look drill (a latched read when off)
     coop::dev::wisp_zap_drill::Tick(&session);  // [dev] the wisp zap drill (a single read when off)
+    coop::dev::salt_drill::Tick(&session);  // [dev] the salt drill (a latched enum read when off)
     coop::dev::possessor_drill::Tick(&session);  // [dev] the possessor drill (a single read when off)
     coop::dev::screen_visit_drill::Tick(&session);  // [dev] the visitors drill (a latched read when off)
     coop::dev::child_prop_drill::Tick(&session);  // [dev] the bunkhouse door drill (a latched read when off)

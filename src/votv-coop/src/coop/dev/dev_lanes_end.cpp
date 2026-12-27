@@ -196,6 +196,7 @@
 #include "coop/dev/join_pose_drill.h"  // [dev] a joiner is seen while the host streams births
 #include "coop/dev/look_drill.h"  // [dev] a Gray and a scout ball look and sound on a client
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
+#include "coop/dev/salt_drill.h"  // [dev] the salt event's piles and dropped heart on every peer
 #include "coop/dev/possessor_drill.h"  // [dev] a client's kerfus possessor digs and possesses nothing
 #include "coop/dev/screen_visit_drill.h"  // [dev] the main desk's visitors on every machine
 #include "coop/dev/child_prop_drill.h"  // [dev] a bunkhouse door breaks on every machine
@@ -421,6 +422,7 @@ void EndSession() {
     coop::dev::join_pose_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::look_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::wisp_zap_drill::OnDisconnect();  // [dev] back to the first step
+    coop::dev::salt_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::possessor_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::screen_visit_drill::OnDisconnect();  // [dev] back to the first step
     coop::dev::child_prop_drill::OnDisconnect();  // [dev] back to the first step
