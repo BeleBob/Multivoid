@@ -454,6 +454,8 @@ bool HandlePropDriveEvent(net::Session& session,
         net::CrankCuePayload p{};
         std::memcpy(&p, msg.payload, sizeof(p));
         ::coop::flame_sync::OnCrank(msg.senderPeerSlot, p);
+        break;
+    }
     case net::ReliableKind::AgravState: {
         // HOST->ALL (coop/world/agrav_sync). Exact length, a count within the rows.
         net::AgravStatePayload p{};
