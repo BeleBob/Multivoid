@@ -58,6 +58,7 @@
 #include "coop/interactables/turbine_sync.h"
 #include "coop/world/arir_tower_ship_sync.h"
 #include "coop/world/flood_sync.h"
+#include "coop/world/hexpillar_sync.h"
 #include "coop/world/soltomia_sync.h"
 #include "coop/world/host_event_presence.h"
 #include "coop/world/flyover_sync.h"
@@ -196,6 +197,7 @@ void ConnectReplayForSlot(int slot) {
     coop::woodchipper_chip_sync::SendJoin(slot);  // and each one that is chipping: the cue is an edge, the state above carries none
     coop::flood_sync::SendJoin(slot);                            // and the basement's pipes and flood
     coop::generator_sync::SendJoin(slot);                        // and every portable generator
+    coop::hexpillar_sync::SendJoin(slot);                        // and every basalt pillar's rise
     coop::soltomia_sync::SendJoin(slot);                         // and the garage Soltomia, read as it stands
     coop::host_event_presence::SendJoin(slot);                   // and a host-only event, while one runs
     coop::arir_tower_ship_sync::SendJoin(slot);                  // and the tower's Ariral ship, while it is up

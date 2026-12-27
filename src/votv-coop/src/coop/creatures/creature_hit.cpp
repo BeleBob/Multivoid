@@ -33,6 +33,8 @@ bool IsLaser(void* actor) {
 
 bool IsDelivered(void* actor) {
     if (ue_wrap::ambient_creature::IsWalker(actor)) return true;  // a prop, not an Npc, and its copy's timers are off
+    // The Killer Birch, a world-actor mirror on a client whose tick is parked (coop/creatures/birch_sync).
+    if (actor && R::ClassNameOf(actor) == L"birch_C") return true;
     // The Thunder Wisp's zap, which its mirror on a client never makes (its tick is parked there).
     if (actor && R::ClassNameOf(actor) == L"hoelUfoAttack_C") return true;
     // A laser, the angry bunny's or a dodecahedron's: its begin play, where it shoots, is refused on a client

@@ -54,6 +54,11 @@
 #include "coop/creatures/wisp_attack_sync.h"  // Killer Wisp coop: the host's pick, close and relay
 #include "coop/creatures/wisp_grab_hold.h"  // Killer Wisp: grab-window body placement (per-slot/full teardown)
 #include "coop/creatures/wisp_tear_mirror.h"  // Killer Wisp coop: victim kill + tear mirror
+#include "coop/world/anomaly_ask.h"  // a client's Anomalous ask: the rate windows and the session
+#include "coop/world/hexpillar_sync.h"  // the basalt pillars: the host's rows, the joiner's queue
+#include "coop/creatures/nisse_sync.h"  // the Nisse: the tree's wake watch
+#include "coop/creatures/wolfgang_sync.h"  // Wolfgang: the cave spawner watch and the births
+#include "coop/creatures/birch_sync.h"  // the Killer Birch: the kill step watches and the sweep
 #include "coop/items/player_inventory_sync.h"  // per-player inventory (host file scaffold)
 #include "coop/player/stat_orders.h"  // an admin's orders to a player's stats: the kept session, the tokens answered Left
 #include "coop/voice/voice_chat.h"
@@ -331,6 +336,11 @@ DisconnectStats DisconnectAll(DisconnectEdge edge) {
     coop::orb_authority::OnDisconnect(edge);  // the encounters the host was judging; on LastPeerLeft it keeps them
     coop::ufo_sync::OnDisconnect();  // the paths sent and pending
     coop::puppet_identity::OnDisconnect();  // the resolved classes and stubs, the grunt window
+    coop::anomaly_ask::OnDisconnect();
+    coop::hexpillar_sync::OnDisconnect();
+    coop::nisse_sync::OnDisconnect();
+    coop::wolfgang_sync::OnDisconnect();
+    coop::birch_sync::OnDisconnect();
     coop::chip_scrap_sync::OnDisconnect();
     coop::erie_sync::OnDisconnect();
     coop::roach_sync::OnDisconnect();  // drop snapshot assembly + tracked set + baselines

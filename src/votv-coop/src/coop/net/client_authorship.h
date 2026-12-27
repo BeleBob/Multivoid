@@ -206,6 +206,7 @@ constexpr ClientAuthorship AuthorshipOf(ReliableKind k) {
     case ReliableKind::AtvPartIntent:
     case ReliableKind::AtvSpawnAsk:
     case ReliableKind::PryAsk:
+    case ReliableKind::AnomalyAsk:
     case ReliableKind::VelocityStickAsk:
     case ReliableKind::ChildPropHitAsk:
     case ReliableKind::PumpkinTakeAsk:

@@ -38,6 +38,7 @@
 #include "coop/props/container_break.h"
 #include "coop/world/ground_hose_sync.h"
 #include "coop/world/spill_sync.h"
+#include "coop/world/anomaly_ask.h"
 #include "coop/props/craft_sync.h"
 #include "coop/props/chip_scrap_sync.h"
 #include "coop/world/spawner_roll_intent.h"
@@ -576,6 +577,18 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         coop::prop_pry_host::OnAsk(session, p, static_cast<uint8_t>(msg.senderPeerSlot));
+        break;
+    }
+    case net::ReliableKind::AnomalyAsk: {
+        // CLIENT->HOST. The op, the place and the sender's reach are the lane's to judge (coop::anomaly_ask).
+        if (session.role() != net::Role::Host || msg.senderPeerSlot < 1 || msg.senderPeerSlot >= net::kMaxPeers ||
+            msg.payloadLen != sizeof(net::AnomalyAskPayload)) {
+            UE_LOGW("event_feed: a malformed or misdirected AnomalyAsk from slot %d -- dropping", msg.senderPeerSlot);
+            break;
+        }
+        net::AnomalyAskPayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::anomaly_ask::OnAsk(session, static_cast<uint8_t>(msg.senderPeerSlot), p);
         break;
     }
     case net::ReliableKind::DoorDentState: {

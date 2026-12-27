@@ -112,6 +112,8 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/story_trigger_sync.cpp
     src/coop/world/alien_prank_sync.cpp
     src/coop/world/fridge_knock_sync.cpp
+    src/coop/world/anomaly_ask.cpp
+    src/coop/world/hexpillar_sync.cpp
     src/coop/world/bury/bury_choke.cpp
     src/coop/world/bury/bury_client.cpp
     src/coop/world/bury/bury_host.cpp

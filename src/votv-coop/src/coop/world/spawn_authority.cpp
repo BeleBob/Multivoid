@@ -112,6 +112,7 @@ UE_FACT_FN(kRowUfoBooGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_boo",
 UE_FACT_FN(kRowUfoPillGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_pill", Declared);
 UE_FACT_FN(kRowUfoJoelGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_joel", Declared);
 UE_FACT_FN(kRowUfoMidasGamemode, "spawn_authority", L"mainGamemode_C", L"ufo_midas", Declared);
+UE_FACT_FN(kRowReceiveTickBirchSpawner, "spawn_authority", L"birchSpawner_C", L"ReceiveTick", Declared);
 // The gamemode's lake glow roll: on a full-moon night from day 7 a 25% roll turns the glow on, outside those hours off.
 // A client rolled its own glow; the host's crosses on the lake glow lane (coop/interactables/interactable_sync). The
 // roll re-arms its own timer, so a refused client roll is never asked again.
@@ -281,6 +282,9 @@ constexpr Row kRows[] = {
     {&kRowUfoPillGamemode,                "gamemode.ufo_pill"},
     {&kRowUfoJoelGamemode,                "gamemode.ufo_joel"},
     {&kRowUfoMidasGamemode,               "gamemode.ufo_midas"},
+    // The Killer Birch: its spawner mints the birch in its tick when its player is in its area; the host's spawner
+    // reads every player's body, and its birch crosses (coop/creatures/birch_sync).
+    {&kRowReceiveTickBirchSpawner,        "birchSpawner.ReceiveTick"},
     {&kRowLakeGlowGamemode,               "gamemode.ticker_lakemonsert"},
     // The Body and the Mushroom Duende: two more timers of the gamemode, each rolling a random map point, minting there
     // and re-arming itself. The host's cross by the spawn catch.
