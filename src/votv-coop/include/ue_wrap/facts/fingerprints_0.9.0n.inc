@@ -101,6 +101,7 @@ inline constexpr RefFn kRefFns[] = {
     {L"analogdscreentest_c", L"updpanels", L"analogdscreentest_c.updpanels", 0x6a2d5d90ab51fa2dull, 0x73ff011ee1b23354ull},
     {L"analogdscreentest_c", L"writetocoordlog_2", L"analogdscreentest_c.writetocoordlog_2", 0x8bae14149c3955a1ull, 0xacac12c5c54cbd78ull},
     {L"antibreather_c", L"executeubergraph_antibreather", L"antibreather_c.executeubergraph_antibreather", 0xd3c93c9d2749b427ull, 0x17250fcd16c5ebbeull},
+    {L"arirshipappear_c", L"runtrigger", L"arirshipappear_c.runtrigger", 0xce1a7ca786fd2555ull, 0xd3bce5807f4c4037ull},
     {L"arirship_tower_c", L"appear", L"arirship_tower_c.appear", 0xedaeaffd1a5772c9ull, 0x130d716ea99aa621ull},
     {L"arirslapper_c", L"executeubergraph_arirslapper", L"arirslapper_c.executeubergraph_arirslapper", 0xd3c93c9d2749b427ull, 0x4ddd747a9e10b91aull},
     {L"arirtrasher_c", L"trash", L"arirtrasher_c.trash", 0x6a2d5d90ab51fa2dull, 0x0ce79f081d01ded1ull},

@@ -159,6 +159,7 @@ inline constexpr const wchar_t* kWorldActorAllowlist[] = {
     L"ufoDropper_car_C",           // ufoDropper car variant
     L"rozitBorg_C",                // Rozital mothership (borgRozital event)
     L"jellyfish_C",                // space jellyfish
+    L"arirShip_C",                 // the Ariral ship story event's ship (trigger_eventt_arirShip_C): its birth crosses on the lane
     L"morningUfo_C",               // morningGay event UFO
     L"ufo_ballfo_C",               // the gamemode's ambient UFOs (coop/world/ufo_sync): the ball,
     L"ufo_boofo_spawn1_C",         // the boo,

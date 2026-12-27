@@ -267,16 +267,9 @@ first change: before, the host's Soltomia showed and threw and slot 1 had none; 
 place and yaw, played the throw, its own sponge was ended, and it ended with the host's one sponge. The drill is
 `soltomia_drill=show|join|end` (`coop/dev/soltomia_drill`; reds `soltomia_send_off`, `soltomia_join_off`,
 `soltomia_end_off`).
-The ship beside the radio tower's top from day 20 is an event actor of its own: `arirShip_tower_C` is placed there,
-and its begin play loops every 5 s. A shown ship fades out (its fade's end leaves a `ufoDreamer_C` and ends it), and a
-hidden one fades in on a 10% roll from 21:00 to 03:00 while player 0 stands in its box and has not just seen it; a radial
-force then pushes the props near it. Every peer rolled it for its own player, so a client's ship showed on that client
-alone and pushed its own copies of the props. The ship is the host's (`coop/world/arir_tower_ship_sync`): the host sends
-its `appear` as it changes the ship (`EventCue` 106), and to a joiner while it is up, and every 5 s it rolls the game's
-own odds for each client's player in the box who is not looking at it; a client's own `appear` is refused, and the
-host's runs on its copy. `[V]` on the fork's build of the same change: with slot 1's player in the box, the host's roll
-showed the ship on all three peers and took it away from all three, and slot 1's own `appear` was refused; before,
-slot 1's own showed on slot 1 alone.
+The ship beside the radio tower's top from day 20 is an event actor of its own: `arirShip_tower_C` is placed there, and its begin play loops every 5 s. A shown ship fades out (its fade's end leaves a `ufoDreamer_C` and ends it), and a hidden one fades in on a 10% roll from 21:00 to 03:00 while player 0 stands in its box and has not just seen it; a radial force then pushes the props near it.
+Every peer rolled it for its own player, so a client's ship showed on that client alone and pushed its own copies of the props. The ship is the host's (`coop/world/arir_tower_ship_sync`): the host sends its `appear` as it changes the ship (`EventCue` 106), and to a joiner while it is up, and every 5 s it rolls the game's own odds for each client's player in the box who is not looking at it; a client's own `appear` is refused, and the host's runs on its copy.
+`[V]` on the fork's build of the same change: with slot 1's player in the box, the host's roll showed the ship on all three peers and took it away from all three, and slot 1's own `appear` was refused; before, slot 1's own showed on slot 1 alone.
 
 The warning obelisk (day 25, `obelisk_C`) is spawned by its event on the host alone. Its begin play drops it from high
 above; its landing shakes every camera near it, fires its particles, flags its radar point (the base alarm), pushes the
@@ -297,6 +290,9 @@ clients is armed there too, and the dropped Ariral gun's (day 24, `TB_event_arir
 well, leaving that client a gun of its own beside the host's. A client's own copy of a box listed in
 `coop/world/event_box_authority` is refused, so only the host's runs. `[V]` on the fork's build of the same change:
 slot 1's walk-in into its own garage box left it a gun nobody else had; after, its box was refused and it had none.
+
+The Ariral ship story event runs two host actors: `trigger_eventt_arirShip_C::runTrigger` spawns `arirShip_C` at a random place and turn (its begin play is the whole warp-in show and ends it), and the level trigger `arirShipAppear_C::runTrigger` plays the arrival timeline, light and particles. `arirShip_C` is back on the world-actor allowlist: the host's birth catch enrols it, a client's own spawn is refused and a joiner gets the live mirror; the host's `arirShipAppear_C::runTrigger` is sent as `EventCue` 182 and a client replays it on its own trigger, its own un-replayed run refused (`coop/world/arir_ship_sync`).
+`[?]` the upstream branch's session saw a run of `trigger_eventt_arirShip_C` put the host's ship on a client at its place and turn, and the arrival cue replay there; the fork's rig run is pending (`arir_ship_drill`, reds `arir_ship_send_off`, `arir_ship_birth_off`).
 
 The teleport chamber's trigger (`trigger_tpChamberSpawn_C`) also runs on every machine that sees the walk-in: 43 s on it
 makes the chamber, which makes its gravity gun, shakes and flashes the screen and cuts the power. Each client's run left it
@@ -512,6 +508,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | the picnic's warp arrows | the host | each by its place and its end, on the fixture lane; a loaded one bound by place |
 | the garage Soltomia | the host | its show, its opened and its end sent, and a joiner answered at its ready edge; a client's copy shows, throws and ends, its gameplay refused |
 | the radio tower's Ariral ship | the host | its `appear` sent and rolled for every player in its box; a client's own refused |
+| the Ariral ship story event | the host | `arirShip_C` on the world-actor lane; the arrival cue (`arirShipAppear_C::runTrigger`, EventCue 182) sent; a client's own run refused |
 | the warning obelisk's fall | the host | its begin play sent; a client's own copy falls and lands, its push off and its prop births ended |
 | a story box whose walk-in makes shared props | the host | the host's box sees a client's puppet; a client's own copy of a listed box refused |
 | the sixth week's flyovers | the host | mirrored; the mothership's alpha, the UFO's show and the saucer's deploy sent |
@@ -586,7 +583,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/arir_ship_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |

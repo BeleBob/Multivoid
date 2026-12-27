@@ -93,11 +93,14 @@ using coop::element::WaMirrors;   // canonical accessor (coop/element/mirror_man
 std::mutex g_actorToWaIdMutex;
 std::unordered_map<void*, coop::element::ElementId> g_actorToWaId;
 
-// Developer red arm (config_registry_rows_dev_shots.inc): fireball_C is off the allowlist, so the host's fireball is never
-// enrolled and no mirror of it reaches a peer. The flag is read once and the test runs only after a class-name match.
+// Developer red arms (config_registry_rows_dev_shots.inc, config_registry_rows_dev_arir_ship.inc): fireball_C and arirShip_C are
+// off the allowlist, so the host's fireball and Ariral ship are never enrolled and no mirror reaches a peer. Each flag is read
+// once and the tests run only after a class-name match.
 bool AllowlistEntryOff(const wchar_t* entry) {
     static const bool s = coop::config::ResolveFlag(::coop::config_registry::rows::shots_fireball_enrol_off);
-    return s && std::wcscmp(entry, L"fireball_C") == 0;
+    static const bool sShip = coop::config::ResolveFlag(::coop::config_registry::rows::arir_ship_birth_off);
+    return (s && std::wcscmp(entry, L"fireball_C") == 0) ||
+           (sShip && std::wcscmp(entry, L"arirShip_C") == 0);
 }
 
 // The allowlist's names as engine FNames, made on the first call: a compare is two integers, and every birth on a host and
