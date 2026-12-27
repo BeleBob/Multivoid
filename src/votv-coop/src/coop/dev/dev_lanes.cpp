@@ -278,6 +278,7 @@
 #include "coop/dev/vacuum_drill.h"  // [dev] a guest's vacuum takes what it pulls in
 #include "coop/dev/cookier_drill.h"  // [dev] the Cookier's walk on every machine
 #include "coop/dev/halloween_drill.h"  // [dev] the Halloween pumpkins, one set with one count
+#include "coop/dev/xmas_gifts_drill.h"  // [dev] the Christmas tree's gifts are the host's
 #include "coop/dev/open_container_drill.h"  // [dev] what an open container holds rides it on every machine
 #include "coop/dev/fake_trigger_drill.h"  // [dev] a client's fakeGrays trigger breaks the host's server
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain rains on every player
@@ -483,6 +484,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::vacuum_drill::Tick(&session);  // [dev] the vacuum drill (a latched read when off)
     coop::dev::cookier_drill::Tick(&session);  // [dev] the Cookier drill (a latched read when off)
     coop::dev::halloween_drill::Tick(&session);  // [dev] the Halloween drill (a latched read when off)
+    coop::dev::xmas_gifts_drill::Tick(&session);  // [dev] the Christmas tree gifts drill (a latched read when off)
     coop::dev::open_container_drill::Tick(&session);  // [dev] the open container drill (a latched read when off)
     coop::dev::fake_trigger_drill::Tick(&session);  // [dev] the fakeGrays trigger drill (a single read when off)
     coop::dev::flesh_rain_drill::Tick(&session);  // [dev] the flesh rain drill (a latched read when off)

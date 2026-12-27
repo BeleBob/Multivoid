@@ -2,8 +2,9 @@
 //
 // A client's own copy of the act is cancelled where it runs (the lanes' watches), and the act is asked here instead:
 // op 1, its dirt hole dug up the basalt pillar's stone (coop/world/hexpillar_sync); op 2, its player woke with the
-// Christmas tree up (coop/creatures/nisse_sync). The host keeps one ask a second per sender and hands each op to its
-// lane, which judges the sender and runs the act on the host's copy. Game thread.
+// Christmas tree up; op 3, its tree's spawnGifts ran at a midnight slept through (both coop/creatures/nisse_sync).
+// The host keeps one ask a second per sender and hands each op to its lane, which judges the sender and runs the act
+// on the host's copy. Game thread.
 
 #pragma once
 
