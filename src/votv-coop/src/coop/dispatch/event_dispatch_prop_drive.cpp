@@ -13,6 +13,7 @@
 #include "coop/photo/photography_plus_sync.h"
 #include "coop/props/photo_flash_sync.h"  // a camera's shutter and flash, every player's
 #include "coop/props/doll_sync.h"  // a bunny doll: the host's, by its save key, on every peer
+#include "coop/props/flame_sync.h"        // a flamethrower's flame and a crank flashlight's crank, every player's
 #include "coop/items/item_contents.h"      // the host's count of a held item, set on its holder
 #include "coop/interactables/cremator_fuel.h"  // the cremator's fuel, valve and nozzle, the host's
 #include "coop/props/rdrone_sync.h"  // a remote drone's flight, switch and energy, the host's
@@ -384,6 +385,22 @@ bool HandlePropDriveEvent(net::Session& session,
             break;
         }
         ::coop::cremator_fuel::OnCrematorFuel(p);
+        break;
+    }
+    case net::ReliableKind::FlameState: {
+        // CLIENT->HOST its flame, HOST->ALL a player's (coop/props/flame_sync).
+        if (msg.payloadLen != sizeof(net::FlameStatePayload)) break;
+        net::FlameStatePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::flame_sync::OnState(msg.senderPeerSlot, p);
+        break;
+    }
+    case net::ReliableKind::CrankCue: {
+        // CLIENT->HOST its crank, HOST->ALL a player's (coop/props/flame_sync).
+        if (msg.payloadLen != sizeof(net::CrankCuePayload)) break;
+        net::CrankCuePayload p{};
+        std::memcpy(&p, msg.payload, sizeof(p));
+        ::coop::flame_sync::OnCrank(msg.senderPeerSlot, p);
         break;
     }
     case net::ReliableKind::FloodState:

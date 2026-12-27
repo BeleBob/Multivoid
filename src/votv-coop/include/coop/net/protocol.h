@@ -1965,7 +1965,14 @@ enum class ReliableKind : uint16_t {
     // cancelled): op 1, its dirt hole dug up the basalt pillar's buried stone at `x, y, z`; op 2, its player woke with
     // the Christmas tree up (the Nisse). The host judges the sender's reach and runs the act on its own copy. Never
     // relayed; not pre-world. Late join: none, an ask is an act. AnomalyAskPayload.
-    AnomalyAsk = 654,
+    AnomalyAsk = 658,
+    // CLIENT->HOST its flamethrower's flame on or off, HOST->ALL a player's (coop/props/flame_sync): every other peer
+    // shows it on its copy of that player's hand item; the fires are prop_act_fire_ask's. Not pre-world. FlameStatePayload.
+    FlameState = 660,
+    // CLIENT->HOST its crank flashlight's crank, HOST->ALL a player's (coop/props/flame_sync): every other peer runs the
+    // crank on its copy of that player's hand item, which lights its lamp a moment. Not pre-world; late join: none, a
+    // crank is a moment. CrankCuePayload.
+    CrankCue = 661,
     // HOST->ALL: the lake glow's isActive (lakeglow_C, the gamemode's event_lakeglow), keyed by its level-export name,
     // after the host's SetActive. The gamemode's roll of it is the host's: a client's is refused. Never relayed; not
     // pre-world. Late join: the connect snapshot. KeyedTogglePayload; its action is isActive.
@@ -1977,6 +1984,13 @@ enum class ReliableKind : uint16_t {
     // CLIENT->HOST: this client's flight of a drone from its laptop (op 1, the sliders' summed moves) or its press of
     // the drone's switch (op 2, judged by reach). The host runs it on its own copy. Never relayed. RdroneAskPayload.
     RdroneAsk = 655,
+    // CLIENT->HOST: a clump its player's garbage gun fired (coop/props/garbage_gun_sync): its start and speed. The host
+    // checks the sender's body is within 6 m of the start and the sender's 150 ms gap, then makes the clump, whose birth
+    // crosses as any clump's does. Never relayed; not pre-world. Late join: none, a shot is an act. GarbageShotPayload.
+    GarbageShot = 656,
+    // HOST->ALL: a bunny doll's place when it moves and to a joiner; CLIENT->HOST: the place of a doll its player drags
+    // (coop/props/doll_sync). Never relayed; not pre-world. Late join: every doll's place. DollPosePayload.
+    DollPose = 657,
 };
 
 #pragma pack(push, 1)
@@ -3074,6 +3088,22 @@ struct RdroneAskPayload {
     uint8_t  pad[3];            // zero
 };
 static_assert(sizeof(RdroneAskPayload) == 20, "RdroneAskPayload must be 20 bytes");
+
+// A flamethrower's flame (FlameState): the slot of the player holding it (the host's word; a client's own is its
+// sender's) and whether it is on.
+struct FlameStatePayload {
+    uint8_t slot;
+    uint8_t on;
+    uint8_t _pad[2];
+};
+static_assert(sizeof(FlameStatePayload) == 4, "FlameStatePayload must be 4 bytes");
+
+// A crank flashlight's crank (CrankCue): the slot of the player holding it (the host's word; a client's own is its sender's).
+struct CrankCuePayload {
+    uint8_t slot;
+    uint8_t _pad[3];
+};
+static_assert(sizeof(CrankCuePayload) == 4, "CrankCuePayload must be 4 bytes");
 
 // FloodState / FloodIntent. A burst pipe (burstWaterPipe_C) or a flood volume (waterVolume_basementFlooder_C), both placed in
 // the level, is named by its object name. op 0 a pipe's state (`damaged`), op 1 a volume's level (getLevel's units), op 2
