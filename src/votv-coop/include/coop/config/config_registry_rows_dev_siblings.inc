@@ -364,3 +364,5 @@
 #include "coop/config/config_registry_rows_dev_world_speed.inc"
 // The walkie-talkies' drills and the signal module's drill: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_walkie.inc"
+// The shared photo album's drill and its red: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_photo.inc"
