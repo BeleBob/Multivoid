@@ -263,6 +263,7 @@
 #include "coop/dev/fake_trigger_drill.h"  // [dev] a client's fakeGrays trigger breaks the host's server
 #include "coop/dev/flesh_rain_drill.h"  // [dev] the host's flesh rain rains on every player
 #include "coop/dev/shrimp_drill.h"  // [dev] the Arirals' shrimp eater leaves a shrimp a client is near or watching
+#include "coop/dev/car_charger_drill.h"  // [dev] the car battery charger's clips and a loose ATV battery's charge
 #include "coop/dev/join_pose_drill.h"  // [dev] a joiner is seen while the host streams births
 #include "coop/dev/look_drill.h"  // [dev] a Gray and a scout ball look and sound on a client
 #include "coop/dev/wisp_zap_drill.h"  // [dev] the Thunder Wisp's zap on the clients
@@ -449,6 +450,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::fake_trigger_drill::Tick(&session);  // [dev] the fakeGrays trigger drill (a single read when off)
     coop::dev::flesh_rain_drill::Tick(&session);  // [dev] the flesh rain drill (a latched read when off)
     coop::dev::shrimp_drill::Tick(&session);  // [dev] the shrimp eater drill (a latched enum read when off)
+    coop::dev::car_charger_drill::Tick(&session);  // [dev] the car charger drill (a latched read when off)
     coop::dev::join_pose_drill::Tick(&session);  // [dev] the join pose drill (a latched read when off)
     coop::dev::look_drill::Tick(&session);  // [dev] the look drill (a latched read when off)
     coop::dev::wisp_zap_drill::Tick(&session);  // [dev] the wisp zap drill (a single read when off)

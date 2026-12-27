@@ -138,6 +138,7 @@
 #include "coop/interactables/grime_decal_drain.h"
 #include "coop/world/bury/bury_host.h"  // the host's mounds
 #include "coop/world/spill_sync.h"
+#include "coop/interactables/car_charger_sync.h"
 #include "coop/world/vent_crawler_sync.h"
 #include "coop/world/weather_sync.h"
 #include "coop/world/world_speed_sync.h"
@@ -336,6 +337,7 @@ void ConnectReplayForSlot(int slot) {
     // you were not in across your screen; it is there when you open the chat.
     coop::chat_sync::QueueConnectBroadcastForSlot(slot);
     coop::spill_sync::QueueConnectBroadcastForSlot(slot);  // every live spill again
+    coop::car_charger_sync::OnPeerWorldReady(slot);  // the car chargers' clips, the loose ATV batteries
     coop::grime_decal_drain::OnResetEdge(slot);  // and the slot's drain of every grime decal's bind begins, behind the words above (a re-announce is this edge again)
     coop::bury_host::OnResetEdge(slot);  // and the slot's drain of every mound the host holds begins (a re-announce is this edge again)
     coop::ground_hose_sync::QueueConnectBroadcastForSlot(slot);  // every hose again

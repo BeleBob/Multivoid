@@ -18,6 +18,7 @@
 #include "coop/element/object_scan_hub.h"  // the shared pass over the object index
 #include "coop/world/balance_sync.h"
 #include "coop/interactables/comp_sync.h"
+#include "coop/interactables/car_charger_sync.h"
 #include "coop/interactables/console_state_sync.h"
 #include "coop/interactables/desk_input_sync.h"
 #include "coop/interactables/desk_ping_sync.h"
@@ -541,6 +542,7 @@ void Install(coop::net::Session& session) {
     // the join's world loads. Its tick and per-slot hooks below stay.
     coop::balance_sync::SetSession(&session);  // shared host-authoritative balance
     coop::spill_sync::Install(&session);  // the host's spilled liquids
+    coop::car_charger_sync::Install(&session);  // the car charger's clips and cord, a loose ATV battery's charge
     coop::ground_hose_sync::Install(&session);  // the host's garden hoses
     // The client world-save block: registers its gate on the one save detour, in every
     // role (the gate reads the role when a save fires; a host's save passes and is reported).
@@ -827,6 +829,7 @@ void TickGameplay(coop::net::Session& session, bool isConnected, bool isHost) {
     { PP::Scope _s{PP::Bucket::Interactable}; coop::kerfus_lanes::Tick(session); }  // the Kerfus lanes' watches; CLIENT: waiting states; HOST: queued verbs
     { PP::Scope _s{PP::Bucket::Interactable}; coop::served_player::Tick(); }  // HOST: the served robots' seams
     { PP::Scope _s{PP::Bucket::Interactable}; coop::spill_sync::Tick(); }  // the spills the hook saw
+    { PP::Scope _s{PP::Bucket::Interactable}; coop::car_charger_sync::Tick(); }  // the host's clip and charge rows, a client's clip moves
     { PP::Scope _s{PP::Bucket::Interactable}; coop::creature_show_host::Tick(); }  // HOST: creature states that did not go
     { PP::Scope _s{PP::Bucket::Interactable}; coop::ground_hose_sync::Tick(); }  // the hoses' drains, and the waiting states' poll
     coop::subsystems::world_events::Tick(session);  // events, trees, fixtures, spawner rolls, each with its perf scope

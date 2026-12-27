@@ -1991,6 +1991,15 @@ enum class ReliableKind : uint16_t {
     // HOST->ALL: a bunny doll's place when it moves and to a joiner; CLIENT->HOST: the place of a doll its player drags
     // (coop/props/doll_sync). Never relayed; not pre-world. Late join: every doll's place. DollPosePayload.
     DollPose = 657,
+    // The car battery charger's clips and a loose ATV battery's charge (coop/interactables/car_charger_sync). HOST->ALL:
+    // a car charger's clips (the battery each is on and its polarity) and a loose battery's charge and pins, when they
+    // change, a charge every 2 s while it moves, and every one to a joiner; a client writes them and runs no charge of its
+    // own. Never relayed; not pre-world. Late join: the joiner's replay. CarChargerStatePayload.
+    CarChargerState = 662,
+    // CLIENT->HOST: this client's player moved a clip, as the charger's own used event and drag left it here; the host
+    // judges the reach and the batteries and sets it on its own copy, and its row answers. Never relayed; not pre-world.
+    // CarChargerIntentPayload.
+    CarChargerIntent = 663,
 };
 
 #pragma pack(push, 1)
@@ -3117,6 +3126,40 @@ struct FloodPayload {
     uint8_t _pad[2];   // 2 -- zero
 };
 static_assert(sizeof(FloodPayload) == 40, "FloodPayload must be 40 bytes");
+
+// CarChargerState and CarChargerIntent. A car battery charger (prop_carBatteryCharger_C) and an ATV battery
+// (prop_atvcarbattery_C) by host element id; 0 names no battery (a clip on none).
+inline constexpr uint8_t kCarClipRedToRed = 1, kCarClipBlueToRed = 2, kCarChargeDone = 4, kCarChargerPlugged = 8;
+struct CarChargerRow {
+    uint32_t eid;     // 4
+    uint32_t red;     // 4 -- the battery the red clip is on
+    uint32_t blue;    // 4 -- the battery the blue clip is on
+    uint8_t  flags;   // 1 -- kCarClipRedToRed | kCarClipBlueToRed | kCarChargeDone | kCarChargerPlugged (its cord in)
+    uint8_t  _pad[3]; // 3 -- zero
+};
+static_assert(sizeof(CarChargerRow) == 16, "CarChargerRow must be 16 bytes");
+inline constexpr uint8_t kCarPinRed = 1, kCarPinBlue = 2;
+struct CarBatteryRow {
+    uint32_t eid;     // 4
+    float    charge;  // 4 -- its battery, 0..100
+    uint8_t  pins;    // 1 -- kCarPinRed | kCarPinBlue: a clip on that pin
+    uint8_t  _pad[3]; // 3 -- zero
+};
+static_assert(sizeof(CarBatteryRow) == 12, "CarBatteryRow must be 12 bytes");
+inline constexpr int kCarChargerRowsMax = 4, kCarBatteryRowsMax = 12;
+struct CarChargerStatePayload {
+    uint8_t       chargers;                        // 1 -- 0..kCarChargerRowsMax
+    uint8_t       batteries;                       // 1 -- 0..kCarBatteryRowsMax, one at least of the two
+    uint8_t       _pad[2];                         // 2 -- zero
+    CarChargerRow charger[kCarChargerRowsMax];     // 64
+    CarBatteryRow battery[kCarBatteryRowsMax];     // 144
+};
+static_assert(sizeof(CarChargerStatePayload) == 212, "CarChargerStatePayload must be 212 bytes");
+static_assert(sizeof(CarChargerStatePayload) <= 256 - 20 - 8, "CarChargerStatePayload must fit in one reliable datagram");
+struct CarChargerIntentPayload {
+    CarChargerRow row;  // 16 -- the charger's clips as this client's copy holds them now
+};
+static_assert(sizeof(CarChargerIntentPayload) == 16, "CarChargerIntentPayload must be 16 bytes");
 
 // AtvSpawnAsk: where the client's spawn menu put its ATV, its yaw, and which: 0 an ATV (ATV_C), 1 the witch broom
 // (car1_witch_C, an ATV's subclass).

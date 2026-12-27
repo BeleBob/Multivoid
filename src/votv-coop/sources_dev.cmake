@@ -569,6 +569,7 @@ set(VOTVCOOP_DEV_SOURCES
     src/coop/dev/atv_seat_picture.cpp
     src/coop/dev/atv_riders_join_hold.cpp
     src/coop/dev/atv_part_drill.cpp
+    src/coop/dev/car_charger_drill.cpp
     src/coop/dev/atv_cut_drill.cpp
     src/coop/dev/atv_engine_drill.cpp
     src/coop/dev/atv_probe.cpp
