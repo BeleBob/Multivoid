@@ -304,3 +304,5 @@
 #include "coop/config/config_registry_rows_dev_sat_print.inc"
 // The drill of the box before a SAT console, and its red: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_sat_box.inc"
+// The drill of a name changed during a session, and its red: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_rename.inc"

@@ -66,4 +66,5 @@ list(APPEND VOTVCOOP_DEV_SOURCES
     src/coop/dev/end_red.cpp
     src/coop/dev/gameover_drill.cpp
     src/coop/dev/skin_muffle_drill.cpp
+    src/coop/dev/rename_drill.cpp
 )
