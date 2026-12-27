@@ -177,7 +177,7 @@ is computed from the local camera, render state or player 0 (the killer wisp, th
 the emitter's identity and position, a joiner's snapshot reads the live emitters from the object
 index, and a client spawns the same emitter (`coop/world/event_cue_sync`). A cue no row announces is taken
 at its emitter's birth: the host sees the particle component born, reads its template at the next tick and
-sends the component's own place (the growth area's glow at the plant it fertilizes) `[?]`.
+sends the component's own place (the growth area's glow at the plant it fertilizes) `[?]`. A host-only event's save-actor marker is mirrored the same way: `dreamer_dreambase_C`, which `runEvent("dreambase")` spawns on the host alone, is sent at its birth as EventCue 182 and to a joiner at its ready edge (`coop/world/dreambase_sync`; drill `coop/dev/dreambase_drill`, red `dreambase_off`) `[?]`.
 
 An event whose actor stands on the host alone never registers on a client, and the game's `activeEvents` count is what
 its threat music, the meta paranoia, plays on: while any event is registered, `mainGamemode.threatMusic` fades the threat
@@ -489,7 +489,7 @@ and taken by each peer; a client's press on a crop takes and sends the ask, the 
 | ambient spawners | the host | refused on clients at the script-body gate; the camera-anchored ones per peer |
 | a scheduled or story event | the host | observed at its verb; replayed on the client per row; the rozital hole's controller is mirrored with its opened state (`coop/world/rozital_hole_sync`) |
 | the in-flight registry | the game, on each peer | mirrored to a joiner as a snapshot |
-| an event's actors | the host | the world-actor mirror; a salt event's saltpile_C on its own lane (`coop/world/saltpile_sync`, EventCue 145-147): the host's pile birth, rotation and dropHeart relayed, a client's own dropHeart refused, and a live pile replayed to a joiner (drill `coop/dev/salt_drill`) |
+| an event's actors | the host | the world-actor mirror; a salt event's saltpile_C on its own lane (`coop/world/saltpile_sync`, EventCue 145-147): the host's pile birth, rotation and dropHeart relayed, a client's own dropHeart refused, and a live pile replayed to a joiner (drill `coop/dev/salt_drill`); the dreamer's dreambase marker (`dreamer_dreambase_C`) is sent at its birth and to a joiner at its ready edge (`coop/world/dreambase_sync`, EventCue 182; drill `coop/dev/dreambase_drill`, red `dreambase_off`) |
 | the horde's saucer | the host | its steps sent; each player's own hints, heal and cure |
 | the picnic's warp arrows | the host | each by its place and its end, on the fixture lane; a loaded one bound by place |
 | the garage Soltomia | the host | its show, its opened and its end sent, and a joiner answered at its ready edge; a client's copy shows, throws and ends, its gameplay refused |
@@ -568,7 +568,7 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | weather | `coop/world/weather_sync`, `coop/world/weather_rain`, `coop/world/weather_fog`, `coop/world/weather_lightning`, `coop/world/storm_target`, `coop/world/weather_redsky`, `coop/world/weather_badsun`, `coop/world/weather_event_births`, `coop/world/flesh_rain_sync`, `ue_wrap/world/flesh_rain`, `ue_wrap/world/directionalwind`, `ue_wrap/world/bad_sun`, `ue_wrap/world/lightning_strike` |
 | the world's holidays | `coop/world/holiday_sync`, `ue_wrap/world/game_mode` (the four flags), `ue_wrap/devices/atv` (an ATV's `april1st`); `coop/dev/holiday_drill` |
 | fireflies and the spawners | `coop/world/firefly_sync`, `coop/world/spawn_authority` |
-| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/rozital_hole_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger`; `coop/dev/rozital_hole_drill` |
+| events | `coop/world/event_fire_sync`, `coop/world/event_active_sync`, `coop/world/creature_event_relay`, `coop/world/event_cue_sync`, `coop/world/dreambase_sync`, `coop/world/hill_roller_sync`, `coop/world/saltpile_sync`, `coop/world/rozital_hole_sync`, `coop/world/vent_crawler_sync`, `coop/dev/event_trigger`; `coop/dev/rozital_hole_drill` |
 | event actors and the pyramid | `coop/world/world_actor_sync`, `coop/world/world_actor_mirror`, `coop/creatures/piramid_sync` |
 | the ambient UFOs | `coop/world/ufo_sync`, `coop/world/spawn_authority` (the gamemode's five timers); `harness/autotest/autotest_ufo.cpp` (`ufo_drill`) |
 | the stolen radio tower | `coop/world/fuse_tower_stolen` (the ticker's refusal), `coop/world/fuse_tower_kind`, `ue_wrap/devices/radio_tower`; `coop/dev/tower_drill_radio_stolen` |
@@ -579,4 +579,4 @@ bit and the flood's level are sent to the joiner at its ready edge, and the host
 | the Cookier | `coop/world/cookier_sync` |
 | sounds played at a place | `coop/world/sound_relay`, `coop/world/sound_catalog`, `coop/world/sound_judge`, `ue_wrap/world/physsound_table`, `ue_wrap/core/object_path`; `coop/dev/sound_drill` |
 | a host-only event's count | `coop/world/host_event_presence` (fed by `coop/world/event_active_sync`) |
-| tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`); the salt event's pile drill, `coop/dev/salt_drill` |
+| tests | `harness/autotest/autotest_weather.cpp`, `autotest_fog_probe.cpp`, `autotest_eventforce.cpp`, `autotest_alarmforce.cpp`, `autotest_vent_crawler.cpp`; the pyramid drill, `coop/dev/pyramid_drill`; the event drill, `coop/dev/event_drill`; the world roll drill, `coop/dev/world_roll_drill`; the lightning strike drill, `coop/dev/strike_drill` (`strike_drill`, red arms in `strike_red`; its rig proof is owed `[?]`); the host-only events' drill, `coop/dev/event_cue_drill` (one arm per event the EventCue lane shows a client, and a rejoin arm; its rig proof is owed `[?]`); the salt event's pile drill, `coop/dev/salt_drill`; the dreambase marker drill, `coop/dev/dreambase_drill` |

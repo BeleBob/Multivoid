@@ -354,3 +354,5 @@
 #include "coop/config/config_registry_rows_dev_rozital_hole.inc"
 // The eventer's prank drill and its red arms: their own file, one concept.
 #include "coop/config/config_registry_rows_dev_prank.inc"
+// The dreambase marker drill and its red arm: their own file, one concept.
+#include "coop/config/config_registry_rows_dev_dreambase.inc"

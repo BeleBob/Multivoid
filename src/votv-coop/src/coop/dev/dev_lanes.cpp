@@ -263,6 +263,7 @@
 #include "coop/dev/dropper_drill.h"  // [dev] the horde's saucer helps every player
 #include "coop/dev/falling_body_drill.h"  // [dev] the body saucer's falling body on every player
 #include "coop/dev/rozital_hole_drill.h"  // [dev] the rozital hole's controller and its opening reach the client
+#include "coop/dev/dreambase_drill.h"  // [dev] the dreamer's dreambase marker on every player
 #include "coop/dev/pry_drill.h"  // [dev] a stuck pryable pried off its wall, watched on both peers
 #include "coop/dev/recycled_slot_drill.h"  // [dev] a recycled object slot, staged on the local pawn
 #include "coop/dev/rng_roll_census.h"  // the dev roll census
@@ -433,6 +434,7 @@ void TickDrills(coop::net::Session& session) {
     coop::dev::dropper_drill::Tick(&session);  // [dev] the dropper drill (a latched read when off)
     coop::dev::falling_body_drill::Tick(&session);  // [dev] the falling body drill (a single read when off)
     coop::dev::rozital_hole_drill::Tick(&session);  // [dev] the rozital hole drill (a latched read when off)
+    coop::dev::dreambase_drill::Tick(&session);  // [dev] the dreambase drill (a latched read when off)
     coop::dev::pried_drill::Tick(&session);  // [dev] the pried-prop drill (a single read when off)
     coop::dev::velocity_stick_drill::Tick(&session);  // [dev] the blade stick drill (a single read when off)
     coop::dev::skullzone_drill::Tick(&session);  // [dev] the skull ritual drill (a single read when off)

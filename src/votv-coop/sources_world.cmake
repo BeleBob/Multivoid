@@ -103,6 +103,7 @@ set(VOTVCOOP_WORLD_SOURCES
     src/coop/world/skullzone_sync.cpp
     src/coop/world/saltpile_sync.cpp
     src/coop/world/rozital_hole_sync.cpp
+    src/coop/world/dreambase_sync.cpp
     src/coop/world/alien_dropper_sync.cpp
     src/coop/world/hill_roller_sync.cpp
     src/coop/world/story_trigger_sync.cpp
